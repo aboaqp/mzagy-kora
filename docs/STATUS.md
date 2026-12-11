@@ -1,13 +1,27 @@
 # STATUS
 
-Last updated: 2026-12-11 by: agent (M0 session)
+Last updated: 2026-12-11 by: agent (P0 evidence recorded)
 
 ## Current state
 - Active phase: none
-- Phases complete: 1 / 11
-- Probe P0: NOT RUN (owner runs `npx tsx scripts/probe-fpl.ts <teamId> <completedGameweek>` and sends status codes, content types, and paths only)
+- Phases complete: 2 / 11
+- Probe P0: RUN 2026-12-11 (owner-run, completed GW14) — all 8 endpoints status=200 content-type=application/json. Bodies/shapes NOT captured (by design); response shapes and fields remain UNVERIFIED. See "P0 probe evidence" below.
 - Project stage: M0 foundation shell built (bilingual ar RTL default / en LTR, themes, 5 placeholder pages, legal page, PWA shell). No FPL data, no proxy, no Dexie in M0.
-- Next action: owner runs P0; start R and M1 in separate sessions (M1 mocks/provisional only until P0 evidence).
+- Next action: start R and M1 in separate sessions (M1 mocks/provisional only; shapes still UNVERIFIED — no live data path or UI beyond team ID + nickname until verified).
+
+## P0 probe evidence
+
+- Date: 2026-12-11 (owner-run; completed gameweek 14)
+- Evidence: 8 endpoints, all `status=200 content-type=application/json`:
+  - GET bootstrap-static/ -> status=200 content-type=application/json
+  - GET entry/<teamId>/ -> status=200 content-type=application/json
+  - GET entry/<teamId>/history/ -> status=200 content-type=application/json
+  - GET entry/<teamId>/event/14/picks/ -> status=200 content-type=application/json
+  - GET entry/<teamId>/transfers/ -> status=200 content-type=application/json
+  - GET event/14/live/ -> status=200 content-type=application/json
+  - GET fixtures/ -> status=200 content-type=application/json
+  - GET fixtures/?event=14 -> status=200 content-type=application/json
+- Scope: status codes, content types, and paths only. No bodies captured (privacy contract). This does NOT verify any response shape or field: all shape/field items below remain UNVERIFIED.
 
 ## Phase tracker
 
@@ -15,7 +29,7 @@ Allowed values: NOT STARTED | IN PROGRESS | DONE | BLOCKED
 
 | Phase | Status | Gate | Completed on | Notes |
 |---|---|---|---|---|
-| P0 probe | NOT RUN | none | | Owner runs locally. Sends status codes only. |
+| P0 probe | DONE | none | 2026-12-11 | Owner-run probe received: 8/8 endpoints 200 application/json (completed GW14). Shapes/fields NOT verified (bodies not captured). |
 | R rules 2026-27 | NOT STARTED | none (start in parallel with M1) | | Official 2026/27 sources only |
 | M0 foundation | DONE | none | 2026-12-11 | Breakpoint md (768px). typecheck/lint/test/build all pass (30 tests). REQ-012 M1 part pending. |
 | M1 FPL teams and data path | NOT STARTED | M0 done | | Probe preferred, not required. fixtures route per D-40 (approved, built here). |
@@ -29,7 +43,7 @@ Allowed values: NOT STARTED | IN PROGRESS | DONE | BLOCKED
 
 ## Owner decisions pending
 
-- [ ] P0: probe output received (status codes, content types, and paths only, not bodies). Not yet run.
+- [x] P0: probe output received 2026-12-11 (owner-run, completed GW14): 8/8 endpoints status=200 content-type=application/json (status codes, content types, paths only; no bodies). Response shapes/fields still UNVERIFIED.
 
 - [x] D-40: fixtures placement FINAL (2026-12-10). Built in M1. Shape still UNVERIFIED.
   - Decision: approved (choice delegated by owner; recommendation adopted)
