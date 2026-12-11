@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link, NavLink } from 'react-router';
+import { Link, NavLink, useLocation } from 'react-router';
 import { useLocale } from '../i18n/LocaleProvider';
 import { useTheme } from '../theme/ThemeProvider';
 import { NavIcon, type NavDestinationId } from './icons';
@@ -18,22 +18,32 @@ const destinations: Destination[] = [
 ];
 
 const buttonClass =
-  'inline-flex min-h-11 items-center justify-center rounded-xl border border-line bg-surface px-3.5 py-2 text-sm font-semibold text-ink shadow-sm transition-colors motion-safe:hover:border-accent motion-safe:hover:text-accent';
+  'inline-flex min-h-11 items-center justify-center rounded-xl border border-line bg-surface px-3.5 py-2 text-sm font-semibold text-ink shadow-sm transition motion-safe:hover:-translate-y-px motion-safe:hover:border-accent motion-safe:hover:text-accent motion-safe:active:scale-95';
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { locale, toggleLocale, t } = useLocale();
   const { theme, toggleTheme } = useTheme();
+  const { pathname } = useLocation();
   const themeActionLabel = theme === 'dark' ? t('actions.switchToLight') : t('actions.switchToDark');
   const languageActionLabel = locale === 'ar' ? t('actions.english') : t('actions.arabic');
 
   return (
-    <div className="flex min-h-dvh flex-col bg-canvas text-ink md:flex-row">
+    <div className="relative isolate flex min-h-dvh flex-col bg-canvas text-ink md:flex-row">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-lg focus:bg-accent-bg focus:px-4 focus:font-bold focus:text-on-accent"
       >
         {t('app.skipToContent')}
       </a>
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+      >
+        <div className="absolute -end-28 -top-28 h-80 w-80 rounded-full bg-neon-a/20 blur-3xl" />
+        <div className="absolute -bottom-32 -start-20 h-96 w-96 rounded-full bg-neon-b/15 blur-3xl" />
+        <div className="absolute start-1/3 top-1/2 h-72 w-72 rounded-full bg-accent/10 blur-3xl" />
+      </div>
 
       <aside className="bg-surface md:sticky md:top-0 md:flex md:h-dvh md:w-64 md:shrink-0 md:flex-col md:border-e md:border-line">
         <div className="hidden items-center gap-3 border-b border-line px-5 pb-4 pt-6 md:flex">
@@ -57,7 +67,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   to={destination.path}
                   className={({ isActive }) =>
                     [
-                      'flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-xs font-semibold transition-colors',
+                      'flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-xs font-semibold transition motion-safe:active:scale-[0.98]',
                       'md:min-h-11 md:flex-row md:justify-start md:gap-3 md:px-3 md:py-2 md:text-sm',
                       isActive
                         ? 'bg-accent-bg font-bold text-on-accent shadow-sm'
@@ -65,8 +75,12 @@ export function AppShell({ children }: { children: ReactNode }) {
                     ].join(' ')
                   }
                 >
-                  <NavIcon id={destination.id} className="h-6 w-6 shrink-0" />
-                  <span>{t(`nav.${destination.id}`)}</span>
+                  {({ isActive }) => (
+                    <>
+                      <NavIcon id={destination.id} className="h-6 w-6 shrink-0" duotone={isActive} />
+                      <span>{t(`nav.${destination.id}`)}</span>
+                    </>
+                  )}
                 </NavLink>
               </li>
             ))}
@@ -97,7 +111,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           tabIndex={-1}
           className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 pb-32 md:px-6 md:pb-12"
         >
-          {children}
+          <div key={pathname} className="page-enter">
+            {children}
+          </div>
 
           <footer className="mt-16 border-t border-line pt-6 text-sm text-muted">
             <div className="flex flex-wrap items-center justify-between gap-3">

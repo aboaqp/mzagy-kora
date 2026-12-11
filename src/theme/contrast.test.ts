@@ -68,6 +68,10 @@ const textPairs: readonly (readonly [string, string])[] = [
   ['accent', 'canvas'],
   ['accent', 'surface'],
   ['on-accent', 'accent-bg'],
+  ['neon-a', 'canvas'],
+  ['neon-a', 'surface'],
+  ['neon-b', 'canvas'],
+  ['neon-b', 'surface'],
 ];
 
 const nonTextPairs: readonly (readonly [string, string])[] = [
@@ -75,6 +79,8 @@ const nonTextPairs: readonly (readonly [string, string])[] = [
   ['line', 'surface'],
   ['focus', 'canvas'],
   ['focus', 'surface'],
+  ['neon-a-deep', 'accent-bg'],
+  ['neon-b-deep', 'accent-bg'],
 ];
 
 describe('Theme contrast (WCAG 2.2 AA)', () => {

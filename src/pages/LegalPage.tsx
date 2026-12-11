@@ -7,8 +7,12 @@ export function LegalPage() {
   return (
     <section
       aria-labelledby="legal-title"
-      className="max-w-prose rounded-2xl border border-line bg-surface p-6 shadow-sm md:p-8"
+      className="relative max-w-prose overflow-hidden rounded-2xl border border-line bg-surface p-6 shadow-sm md:p-8"
     >
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-neon-a via-accent to-neon-b"
+      />
       <h1 id="legal-title" className="text-3xl font-bold leading-tight">
         {t('legal.title')}
       </h1>
@@ -30,7 +34,7 @@ export function LegalPage() {
         <a
           href={`mailto:${email}`}
           dir="ltr"
-          className="inline-flex min-h-11 items-center rounded-lg border border-line bg-canvas px-3 py-1.5 font-semibold text-accent underline underline-offset-4 transition-colors motion-safe:hover:text-ink"
+          className="inline-flex min-h-11 items-center rounded-lg border border-line bg-canvas px-3 py-1.5 font-semibold text-accent underline underline-offset-4 transition motion-safe:hover:-translate-y-px motion-safe:hover:text-ink motion-safe:active:scale-95"
         >
           {email}
         </a>

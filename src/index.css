@@ -45,6 +45,10 @@
   --color-on-accent: var(--on-accent);
   --color-line: var(--line);
   --color-focus: var(--focus);
+  --color-neon-a: var(--neon-a);
+  --color-neon-b: var(--neon-b);
+  --color-neon-a-deep: var(--neon-a-deep);
+  --color-neon-b-deep: var(--neon-b-deep);
   --font-sans: "IBM Plex Sans Arabic", "Tajawal", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
@@ -62,6 +66,10 @@
   --on-accent: #0b1220;
   --line: #7a8aa0;
   --focus: #b8f34a;
+  --neon-a: #22d3ee;
+  --neon-b: #f472b6;
+  --neon-a-deep: #155e75;
+  --neon-b-deep: #9d174d;
   color-scheme: dark;
 }
 
@@ -76,6 +84,10 @@
     --on-accent: #0b1220;
     --line: #52627a;
     --focus: #365e08;
+    --neon-a: #0e7490;
+    --neon-b: #be185d;
+    --neon-a-deep: #155e75;
+    --neon-b-deep: #9d174d;
     color-scheme: light;
   }
 }
@@ -90,6 +102,10 @@
   --on-accent: #0b1220;
   --line: #52627a;
   --focus: #365e08;
+  --neon-a: #0e7490;
+  --neon-b: #be185d;
+  --neon-a-deep: #155e75;
+  --neon-b-deep: #9d174d;
   color-scheme: light;
 }
 
@@ -103,6 +119,10 @@
   --on-accent: #0b1220;
   --line: #7a8aa0;
   --focus: #b8f34a;
+  --neon-a: #22d3ee;
+  --neon-b: #f472b6;
+  --neon-a-deep: #155e75;
+  --neon-b-deep: #9d174d;
   color-scheme: dark;
 }
 
@@ -117,6 +137,21 @@ body {
   outline-offset: 2px;
 }
 
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.page-enter {
+  animation: page-in 200ms ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -125,5 +160,8 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  .page-enter {
+    animation: none !important;
   }
 }

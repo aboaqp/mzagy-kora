@@ -38,6 +38,26 @@ describe('Nav icons', () => {
     expect(new Set(drawings).size).toBe(destinations.length);
   });
 
+  it('keeps secondary strokes on currentColor when duotone is off', () => {
+    for (const id of destinations) {
+      const { container } = render(<NavIcon id={id} />);
+      expect(
+        container.querySelector('.stroke-neon-a-deep, .stroke-neon-b-deep'),
+        id,
+      ).toBeNull();
+    }
+  });
+
+  for (const id of destinations) {
+    it(`${id} uses a deep neon secondary stroke when duotone is on`, () => {
+      const { container } = render(<NavIcon id={id} duotone />);
+      const expectedClass =
+        id === 'teams' || id === 'compare' ? '.stroke-neon-b-deep' : '.stroke-neon-a-deep';
+
+      expect(container.querySelector(`svg ${expectedClass}`), id).not.toBeNull();
+    });
+  }
+
   it('replaces the default size when a className is supplied', () => {
     const { container } = render(<NavIcon id="dashboard" className="h-6 w-6" />);
     const svg = container.querySelector('svg');

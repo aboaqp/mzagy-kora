@@ -1,6 +1,6 @@
 # STATUS
 
-Last updated: 2026-12-11 by: agent (P0 evidence recorded)
+Last updated: 2026-12-11 by: agent (M0 polish side task)
 
 ## Current state
 - Active phase: none
@@ -31,7 +31,7 @@ Allowed values: NOT STARTED | IN PROGRESS | DONE | BLOCKED
 |---|---|---|---|---|
 | P0 probe | DONE | none | 2026-12-11 | Owner-run probe received: 8/8 endpoints 200 application/json (completed GW14). Shapes/fields NOT verified (bodies not captured). |
 | R rules 2026-27 | NOT STARTED | none (start in parallel with M1) | | Official 2026/27 sources only |
-| M0 foundation | DONE | none | 2026-12-11 | Breakpoint md (768px). typecheck/lint/test/build all pass (30 tests). REQ-012 M1 part pending. |
+| M0 foundation | DONE | none | 2026-12-11 | Breakpoint md (768px). typecheck/lint/test/build all pass (30 tests at M0 completion; 37 passed / 11 files after polish 3315a34). REQ-012 M1 part pending. |
 | M1 FPL teams and data path | NOT STARTED | M0 done | | Probe preferred, not required. fixtures route per D-40 (approved, built here). |
 | M2 groups and dashboard | NOT STARTED | M1 done and D-34 shape verified | | Dexie v2 |
 | M3 gameweek view | NOT STARTED | M2 done and picks and live fields verified; rules/2026-27.json has autoSubs.rule and captain.multiplier with status verified | | |
@@ -88,32 +88,32 @@ None recorded for technical work. Open owner decision:
 ## Last agent report
 
 ```
-Phase: M0 polish (side task)
-Gate check: PASS (owner-authorized bounded polish; M0 DONE, no new routes/features/data)
+Phase: M0 polish round 2 (Neon Stadium flair)
+Gate check: PASS (automated + owner visual layout check; aesthetic flair iteration in this round, final visual acceptance on owner recheck)
 Commands:
   typecheck: PASS (tsc --noEmit, 0 errors)
   lint:      PASS (eslint ., 0 problems)
-  test:      PASS (vitest run, 11 files, 37 passed / 0 failed)
-  build:     PASS (vite build; PWA generateSW precache 15 entries, 861.76 KiB)
+  test:      PASS (vitest run, 11 files, 43 passed / 0 failed)
+  build:     PASS (vite build; PWA generateSW precache 15 entries, 870.25 KiB)
 Requirements:
   REQ-012: NOT VERIFIED (unchanged; saved-teams part still M1)
   REQ-015: DONE (unchanged; logical utilities only, no new strings)
   REQ-016: DONE (unchanged; ar/en key parity untouched)
-  REQ-017: DONE (palette unchanged; min text 7.03:1, min non-text 4.69:1 - ACCESSIBILITY.md)
+  REQ-017: DONE (neon pairs measured in ACCESSIBILITY.md; min text 4.97:1, min non-text 4.69:1)
   REQ-018: NOT VERIFIED (unchanged; real-browser install/offline deferred to M8)
-  REQ-019: DONE (unchanged; legal page visuals only, text preserved)
+  REQ-019: DONE (unchanged; legal visuals only, text preserved)
   REQ-020: DONE (unchanged; PWA PNG icons untouched)
-  REQ-048: DONE (no dead buttons added; placeholder badges are not buttons)
+  REQ-048: DONE (no dead buttons added)
   REQ-049: DONE (unchanged; no login/account wording added)
 Files changed:
-  src/components/icons/ (IconSvg.tsx, DashboardIcon.tsx, TeamsIcon.tsx, PlannerIcon.tsx,
-    CompareIcon.tsx, ExploreIcon.tsx, NavIcon.tsx, index.ts, NavIcons.test.tsx)
-  src/components/AppShell.tsx, src/pages/PlaceholderPage.tsx, src/pages/LegalPage.tsx,
-    src/pages/NotFoundPage.tsx
-  src/components/NavIcon.tsx (deleted; superseded by src/components/icons/)
-  ACCESSIBILITY.md (icons section; palette unchanged), docs/STATUS.md (this report, E-08)
-Stopped at: none. Palette unchanged (existing tokens/shadows only), so contrast ratios are
-carried from the measured tables in ACCESSIBILITY.md and still asserted by contrast.test.ts.
-Icons: shared 24x24 grid, currentColor, aria-hidden, direction-neutral (no RTL mirroring).
-Breakpoint unchanged: md = 768px (sidebar >=768px, bottom nav below).
+  src/index.css (neon tokens, page-enter keyframes, reduced-motion off switch)
+  src/components/AppShell.tsx (glow layer, duotone active nav, page-enter wrapper, press/lift)
+  src/components/icons/ (duotone secondary strokes + NavIcons.test.tsx duotone cases)
+  src/pages/PlaceholderPage.tsx, LegalPage.tsx, NotFoundPage.tsx (card top accents, pitch motif, motion)
+  src/theme/contrast.test.ts (neon text/non-text pairs)
+  ACCESSIBILITY.md (neon palette hexes + measured ratios + icons/flair section)
+  docs/STATUS.md (E-09 metadata, E-10 gate record, this report)
+Stopped at: none.
+Owner visual check (pre-flair, recorded verbatim): "site opens correctly, text/layout correct, nothing misaligned."
+Design: Neon Stadium controlled vibrancy - navy+lime kept; neon-a #22D3EE/#0E7490, neon-b #F472B6/#BE185D, deep #155E75/#9D174D (see ACCESSIBILITY.md). Pitch motif decorative only, M3 pitch not built.
 ```

@@ -12,17 +12,18 @@ export type NavDestinationId = 'dashboard' | 'teams' | 'planner' | 'compare' | '
 export function NavIcon({
   id,
   className,
+  duotone,
 }: { id: NavDestinationId } & IconComponentProps) {
   switch (id) {
     case 'dashboard':
-      return <DashboardIcon className={className} />;
+      return <DashboardIcon className={className} duotone={duotone} />;
     case 'teams':
-      return <TeamsIcon className={className} />;
+      return <TeamsIcon className={className} duotone={duotone} />;
     case 'planner':
-      return <PlannerIcon className={className} />;
+      return <PlannerIcon className={className} duotone={duotone} />;
     case 'compare':
-      return <CompareIcon className={className} />;
+      return <CompareIcon className={className} duotone={duotone} />;
     case 'explore':
-      return <ExploreIcon className={className} />;
+      return <ExploreIcon className={className} duotone={duotone} />;
   }
 }
