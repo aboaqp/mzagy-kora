@@ -1,0 +1,129 @@
+@import "tailwindcss" source(none);
+
+@source "../index.html";
+@source "./**/*.{ts,tsx}";
+
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/IBMPlexSansArabic-Regular.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/IBMPlexSansArabic-Bold.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Tajawal";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/Tajawal-Regular.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Tajawal";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/Tajawal-Bold.ttf") format("truetype");
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-bg: var(--accent-bg);
+  --color-on-accent: var(--on-accent);
+  --color-line: var(--line);
+  --color-focus: var(--focus);
+  --font-sans: "IBM Plex Sans Arabic", "Tajawal", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@theme {
+  --breakpoint-md: 48rem;
+}
+
+:root {
+  --canvas: #0b1220;
+  --surface: #141f33;
+  --ink: #f5f7f2;
+  --muted: #bac7d6;
+  --accent: #b8f34a;
+  --accent-bg: #b8f34a;
+  --on-accent: #0b1220;
+  --line: #7a8aa0;
+  --focus: #b8f34a;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --canvas: #f5f7f2;
+    --surface: #ffffff;
+    --ink: #0b1220;
+    --muted: #475569;
+    --accent: #365e08;
+    --accent-bg: #b8f34a;
+    --on-accent: #0b1220;
+    --line: #52627a;
+    --focus: #365e08;
+    color-scheme: light;
+  }
+}
+
+:root[data-theme="light"] {
+  --canvas: #f5f7f2;
+  --surface: #ffffff;
+  --ink: #0b1220;
+  --muted: #475569;
+  --accent: #365e08;
+  --accent-bg: #b8f34a;
+  --on-accent: #0b1220;
+  --line: #52627a;
+  --focus: #365e08;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --canvas: #0b1220;
+  --surface: #141f33;
+  --ink: #f5f7f2;
+  --muted: #bac7d6;
+  --accent: #b8f34a;
+  --accent-bg: #b8f34a;
+  --on-accent: #0b1220;
+  --line: #7a8aa0;
+  --focus: #b8f34a;
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

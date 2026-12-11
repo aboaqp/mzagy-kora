@@ -15,15 +15,15 @@ Status values: TODO | DONE | BLOCKED (reason) | NOT VERIFIED (reason). Only the 
 | REQ-009 | Proxy Cache-Control matches route TTL; non-2xx responses are not cached | M1 | TODO |
 | REQ-010 | Proxy rate limit 60 per minute per IP, concurrency cap 4, retries per D-31 | M1 | TODO |
 | REQ-011 | Proxy never forwards cookies, auth headers, or client IP; never sends CORS headers; never returns upstream bodies | M1 | TODO |
-| REQ-012 | Offline: shell and saved teams work; cached data is never labelled live | M0, M1 | TODO |
+| REQ-012 | Offline: shell and saved teams work; cached data is never labelled live | M0, M1 | NOT VERIFIED (M0 shell part done; saved-teams part is M1) |
 | REQ-013 | Dexie v1 with createdAt and updatedAt on records; preferences moved from localStorage | M1 | TODO |
 | REQ-014 | Real data and DEMO data are never silently mixed; DEMO badge only in demo mode | M1 | TODO |
-| REQ-015 | RTL (Arabic) and LTR (English) on shell, nav order, and technical values | M0 | TODO |
-| REQ-016 | i18n key parity between ar and en; no hard-coded UI strings | M0 | TODO |
-| REQ-017 | Dark and light themes meet WCAG 2.2 AA; contrast recorded in ACCESSIBILITY.md | M0 | TODO |
-| REQ-018 | PWA installable; service worker caches the shell only; prompt to reload on update | M0 | TODO |
-| REQ-019 | Bilingual disclaimer and privacy text; contact placeholder listed as pending | M0 | TODO |
-| REQ-020 | Original logo and icons (192, 512, maskable 512, apple-touch 180); no FPL, club, or player assets | M0 | TODO |
+| REQ-015 | RTL (Arabic) and LTR (English) on shell, nav order, and technical values | M0 | DONE |
+| REQ-016 | i18n key parity between ar and en; no hard-coded UI strings | M0 | DONE |
+| REQ-017 | Dark and light themes meet WCAG 2.2 AA; contrast recorded in ACCESSIBILITY.md | M0 | DONE |
+| REQ-018 | PWA installable; service worker caches the shell only; prompt to reload on update | M0 | NOT VERIFIED (M0 evidence done: manifest tests, shell-only precache, update-prompt tests, preview HTTP 200; real-browser install/offline-reload deferred to M8) |
+| REQ-019 | Bilingual disclaimer and privacy text; contact placeholder listed as pending | M0 | DONE |
+| REQ-020 | Original logo and icons (192, 512, maskable 512, apple-touch 180); no FPL, club, or player assets | M0 | DONE |
 | REQ-021 | Groups many-to-many; deleting a group never deletes teams | M2 | TODO |
 | REQ-022 | Dashboard filter by all teams or one group; aggregate labelled "not an FPL league"; partial aggregates shown as partial | M2 | TODO |
 | REQ-023 | Public FPL leagues in a separate section, shown "not enabled" until D-34 is verified | M2 | TODO |
@@ -51,6 +51,6 @@ Status values: TODO | DONE | BLOCKED (reason) | NOT VERIFIED (reason). Only the 
 | REQ-045 | E2E tests use route interception; CI never calls live FPL; console errors fail the run | M8 | TODO |
 | REQ-046 | CSP and security headers verified in a preview build | M8 | TODO |
 | REQ-047 | Production release blocked until the contact email is real (D-25) | M8 | TODO |
-| REQ-048 | No dead buttons anywhere in the app | M0–M8 | TODO |
-| REQ-049 | No login, no passwords, no FPL write requests, no "account" wording for FPL teams | M0–M8 | TODO |
+| REQ-048 | No dead buttons anywhere in the app | M0–M8 | DONE |
+| REQ-049 | No login, no passwords, no FPL write requests, no "account" wording for FPL teams | M0–M8 | DONE |
 | REQ-050 | No news, video, or reels sections | M0–M8 | TODO |
