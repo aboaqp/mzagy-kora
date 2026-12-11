@@ -66,3 +66,23 @@ and focus indicators):
   English LTR), and layout uses Tailwind logical utilities only
   (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `text-end`,
   `border-e`), so navigation order follows the document direction.
+
+## Icons and polish round (2026-12-11)
+
+- Palette unchanged in the polish round: the ratios above still apply.
+  Summary (single min/max): minimum text contrast 7.03:1, minimum
+  non-text contrast 4.69:1; full pair tables are in
+  "Measured contrast ratios" above and are asserted by
+  `src/theme/contrast.test.ts`.
+- Navigation icons live in `src/components/icons/` as inline SVG
+  components on a shared 24x24 grid: `fill="none"`,
+  `stroke="currentColor"`, stroke width 1.8, round caps and joins.
+  They are decorative (`aria-hidden="true"`, `focusable="false"`) and
+  never carry meaning alone — every destination keeps its text label.
+- Active/inactive states come from the enclosing link's theme tokens
+  (accent background with on-accent text when active; ink text when
+  inactive), so icons inherit a foreground/background pair already
+  measured above. No icon package, emoji, or brand/FPL/club artwork.
+- All five glyphs are direction-neutral (grid, people, calendar,
+  vertical arrows, compass), so none are mirrored in RTL; only
+  semantically directional icons would flip, and this set has none.

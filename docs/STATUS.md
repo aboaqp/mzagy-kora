@@ -88,73 +88,32 @@ None recorded for technical work. Open owner decision:
 ## Last agent report
 
 ```
-Phase: M0
-Gate check: PASS (gate: none)
+Phase: M0 polish (side task)
+Gate check: PASS (owner-authorized bounded polish; M0 DONE, no new routes/features/data)
 Commands:
   typecheck: PASS (tsc --noEmit, 0 errors)
   lint:      PASS (eslint ., 0 problems)
-  test:      PASS (vitest run, 10 files, 30 passed / 0 failed)
-  build:     PASS (vite build; PWA generateSW precache 15 entries, 858.72 KiB)
+  test:      PASS (vitest run, 11 files, 37 passed / 0 failed)
+  build:     PASS (vite build; PWA generateSW precache 15 entries, 861.76 KiB)
 Requirements:
-  REQ-012: NOT VERIFIED (M0 shell offline done; saved-teams part is M1)
-  REQ-015: DONE (direction test; logical utilities only, grep clean)
-  REQ-016: DONE (key parity test, ar/en identical key sets)
-  REQ-017: DONE (contrast test on shipped CSS; ratios in ACCESSIBILITY.md)
-  REQ-018: NOT VERIFIED (M0 evidence done: manifest tests, shell-only precache, update-prompt tests, preview HTTP 200; real-browser install/offline-reload deferred to M8)
-  REQ-019: DONE (legal page test, ar and en, D-25b address present)
-  REQ-020: DONE (original logo.svg; scripts/build-icons.ts on Node built-ins only, PNG IHDR dimensions asserted)
-  REQ-048: DONE (M0 scope; remains binding for M1-M8)
-  REQ-049: DONE (M0 scope; remains binding for M1-M8)
+  REQ-012: NOT VERIFIED (unchanged; saved-teams part still M1)
+  REQ-015: DONE (unchanged; logical utilities only, no new strings)
+  REQ-016: DONE (unchanged; ar/en key parity untouched)
+  REQ-017: DONE (palette unchanged; min text 7.03:1, min non-text 4.69:1 - ACCESSIBILITY.md)
+  REQ-018: NOT VERIFIED (unchanged; real-browser install/offline deferred to M8)
+  REQ-019: DONE (unchanged; legal page visuals only, text preserved)
+  REQ-020: DONE (unchanged; PWA PNG icons untouched)
+  REQ-048: DONE (no dead buttons added; placeholder badges are not buttons)
+  REQ-049: DONE (unchanged; no login/account wording added)
 Files changed:
-  package.json, package-lock.json, tsconfig.json, vite.config.ts, eslint.config.js, index.html, .gitignore
-  src/ (main.tsx, App.tsx, routes.tsx, index.css, vite-env.d.ts,
-        i18n/translations.ts, i18n/LocaleProvider.tsx,
-        theme/ThemeProvider.tsx,
-        components/AppShell.tsx, components/NavIcon.tsx, components/UpdatePrompt.tsx,
-        pwa/UpdatePromptContainer.tsx,
-        pages/PlaceholderPage.tsx, pages/DashboardPage.tsx, pages/TeamsPage.tsx,
-        pages/PlannerPage.tsx, pages/ComparePage.tsx, pages/ExplorePage.tsx,
-        pages/LegalPage.tsx, pages/NotFoundPage.tsx,
-        test/setup.ts, test/match-media.ts, test/render-app.tsx,
-        plus tests: App.test.tsx, i18n/translations.test.ts, i18n/LocaleProvider.test.tsx,
-        theme/ThemeProvider.test.tsx, theme/contrast.test.ts,
-        components/AppShell.test.tsx, components/UpdatePrompt.test.tsx,
-        pages/LegalPage.test.tsx, pwa/UpdatePromptContainer.test.tsx, pwa/manifest.test.ts)
-  scripts/build-icons.ts
-  public/logo.svg, public/manifest.ar.webmanifest, public/manifest.en.webmanifest,
-  public/icons/icon-192.png, public/icons/icon-512.png, public/icons/maskable-512.png, public/icons/apple-touch-icon.png,
-  public/fonts/IBMPlexSansArabic-Regular.ttf, public/fonts/IBMPlexSansArabic-Bold.ttf,
-  public/fonts/Tajawal-Regular.ttf, public/fonts/Tajawal-Bold.ttf,
-  public/fonts/IBMPlexSansArabic-OFL.txt, public/fonts/Tajawal-OFL.txt
-  ACCESSIBILITY.md, docs/STATUS.md, docs/REQUIREMENTS.md (status column only)
-Stopped at: none. Item 6 (icons) was NOT stopped: PNGs are rasterised by a
-pure Node built-ins script (zlib + hand-rolled CRC32), so no unapproved
-rasteriser dependency was added. Item 7 (fonts) obtained from the Google
-Fonts CSS API files (fonts.gstatic.com, HTTP 200) with the OFL licence
-texts from the IBM/plex and google/fonts repositories; no CDN at runtime. Real-browser install/offline-reload was
-not exercised (no browser run in M0; evidence is build precache + preview
-HTTP 200 + jsdom prompt tests).
-Breakpoint chosen: Tailwind md = 48rem (768px). Sidebar at >=768px, bottom
-navigation below 768px.
-Icons: icon-192.png 192x192 (2288 bytes), icon-512.png 512x512 (7336 bytes),
-maskable-512.png 512x512 (7336 bytes), apple-touch-icon.png 180x180 (2150 bytes).
-Fonts: IBMPlexSansArabic-Regular.ttf (219592 bytes) + IBMPlexSansArabic-OFL.txt;
-IBMPlexSansArabic-Bold.ttf (229352 bytes) + same OFL;
-Tajawal-Regular.ttf (55072 bytes) + Tajawal-OFL.txt;
-Tajawal-Bold.ttf (55520 bytes) + same OFL.
-Proposed palette with contrast: see ACCESSIBILITY.md (proposed for owner to
-record in FACTS.md; FACTS.md not edited). Worst text pairs: light muted on
-canvas 7.03:1, light accent on canvas 7.05:1; worst non-text: dark line on
-surface 4.69:1. All text pairs >= 7.03:1, all non-text pairs >= 4.69:1.
-Placeholder grep: grep "{{CONTACT_EMAIL}}" in src/, public/, scripts/ ->
-zero matches in all three.
-REQ not DONE: REQ-012 (cross-phase; M1 part pending), REQ-018 (NOT VERIFIED;
-real-browser install/offline-reload deferred to M8). No other M0 REQ is
-BLOCKED or NOT VERIFIED.
-Dependencies note: runtime deps are react, react-dom, react-router,
-vite-plugin-pwa (all D-02). Dev deps are the Vite/React/Tailwind-Vite
-integration plugins, Vitest + jsdom + React Testing Library (+ jest-dom and
-user-event companions), TypeScript incl. @types/node and @types/react*, and
-ESLint for the required lint check. No Dexie, TanStack Query, zod, or
-Playwright (added in the phase that first uses them).
+  src/components/icons/ (IconSvg.tsx, DashboardIcon.tsx, TeamsIcon.tsx, PlannerIcon.tsx,
+    CompareIcon.tsx, ExploreIcon.tsx, NavIcon.tsx, index.ts, NavIcons.test.tsx)
+  src/components/AppShell.tsx, src/pages/PlaceholderPage.tsx, src/pages/LegalPage.tsx,
+    src/pages/NotFoundPage.tsx
+  src/components/NavIcon.tsx (deleted; superseded by src/components/icons/)
+  ACCESSIBILITY.md (icons section; palette unchanged), docs/STATUS.md (this report, E-08)
+Stopped at: none. Palette unchanged (existing tokens/shadows only), so contrast ratios are
+carried from the measured tables in ACCESSIBILITY.md and still asserted by contrast.test.ts.
+Icons: shared 24x24 grid, currentColor, aria-hidden, direction-neutral (no RTL mirroring).
+Breakpoint unchanged: md = 768px (sidebar >=768px, bottom nav below).
 ```
