@@ -74,10 +74,16 @@ export function LegalPage() {
   const email = t('legal.contactEmail');
 
   return (
-    <section
-      aria-labelledby="legal-title"
-      className="relative w-full overflow-hidden rounded-2xl border border-line bg-surface p-6 shadow-sm md:p-8"
-    >
+    <div className="relative mt-4">
+      <p className="absolute -top-4 start-4 z-10">
+        <span className="inline-flex items-center rounded-full bg-accent-bg px-4 py-1.5 text-sm font-bold text-on-accent shadow-sm">
+          {t('legal.title')}
+        </span>
+      </p>
+      <section
+        aria-labelledby="legal-title"
+        className="relative w-full overflow-hidden rounded-2xl border border-line bg-surface p-4 pt-6 shadow-sm md:p-6 md:pt-7"
+      >
       <div
         aria-hidden="true"
         className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-neon-a via-accent to-neon-b"
@@ -93,27 +99,24 @@ export function LegalPage() {
         style={{ backgroundColor: 'var(--neon-a)' }}
       />
       <div className="relative">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <span className="inline-flex min-h-11 items-center rounded-full border border-line bg-canvas px-4 py-2 text-sm font-bold text-accent">
-            {t('legal.title')}
-          </span>
+        <div className="flex justify-end">
           <Link to="/" className={backLinkClass}>
             {t('legal.back')}
           </Link>
         </div>
-        <h1 id="legal-title" className="mt-4 text-3xl font-bold leading-tight md:text-4xl">
+        <h1 id="legal-title" className="mt-2 text-3xl font-bold leading-tight md:text-4xl">
           <span className="block">{t('legal.taglineLine1')}</span>
           <span className="block text-accent">{t('legal.taglineLine2')}</span>
         </h1>
 
-        <h2 className="mt-10 text-2xl font-bold">{t('legal.featuresTitle')}</h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <h2 className="mt-6 text-2xl font-bold">{t('legal.featuresTitle')}</h2>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
           {features.map((feature) => {
             const FeatureIcon = feature.icon;
             return (
               <article
                 key={feature.titleKey}
-                className="app-card-gradient rounded-2xl border border-line p-5 shadow-sm"
+                className="app-card-gradient rounded-2xl border border-line p-4 shadow-sm"
               >
                 <div className="flex items-start justify-between gap-3">
                   <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-neon-a">
@@ -132,14 +135,14 @@ export function LegalPage() {
           })}
         </div>
 
-        <h2 className="mt-10 text-2xl font-bold">{t('legal.termsTitle')}</h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
+        <h2 className="mt-6 text-2xl font-bold">{t('legal.termsTitle')}</h2>
+        <div className="mt-3 grid gap-3 sm:grid-cols-3">
           {termCards.map((card) => {
             const TermIcon = card.icon;
             return (
               <article
                 key={card.titleKey}
-                className={`rounded-2xl border border-line p-5 shadow-sm ${card.cardClass}`}
+                className={`rounded-2xl border border-line p-4 shadow-sm ${card.cardClass}`}
               >
                 <span
                   className={`inline-flex h-12 w-12 items-center justify-center rounded-xl border ${card.chipClass}`}
@@ -168,7 +171,7 @@ export function LegalPage() {
           })}
         </div>
 
-        <div className="app-card-gradient mt-10 rounded-2xl border border-line p-6 text-center shadow-sm">
+        <div className="app-card-gradient mt-6 rounded-2xl border border-line p-5 text-center shadow-sm">
           <h2 className="text-xl font-bold leading-relaxed">
             {t('legal.decisionTitle')}
           </h2>
@@ -199,17 +202,17 @@ export function LegalPage() {
           </p>
         </div>
 
-        <section id="full-terms" className="scroll-mt-24 mt-12">
+        <section id="full-terms" className="scroll-mt-24 mt-8">
           <div className="max-w-prose">
             <h2 className="text-2xl font-bold">{t('legal.independentTitle')}</h2>
             <p className="mt-3 leading-relaxed text-muted">
               {t('legal.independentBody')}
             </p>
 
-            <h2 className="mt-8 text-2xl font-bold">{t('legal.dataTitle')}</h2>
+            <h2 className="mt-5 text-2xl font-bold">{t('legal.dataTitle')}</h2>
             <p className="mt-3 leading-relaxed text-muted">{t('legal.dataBody')}</p>
 
-            <h2 className="mt-8 text-2xl font-bold">{t('legal.contactTitle')}</h2>
+            <h2 className="mt-5 text-2xl font-bold">{t('legal.contactTitle')}</h2>
             <p className="mt-3 flex flex-wrap items-center gap-x-2 leading-relaxed text-muted">
               <span>{t('legal.contactBody')}</span>
               <a
@@ -223,6 +226,7 @@ export function LegalPage() {
           </div>
         </section>
       </div>
-    </section>
+      </section>
+    </div>
   );
 }

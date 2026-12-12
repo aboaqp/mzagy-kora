@@ -165,19 +165,32 @@ describe('Legal page pilot (In Plain Terms)', () => {
     expect(text).toContain(contactEmail);
   });
 
-  it('en: top row has eyebrow first and back link second (to /), both before the h1', () => {
+  it('en: screen-name tab first (absolute, start), back link second (to /), both before the h1', () => {
     renderApp('/legal', 'en');
     const backLink = screen.getByRole('link', { name: 'Back to Dashboard' });
     expect(backLink).toHaveAttribute('href', '/');
     expect(backLink).toHaveClass('min-h-11');
-    const eyebrow = mainScope()
+
+    const tab = mainScope()
       .getAllByText('In Plain Terms')
       .find((el) => el.tagName === 'SPAN');
-    if (!eyebrow) {
-      throw new Error('Eyebrow pill not found');
+    if (!tab) {
+      throw new Error('Screen-name tab pill not found');
     }
+    expect(tab).toHaveClass(
+      'bg-accent-bg',
+      'text-on-accent',
+      'rounded-full',
+      'px-4',
+      'py-1.5',
+      'shadow-sm',
+    );
+    expect(tab).not.toHaveClass('border-line');
+    const tabWrapper = tab.parentElement;
+    expect(tabWrapper).toHaveClass('absolute', '-top-4', 'start-4', 'z-10');
+
     expect(
-      eyebrow.compareDocumentPosition(backLink) &
+      tab.compareDocumentPosition(backLink) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     const heading = screen.getByRole('heading', { level: 1 });
