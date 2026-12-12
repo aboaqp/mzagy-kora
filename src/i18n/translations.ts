@@ -100,7 +100,6 @@ export const ar = {
     title: 'بكل وضوح',
     taglineLine1: 'توقعات أقل',
     taglineLine2: 'إدارة أذكى',
-    lastUpdated: 'آخر تحديث:',
     featuresTitle: 'مميزات التطبيق',
     badgeSoon: 'قريباً',
     featureTeamsTitle: 'كل فرقك في شاشة واحدة',
@@ -132,9 +131,6 @@ export const ar = {
     independentTitle: 'مستقل وغير رسمي',
     independentBody:
       'مزاجي كورة تطبيق مستقل وغير رسمي. وهو ليس تابعًا لـ Fantasy Premier League أو Premier League، ولا يدّعي أنه منتج رسمي منهما.',
-    readonlyTitle: 'للقراءة فقط بالنسبة إلى الفانتازي',
-    readonlyBody:
-      'التطبيق يقرأ بيانات الفانتازي فقط ولا يكتب إليها أبدًا. لا يطلب منك تسجيل الدخول، ولا يرسل أي شيء إلى الفانتازي.',
     dataTitle: 'بياناتك على جهازك',
     dataBody:
       'تبقى تفضيلاتك على هذا الجهاز. الميزات التي ستُضاف لاحقًا ستحفظ بياناتها محليًا على جهازك فقط أيضًا، ولن ترسلها إلى خادم خاص بالتطبيق.',
@@ -263,7 +259,6 @@ export const en: Messages = {
     title: 'In Plain Terms',
     taglineLine1: 'Lower expectations...',
     taglineLine2: 'Smarter management.',
-    lastUpdated: 'Last updated:',
     featuresTitle: 'App features',
     badgeSoon: 'Coming soon',
     featureTeamsTitle: 'All your teams on one screen',
@@ -295,9 +290,6 @@ export const en: Messages = {
     independentTitle: 'Independent and unofficial',
     independentBody:
       'MZAGY KORA is an independent and unofficial app. It is not affiliated with Fantasy Premier League or the Premier League, and it does not claim to be an official product of either.',
-    readonlyTitle: 'Read-only with respect to FPL',
-    readonlyBody:
-      'The app only reads fantasy data and never writes to it. It never asks you to sign in, and it never sends anything to FPL.',
     dataTitle: 'Your data stays on your device',
     dataBody:
       'Your preferences stay on this device. Features added later will also store their data locally on your device only and will not send it to an app server.',

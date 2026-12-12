@@ -11,7 +11,7 @@ function mainScope() {
 }
 
 describe('Legal page pilot (In Plain Terms)', () => {
-  it('en: tagline h1 in two lines, eyebrow screen name, and last-updated line', () => {
+  it('en: tagline h1 in two lines and eyebrow screen name, with no last-updated line', () => {
     renderApp('/legal', 'en');
     const main = mainScope();
 
@@ -22,8 +22,8 @@ describe('Legal page pilot (In Plain Terms)', () => {
     expect(
       main.getAllByText('In Plain Terms').some((el) => el.tagName === 'SPAN'),
     ).toBe(true);
-    expect(document.body.textContent ?? '').toContain('Last updated:');
-    expect(document.body.textContent ?? '').toContain('12 Dec 2026');
+    expect(document.body.textContent ?? '').not.toContain('Last updated:');
+    expect(document.body.textContent ?? '').not.toContain('12 Dec 2026');
   });
 
   it('ar: tagline h1 in two lines and eyebrow screen name', () => {
@@ -36,7 +36,7 @@ describe('Legal page pilot (In Plain Terms)', () => {
     expect(
       main.getAllByText('بكل وضوح').some((el) => el.tagName === 'SPAN'),
     ).toBe(true);
-    expect(document.body.textContent ?? '').toContain('آخر تحديث:');
+    expect(document.body.textContent ?? '').not.toContain('آخر تحديث:');
   });
 
   it('en: feature cards with Coming soon badges and teams (never accounts) copy', () => {
@@ -140,13 +140,14 @@ describe('Legal page pilot (In Plain Terms)', () => {
     expect(section).not.toBeNull();
     expect(section).toHaveClass('scroll-mt-24');
 
-    // All four existing legal bodies preserved byte-identical in content.
+    // Remaining legal bodies preserved byte-identical in content; the
+    // read-only section is removed (its message now lives in the summary
+    // card item asserted in the terms tests above).
     expect(text).toContain(en.legal.independentBody);
-    expect(text).toContain(en.legal.readonlyBody);
     expect(text).toContain(en.legal.dataBody);
     expect(main.getByText(en.legal.independentTitle)).toBeInTheDocument();
-    expect(main.getByText(en.legal.readonlyTitle)).toBeInTheDocument();
     expect(main.getByText(en.legal.dataTitle)).toBeInTheDocument();
+    expect(text).not.toContain('Read-only with respect to FPL');
     expect(main.getByText(en.legal.contactTitle)).toBeInTheDocument();
 
     const emailLink = main.getByRole('link', { name: contactEmail });
@@ -158,17 +159,27 @@ describe('Legal page pilot (In Plain Terms)', () => {
     renderApp('/legal', 'ar');
     const text = document.body.textContent ?? '';
     expect(text).toContain(ar.legal.independentBody);
-    expect(text).toContain(ar.legal.readonlyBody);
     expect(text).toContain(ar.legal.dataBody);
+    expect(text).not.toContain('للقراءة فقط بالنسبة إلى الفانتازي');
     expect(text).toContain('Fantasy Premier League');
     expect(text).toContain(contactEmail);
   });
 
-  it('en: back link unchanged (first, to /) before the h1', () => {
+  it('en: top row has eyebrow first and back link second (to /), both before the h1', () => {
     renderApp('/legal', 'en');
     const backLink = screen.getByRole('link', { name: 'Back to Dashboard' });
     expect(backLink).toHaveAttribute('href', '/');
     expect(backLink).toHaveClass('min-h-11');
+    const eyebrow = mainScope()
+      .getAllByText('In Plain Terms')
+      .find((el) => el.tagName === 'SPAN');
+    if (!eyebrow) {
+      throw new Error('Eyebrow pill not found');
+    }
+    expect(
+      eyebrow.compareDocumentPosition(backLink) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     const heading = screen.getByRole('heading', { level: 1 });
     expect(
       backLink.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING,

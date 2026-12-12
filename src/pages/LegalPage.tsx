@@ -12,7 +12,7 @@ import {
 import { useLocale } from '../i18n/LocaleProvider';
 
 const backLinkClass =
-  'mb-5 inline-flex min-h-11 items-center rounded-xl border border-line bg-canvas px-3.5 text-sm font-bold text-accent shadow-sm transition motion-safe:hover:-translate-y-px motion-safe:hover:text-ink motion-safe:active:scale-95';
+  'inline-flex min-h-11 items-center rounded-xl border border-line bg-canvas px-3.5 text-sm font-bold text-accent shadow-sm transition motion-safe:hover:-translate-y-px motion-safe:hover:text-ink motion-safe:active:scale-95';
 
 const featureBadgeClass =
   'inline-flex shrink-0 items-center rounded-full border border-neon-b-deep bg-canvas px-3 py-1 text-xs font-bold text-ink';
@@ -70,12 +70,8 @@ const termCards: TermCard[] = [
 ];
 
 export function LegalPage() {
-  const { locale, t } = useLocale();
+  const { t } = useLocale();
   const email = t('legal.contactEmail');
-  const lastUpdated = new Intl.DateTimeFormat(
-    locale === 'ar' ? 'ar-EG' : 'en-GB',
-    { dateStyle: 'medium' },
-  ).format(new Date(2026, 11, 12, 12));
 
   return (
     <section
@@ -97,22 +93,18 @@ export function LegalPage() {
         style={{ backgroundColor: 'var(--neon-a)' }}
       />
       <div className="relative">
-        <Link to="/" className={backLinkClass}>
-          {t('legal.back')}
-        </Link>
-
-        <p>
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <span className="inline-flex min-h-11 items-center rounded-full border border-line bg-canvas px-4 py-2 text-sm font-bold text-accent">
             {t('legal.title')}
           </span>
-        </p>
+          <Link to="/" className={backLinkClass}>
+            {t('legal.back')}
+          </Link>
+        </div>
         <h1 id="legal-title" className="mt-4 text-3xl font-bold leading-tight md:text-4xl">
           <span className="block">{t('legal.taglineLine1')}</span>
           <span className="block text-accent">{t('legal.taglineLine2')}</span>
         </h1>
-        <p className="mt-3 text-sm text-muted">
-          {t('legal.lastUpdated')} {lastUpdated}
-        </p>
 
         <h2 className="mt-10 text-2xl font-bold">{t('legal.featuresTitle')}</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -212,11 +204,6 @@ export function LegalPage() {
             <h2 className="text-2xl font-bold">{t('legal.independentTitle')}</h2>
             <p className="mt-3 leading-relaxed text-muted">
               {t('legal.independentBody')}
-            </p>
-
-            <h2 className="mt-8 text-2xl font-bold">{t('legal.readonlyTitle')}</h2>
-            <p className="mt-3 leading-relaxed text-muted">
-              {t('legal.readonlyBody')}
             </p>
 
             <h2 className="mt-8 text-2xl font-bold">{t('legal.dataTitle')}</h2>
