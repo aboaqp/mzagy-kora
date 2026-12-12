@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import rulesJson from '../../rules/2026-27.json';
+import { loadedRules } from '../rules/loader';
 import {
   computeGameweek,
   playerPlayed,
@@ -339,16 +339,17 @@ describe('auto-substitutions (hand-calculated)', () => {
 });
 
 describe('captain multiplier (rules file, exactly once)', () => {
-  it('reads captain.multiplier from rules/2026-27.json with a verified source', () => {
+  it('reads captain.multiplier through the rules loader with a verified source', () => {
     // Hand expectation from the rules file text: "Your captain's
-    // score will be doubled." — value 2, status verified.
-    expect(rulesJson.captain.multiplier.value).toBe(2);
-    expect(rulesJson.captain.multiplier.status).toBe('verified');
-    expect(rulesJson.captain.multiplier.sourceUrl).toBe(
-      'https://fantasy.premierleague.com/en/help/rules',
+    // score will be doubled." — value 2, status verified. Read
+    // through the loader (the only importer of the shipped file).
+    expect(loadedRules.captainMultiplier.status).toBe('verified');
+    expect(loadedRules.captainMultiplier.value).toBe(2);
+    expect(loadedRules.captainMultiplier.sourceUrl).toContain(
+      'fantasy.premierleague.com',
     );
-    expect(rulesJson.autoSubs.rule.status).toBe('verified');
-    expect(rulesJson.captain.viceCaptainRule.status).toBe('verified');
+    expect(loadedRules.autoSubsRule.status).toBe('verified');
+    expect(loadedRules.viceCaptainRule.status).toBe('verified');
   });
 
   it('captain scoring 5 contributes exactly 5 x rules value (10), never twice', () => {

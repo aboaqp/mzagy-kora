@@ -2,10 +2,12 @@ import Dexie from 'dexie';
 import { afterEach, describe, expect, it } from 'vitest';
 import { MzagyKoraDb } from './database';
 
-// D-29 upgrade test: a database created and seeded at schema v1 (the M1
-// shape, reproduced exactly here) must upgrade to v2 with every team and
-// preference record unchanged, and the new M2 tables present and empty.
-describe('Dexie v1 -> v2 upgrade (D-29)', () => {
+// D-29 upgrade tests: a database created and seeded at schema v1 (the
+// M1 shape, reproduced exactly here) must upgrade with every team and
+// preference record unchanged, and the M2/M5 tables present and
+// empty. A seeded v2 database (M2 shape) upgrades to v3 in the same
+// way (M5): rows unchanged, drafts empty.
+describe('Dexie v1 -> v3 upgrade (D-29)', () => {
   const dbNames: string[] = [];
 
   afterEach(async () => {
@@ -65,7 +67,7 @@ describe('Dexie v1 -> v2 upgrade (D-29)', () => {
     const db = new MzagyKoraDb(name);
     await db.open();
     try {
-      expect(db.verno).toBe(2);
+      expect(db.verno).toBe(3);
 
       // Teams and preferences are byte-for-byte the seeded v1 records.
       expect(await db.teams.toArray()).toEqual([
@@ -89,8 +91,9 @@ describe('Dexie v1 -> v2 upgrade (D-29)', () => {
         updatedAt: '2026-01-03T00:00:00.000Z',
       });
 
-      // New M2 tables exist and start empty.
+      // New M2/M5 tables exist and start empty.
       expect(db.tables.map((table) => table.name).sort()).toEqual([
+        'drafts',
         'groupTeams',
         'groups',
         'preferences',
@@ -100,6 +103,93 @@ describe('Dexie v1 -> v2 upgrade (D-29)', () => {
       expect(await db.groups.count()).toBe(0);
       expect(await db.groupTeams.count()).toBe(0);
       expect(await db.publicLeagues.count()).toBe(0);
+      expect(await db.drafts.count()).toBe(0);
+    } finally {
+      db.close();
+    }
+  });
+
+  it('seeded v2 (teams, groups, memberships, leagues) upgrades to v3 unchanged with drafts empty', async () => {
+    const name = 'mzagy-kora-migration-v2-to-v3';
+    dbNames.push(name);
+
+    const v2 = new Dexie(name);
+    v2.version(1).stores({
+      teams: 'teamId, updatedAt',
+      preferences: 'key, updatedAt',
+    });
+    v2.version(2).stores({
+      teams: 'teamId, updatedAt',
+      preferences: 'key, updatedAt',
+      groups: '++id, name, updatedAt',
+      groupTeams: '[groupId+teamId], teamId',
+      publicLeagues: 'leagueId, updatedAt',
+    });
+    await v2.open();
+    expect(v2.verno).toBe(2);
+
+    const groupId = await v2.table('groups').add({
+      name: 'Seeded group',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    });
+    await v2.table('teams').add({
+      teamId: 77,
+      nickname: 'Seeded',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    });
+    await v2.table('groupTeams').add({
+      groupId: Number(groupId),
+      teamId: 77,
+      createdAt: '2026-01-01T00:00:00.000Z',
+    });
+    await v2.table('publicLeagues').add({
+      leagueId: 83,
+      name: null,
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    });
+    v2.close();
+
+    const db = new MzagyKoraDb(name);
+    await db.open();
+    try {
+      expect(db.verno).toBe(3);
+      // Every seeded v2 row is unchanged.
+      expect(await db.teams.toArray()).toEqual([
+        {
+          teamId: 77,
+          nickname: 'Seeded',
+          createdAt: '2026-01-01T00:00:00.000Z',
+          updatedAt: '2026-01-01T00:00:00.000Z',
+        },
+      ]);
+      expect(await db.groups.toArray()).toEqual([
+        {
+          id: Number(groupId),
+          name: 'Seeded group',
+          createdAt: '2026-01-01T00:00:00.000Z',
+          updatedAt: '2026-01-01T00:00:00.000Z',
+        },
+      ]);
+      expect(await db.groupTeams.toArray()).toEqual([
+        {
+          groupId: Number(groupId),
+          teamId: 77,
+          createdAt: '2026-01-01T00:00:00.000Z',
+        },
+      ]);
+      expect(await db.publicLeagues.toArray()).toEqual([
+        {
+          leagueId: 83,
+          name: null,
+          createdAt: '2026-01-01T00:00:00.000Z',
+          updatedAt: '2026-01-01T00:00:00.000Z',
+        },
+      ]);
+      // The only v3 change: drafts exists and is empty.
+      expect(await db.drafts.count()).toBe(0);
     } finally {
       db.close();
     }

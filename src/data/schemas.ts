@@ -121,11 +121,23 @@ export const entryPicksSchema = z.looseObject({
 });
 export type EntryPicks = z.infer<typeof entryPicksSchema>;
 
+// entry/{id}/transfers/ — VERIFIED structure (owner probe-transfers,
+// 2026-12-12, structure only; see DATA_CONTRACT "Verified shape
+// (owner probe-transfers)"). M5 tightens the provisional M1 schema:
+// element_in / element_out / event numbers are required per item;
+// entry, element_in_cost, element_out_cost and time were recorded
+// as number/number/number/string and are tolerated (cost units were
+// NOT probed, so cost values are never interpreted). `event` is the
+// transfer's gameweek, used only by the D-23 baseline.
 export const entryTransfersSchema = z.array(
   z.looseObject({
-    element_in: z.number().optional(),
-    element_out: z.number().optional(),
-    event: z.number().optional(),
+    element_in: z.number().finite(),
+    element_out: z.number().finite(),
+    event: z.number().finite(),
+    element_in_cost: z.number().finite().optional(),
+    element_out_cost: z.number().finite().optional(),
+    entry: z.number().finite().optional(),
+    time: z.string().optional(),
   }),
 );
 export type EntryTransfers = z.infer<typeof entryTransfersSchema>;

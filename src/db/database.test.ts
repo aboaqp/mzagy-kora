@@ -20,25 +20,33 @@ afterEach(async () => {
   }
 });
 
-describe('Dexie v2 schema (M2, D-29)', () => {
-  it('opens a fresh database named mzagy-kora at version 2', async () => {
+describe('Dexie v3 schema (M5, D-29)', () => {
+  it('opens a fresh database named mzagy-kora at version 3', async () => {
     const db = freshDb('mzagy-kora');
     await db.open();
-    expect(db.verno).toBe(2);
+    expect(db.verno).toBe(3);
     expect(db.name).toBe('mzagy-kora');
   });
 
-  it('keeps the v1 teams/preferences stores and adds groups, groupTeams and publicLeagues', async () => {
+  it('keeps the v1/v2 stores unchanged and adds drafts (teamId + updatedAt indexes)', async () => {
     const db = freshDb('mzagy-kora-schema');
     await db.open();
 
     expect(db.tables.map((table) => table.name).sort()).toEqual([
+      'drafts',
       'groupTeams',
       'groups',
       'preferences',
       'publicLeagues',
       'teams',
     ]);
+
+    const draftsSchema = db.drafts.schema;
+    expect(draftsSchema.primKey.keyPath).toBe('id');
+    expect(draftsSchema.primKey.auto).toBe(true);
+    expect(
+      draftsSchema.indexes.map((index) => index.keyPath),
+    ).toEqual(expect.arrayContaining(['teamId', 'updatedAt']));
 
     const teamsSchema = db.teams.schema;
     expect(teamsSchema.primKey.keyPath).toBe('teamId');

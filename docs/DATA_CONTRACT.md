@@ -1,4 +1,4 @@
-# DATA_CONTRACT — MZAGY KORA (M1 + M2 + M3 + M4)
+# DATA_CONTRACT — MZAGY KORA (M1 + M2 + M3 + M4 + M5)
 
 Same-origin proxy: Cloudflare Pages Functions catch-all under `functions/api/`
 (`functions/api/[[path]].ts`), mounted at `/api/*`. Upstream base:
@@ -32,11 +32,13 @@ VERIFIED fields in M3 — see "Verified shapes (owner probe-gameweek)"
 below for the exact required/tolerated split); (5)
 `entry/<teamId>/transfers/` shape VERIFIED (owner-run probe-transfers,
 200 `application/json`, 2026-12-12, structure only — see "Verified
-shape (owner probe-transfers, 2026-12-12)" below; schema tightening
-remains M5 work); (6) `bootstrap-static/` `elements[]` player fields
+shape (owner probe-transfers, 2026-12-12)" below; `entryTransfersSchema`
+tightened to that structure in M5); (6) `bootstrap-static/` `elements[]` player fields
 (`element_type`, `team`, `now_cost`, `web_name`/`name`) and
 `element_types[]` `singular_name` VERIFIED, types only (same
-probe-shapes run — see "Verified fields" below). Everything else keeps the M1 provisional-schema
+probe-shapes run — see "Verified fields" below; consumed by the M5
+engine through the strict parser in `src/planner/playerMetadata.ts`).
+Everything else keeps the M1 provisional-schema
 regime: mocks only in tests, no live FPL calls by agents, no UI on
 unverified fields.
 
@@ -75,7 +77,7 @@ is passed through. Non-2xx responses are never cached.
 | `entry/{id}/` | `id` digits only, integer 1..2147483647 (leading zeros normalised); invalid → 404 | 900 s | `entrySchema` (`id` + `summary_overall_points` finite number required; rest tolerated, `name` never rendered) | `summary_overall_points` VERIFIED (owner probe-shapes 2026-12-12) — all other fields UNVERIFIED |
 | `entry/{id}/history/` | `id` as above | 900 s | `entryHistorySchema` (+ `entryHistoryCurrentEntrySchema`: `current[]` requires `event` + `points` + `total_points` + `event_transfers_cost` numbers — `points` required added in M4 on current[] only; the picks `entry_history` schema `entryHistoryEntrySchema` keeps the M3 set without `points`; `past`/`chips` tolerated) — VERIFIED fields tightened in M3, `points` tightened in M4 | VERIFIED structure (owner probe-gameweek, finished GW14, 2026-12-12; see "Verified shapes (owner probe-gameweek)" below). M4 chart fields recorded in "History chart (M4)" below |
 | `entry/{id}/event/{gw}/picks/` | `id` as above; `gw` integer 1..38 | 900 s | `entryPicksSchema` (`picks[]` requires `element`/`element_type`/`position` numbers, `is_captain`/`is_vice_captain` booleans, `multiplier` number; `entry_history` requires `event`/`total_points`/`event_transfers_cost`; `active_chip` tolerated unknown and never interpreted; `automatic_subs` array of unknown, tolerated and IGNORED) — VERIFIED fields tightened in M3 | VERIFIED structure (owner probe-gameweek, finished GW14, 2026-12-12; see "Verified shapes (owner probe-gameweek)" below) |
-| `entry/{id}/transfers/` | `id` as above | 900 s | `entryTransfersSchema` (provisional in code; to be tightened in M5 to the verified structure below — NOT tightened in this recording round) | VERIFIED structure (owner probe-transfers, 2026-12-12, structure only, teamId recorded only as `<teamId>`; see "Verified shape (owner probe-transfers, 2026-12-12)" below) |
+| `entry/{id}/transfers/` | `id` as above | 900 s | `entryTransfersSchema` (tightened in M5: `element_in`/`element_out`/`event` finite numbers required per item; `element_in_cost`/`element_out_cost`/`entry` numbers and `time` string tolerated when present, costs never interpreted — units unprobed) | VERIFIED structure (owner probe-transfers, 2026-12-12, structure only, teamId recorded only as `<teamId>`; see "Verified shape (owner probe-transfers, 2026-12-12)" below) |
 | `event/{gw}/live/` | `gw` integer 1..38 | 60 s | `liveSchema` (`elements[]` requires `id` number + `stats` object with `total_points` number, `played` boolean, `minutes` number; `yellow_cards`/`red_cards` tolerated numbers; rest tolerated) — VERIFIED fields tightened in M3 | VERIFIED structure (owner probe-gameweek, finished GW14, 2026-12-12; see "Verified shapes (owner probe-gameweek)" below) |
 | `fixtures/` and `fixtures/?event={gw}` | optional single `event` param, integer 1..38; any other/duplicated param → 404. Approved for M1 by D-40; **no fixtures UI in M1** | 3600 s | `fixturesSchema` (provisional) | UNVERIFIED (P0: 200 application/json for both forms, body not captured) |
 | `leagues-classic/{leagueId}/standings/` | `leagueId` digits only, integer 1..2147483647 (leading zeros normalised); optional `page_standings` integer 1..5 — outside 1..5 (0, 6, non-integer) → 404 `not_found` with no upstream request; any extra query parameter is DROPPED before upstream (M2 choice); repeated `page_standings` uses the first value, the rest are dropped; absent `page_standings` uses the upstream default page. Added in M2 per D-34 | 900 s | `leagueStandingsSchema` (+ `leagueSchema`, `leagueStandingsEntrySchema`) — VERIFIED shape, see below | VERIFIED shape (owner-run probe v2, league 83, pages 1–5, all 200 application/json, 2026-12-12; D-34 recording in the section below) |
@@ -191,8 +193,16 @@ recorded anywhere — no ids, names or prices beyond key/type metadata):
 - `element_types[]`: `singular_name` for position labels (already
   tolerated/used since M3 for the name/position lookup).
 - Schema status: these fields stay tolerated/optional in
-  `bootstrapStaticSchema` (M3); any tightening for the M5 engine is
-  M5 work. Recording them here verifies the fields for M5 only.
+  `bootstrapStaticSchema` (M3, unchanged for the M2/M3 uses). The M5
+  engine reads them only through the strict parser
+  `parsePlayerMetadata` (`src/planner/playerMetadata.ts`), which
+  requires `id`, `element_type`, `team`, `now_cost` and `web_name`
+  per element and resolves position from `element_types[]`
+  `singular_name`; elements failing any requirement are omitted
+  and the affected engine checks report not_checked. Units were
+  recorded as types only: the engine works end-to-end in bootstrap
+  `now_cost` units, and the planner display formats `now_cost / 10`
+  as £m — the tenths scale itself was not probed (see M5 handoff).
 
 ## Verified shape (owner probe-transfers, 2026-12-12)
 
@@ -217,9 +227,11 @@ and entry VALUES were never recorded anywhere.
   `element_out_cost` are recorded as number types only — no unit or
   scale is claimed); `time` values and element/entry values were
   never recorded (types/keys/lengths only, by probe design).
-- Schema status: `entryTransfersSchema` stays provisional in code and
-  is to be tightened in M5 to this verified structure. This recording
-  round changes no code.
+- Schema status: tightened in M5 — `entryTransfersSchema` requires
+  `element_in`, `element_out` and `event` numbers per item and
+  tolerates `entry`/`element_in_cost`/`element_out_cost` numbers
+  and `time` string when present. Cost values are never
+  interpreted (units unprobed). Sample length 52 is not enforced.
 
 ## Verified shapes (owner probe-gameweek, 2026-12-12)
 
@@ -346,6 +358,94 @@ not schema constraints.
   it as a cumulative season total, so no cumulative semantics were
   guessed.
 
+## Planner drafts and rules engine (M5)
+
+- Route: `/planner` (the M0 destination; no new nav destination).
+  Drafts are local IndexedDB records only (D-18); the planner makes
+  no write request of any kind (REQ-033 static scan in
+  `src/planner/noWriteScan.test.ts`: GET-only `/api` fetches, the FPL
+  domain only in the proxy module request code, no write-control
+  strings in M5 modules outside the exact local-draft label).
+- Dexie v3 (D-29): v1 (`teams`, `preferences`) and v2 (`groups`,
+  `groupTeams`, `publicLeagues`) stores are unchanged; v3 adds only
+  `drafts` (`++id, teamId, updatedAt`). Record shape (typed design):
+  `id` auto, `name` (trimmed, 1–40 code points), `teamId`
+  (number|null), `baseline`, `changes`, `rulesVersion`, `rulesSha256`,
+  `createdAt`, `updatedAt`. `baseline` is either
+  `{ kind: "fpl", teamId, gameweek (target G), sourceGameweek (G'),
+  playerIds, captainId, viceCaptainId, benchIds }` or
+  `{ kind: "manual", playerIds, captainId, viceCaptainId, benchIds }`.
+  `changes` is an ordered array of
+  `{type:"transfer", elementIn, elementOut}`,
+  `{type:"captain"|"viceCaptain", playerId}`,
+  `{type:"bench", playerIds}` and
+  `{type:"chip", name, gameweek}` entries, applied in order by the
+  pure engine. Seeded-v2 → v3 upgrade test keeps every row and
+  starts with `drafts` empty (`src/db/migration.test.ts`).
+- Rules loader (`src/rules/loader.ts`): the only `src/` module
+  importing `rules/2026-27.json` (imported as raw text). The file is
+  zod-validated; each accessor returns the value only when its
+  status is `verified`, otherwise a typed unavailable result naming
+  the field (REQ-032: warnings, never errors). No squad
+  size/quota/budget/chip/hit value is hard-coded in any other
+  module. `rulesSha256`: method — lowercase hex SHA-256 of the exact
+  shipped file bytes, computed synchronously in
+  `src/rules/sha256.ts` over the `?raw` import; the real-file test
+  recomputes the digest with `node:crypto` over
+  `rules/2026-27.json` on disk and asserts equality (current value
+  recorded in the M5 handoff).
+- Engine (`src/planner/rulesEngine.ts`, pure): input draft
+  baseline+changes, player metadata, loaded rules, and the optional
+  caller inputs `bankTenths`, `purchasePrices`,
+  `storedFreeTransfers`. Output checks `{id, status
+  pass|violation|not_checked, ruleField, sourceUrl, reason/detail}`
+  for: squad size (`squad.size`), max per club
+  (`squad.maxPlayersPerClub`), squad quotas and XI quotas
+  (`squad.positionQuotas`), allowed formation
+  (`squad.startingXIFormationRules`), budget (`budget.initial` +
+  `sellingPrice.rule` aspect), free transfers
+  (`transfers.freePerGameweek`, including the verified
+  `maxPerGameweekWithoutChip` hard limit when no freeing chip is
+  played), rollover (`transfers.rollover`), hit points
+  (`transfers.hitPoints`), chips (`chips.list` count/restrictions/
+  one-per-gameweek), captain+vice in XI
+  (`captain.viceCaptainRule`). XI maxima are derived only from the
+  definitional XI total 11 minus the recorded minima (plus the
+  recorded GK maximum); no other maximum is invented. `not_checked`
+  is never a pass; the UI "Ready" badge appears only when every
+  check is `pass`. `chips.firstHalfDeadline` (conflict) is
+  warning-only in the chips section and is not a check.
+- Budget/selling price: the budget check is sequential transfer
+  affordability — net spend (transfer-in `now_cost` minus selling
+  proceeds) must fit the caller-supplied bank. Selling proceeds
+  follow `sellingPrice.rule` only: on a rise, purchase +
+  `fractionOfRiseKept` × rise rounded down to a whole bootstrap
+  unit (nearest 0.1m); on a fall, the current price (recorded
+  example). If the selling rule has no structured fraction/rounding,
+  or a sold baseline player's purchase price was not supplied
+  (never silently `now_cost`), or no bank input exists, the budget
+  check is `not_checked` with that exact reason. The planner UI
+  supplies none of bank/purchase prices/stored free transfers —
+  no verified source for them exists in the stored draft model —
+  so in the UI those aspects report not_checked honestly (see the
+  M5 handoff UNVERIFIED fallbacks).
+- Baseline reads (D-23): `fetchEntryHistory` (TTL 900; Free Hit
+  gameweeks from the verified history `chips[]` `event`/`name`
+  keys, matched against the loader's verified `chips.list` Free
+  Hit name), `fetchEntryTransfers` (TTL 900, tightened schema
+  above), and `fetchEntryPicks` (TTL 900) for G′, all through the
+  proxy and zod-validated. Manual fallback: the user picks exactly
+  15 players; every manual screen carries "Manual baseline. Not
+  from FPL." and the draft stores `kind: "manual"`. If transfers
+  are unavailable at runtime, only the manual fallback is offered.
+- Rendered planner fields are only the verified ones above:
+  bootstrap `elements[]` player fields via the strict parser,
+  picks order/flags for the FPL baseline, transfers
+  `element_in`/`element_out`/`event`, history `chips[]`
+  `event`/`name`, and bootstrap round-state flags for the default
+  target gameweek. Every draft screen carries "Local draft. Not
+  submitted to FPL." (ar/en). No other upstream field is read.
+
 ## Method handling
 
 `method_not_allowed` — returned with status 405 and body
@@ -412,6 +512,12 @@ URL keeps the allowlist authoritative either way.)
   a history failure or a missing history entry for the selected
   gameweek degrades to the labelled transfer-cost/official
   unavailable fallbacks. Demo-range team IDs are never fetched.
+- Planner reads (M5): `fetchBootstrapStatic` (events for the default
+  target gameweek + elements/element_types for the strict player
+  parser), `fetchEntryHistory` + `fetchEntryTransfers` +
+  `fetchEntryPicks` for the FPL baseline only, all via
+  `fetchValidated` (GET-only, zod before use). Draft CRUD is local
+  Dexie only (`src/db/draftsRepository.ts`).
 - History chart reads (M4): `fetchBootstrapStatic` (gated first — error
   or absent events keep "Round state unavailable" and the history
   route is not fetched) plus `fetchEntryHistory` →
@@ -509,11 +615,13 @@ Verified fields now rendered (owner probe-shapes 2026-12-12, above):
   above) as a custom SVG with a table alternative over the same
   points array; live and points-pending gameweeks are excluded from
   both. No cumulative series is rendered (see "History chart (M4)").
-- Recorded for M5, not rendered/used yet: the transfers structure
-  above (`entryTransfersSchema` stays provisional until the M5
-  tightening; `event` = the transfer's gameweek per D-23 usage, cost
-  units unprobed) and the bootstrap player fields `team`/`now_cost`
-  (verified types only; the M5 engine is their first consumer).
+- Planner (M5): rendered from the verified transfers structure
+  (`event` = the transfer's gameweek per D-23 usage, cost units
+  unprobed and never interpreted), the bootstrap player fields
+  `team`/`now_cost`/`element_type`/`web_name` via the strict parser,
+  history `chips[]` `event`/`name`, and the rules file through the
+  loader accessors only. See "Planner drafts and rules engine
+  (M5)" above for the checks and their verified sources.
 
 All other upstream fields remain UNVERIFIED and unrendered; no field
 name is guessed anywhere.

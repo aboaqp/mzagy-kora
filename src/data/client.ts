@@ -4,12 +4,14 @@ import {
   entryHistorySchema,
   entryPicksSchema,
   entrySchema,
+  entryTransfersSchema,
   leagueStandingsSchema,
   liveSchema,
   type BootstrapStatic,
   type Entry,
   type EntryHistory,
   type EntryPicks,
+  type EntryTransfers,
   type LeagueStandings,
   type Live,
 } from './schemas';
@@ -167,6 +169,20 @@ export function fetchLive(
   fetchImpl: typeof fetch = fetch,
 ): Promise<Live> {
   return fetchValidated(`/api/event/${gameweek}/live/`, liveSchema, fetchImpl);
+}
+
+// Transfers (M5, verified structure, TTL 900 via the proxy). The
+// D-23 baseline reads element_in/element_out/event only; cost
+// fields are tolerated and never interpreted (units unprobed).
+export function fetchEntryTransfers(
+  teamId: number,
+  fetchImpl: typeof fetch = fetch,
+): Promise<EntryTransfers> {
+  return fetchValidated(
+    `/api/entry/${teamId}/transfers/`,
+    entryTransfersSchema,
+    fetchImpl,
+  );
 }
 
 export function fetchEntryHistory(

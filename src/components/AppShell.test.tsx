@@ -4,10 +4,10 @@ import { describe, expect, it } from 'vitest';
 import { stubSystemPreference } from '../test/match-media';
 import { renderApp } from '../test/render-app';
 
-// M2 builds the dashboard (/), so it is no longer a placeholder. The
-// remaining placeholder pages are planner, compare and explore.
+// M2 builds the dashboard (/), so it is no longer a placeholder. M5
+// builds the planner (/planner), so it is no longer a placeholder
+// either. The remaining placeholder pages are compare and explore.
 const placeholderCases = [
-  { path: '/planner', title: 'المخطط', placeholder: 'هذه الميزة لم تُبنَ بعد.' },
   { path: '/compare', title: 'المقارنة', placeholder: 'هذه الميزة لم تُبنَ بعد.' },
   { path: '/explore', title: 'استكشاف', placeholder: 'هذه الميزة لم تُبنَ بعد.' },
 ] as const;
@@ -96,9 +96,9 @@ describe('AppShell navigation', () => {
   it('has no theme button and stays dark', () => {
     window.localStorage.setItem('mzagy-theme', 'light');
     stubSystemPreference(true);
-    // Shell-only assertion on a placeholder page (the dashboard now
-    // legitimately contains its own form buttons).
-    renderApp('/planner');
+    // Shell-only assertion on a placeholder page (the dashboard and
+    // planner now legitimately contain their own form buttons).
+    renderApp('/compare');
 
     expect(document.documentElement.dataset.theme).toBe('dark');
     expect(
@@ -140,7 +140,7 @@ describe('Placeholder pages', () => {
   });
 
   it('renders the decorative corner motif', () => {
-    renderApp('/planner');
+    renderApp('/compare');
     const motif = document.querySelector('svg[viewBox="0 0 200 200"]');
 
     expect(motif).not.toBeNull();
@@ -151,7 +151,7 @@ describe('Placeholder pages', () => {
   it('has no button without a handler on the shell', async () => {
     const user = userEvent.setup();
     stubSystemPreference(false);
-    renderApp('/planner');
+    renderApp('/compare');
 
     const buttons = screen.getAllByRole('button');
     expect(buttons).toHaveLength(1);

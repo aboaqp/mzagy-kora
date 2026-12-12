@@ -43,15 +43,62 @@ export interface PublicLeagueRecord {
   updatedAt: string;
 }
 
+// M5 local drafts (D-29 v3, D-23). Typed design (reported in the
+// M5 handoff): the baseline records how the squad started — an FPL
+// baseline carries the source team, the target gameweek it was built
+// for, the source (G') gameweek its picks came from, and the
+// captain/vice/bench the picks carried; a manual baseline is only
+// the user-picked player IDs. Changes are applied in array order by
+// the pure rules engine (src/planner/rulesEngine.ts).
+export type DraftBaseline =
+  | {
+      kind: 'fpl';
+      teamId: number;
+      gameweek: number;
+      sourceGameweek: number;
+      playerIds: number[];
+      captainId: number | null;
+      viceCaptainId: number | null;
+      benchIds: number[];
+    }
+  | {
+      kind: 'manual';
+      playerIds: number[];
+      captainId: number | null;
+      viceCaptainId: number | null;
+      benchIds: number[];
+    };
+
+export type DraftChange =
+  | { type: 'transfer'; elementIn: number; elementOut: number }
+  | { type: 'captain'; playerId: number | null }
+  | { type: 'viceCaptain'; playerId: number | null }
+  | { type: 'bench'; playerIds: number[] }
+  | { type: 'chip'; name: string; gameweek: number };
+
+export interface DraftRecord {
+  id?: number;
+  name: string;
+  teamId: number | null;
+  baseline: DraftBaseline;
+  changes: DraftChange[];
+  rulesVersion: string;
+  rulesSha256: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 // Dexie schema v1 (M1, D-29) is kept unchanged so seeded v1 databases
 // upgrade in place. Version 2 (M2) only adds tables; it alters none of
-// the v1 stores.
+// the v1 stores. Version 3 (M5) only adds the drafts table; it
+// alters none of the v1/v2 stores.
 export class MzagyKoraDb extends Dexie {
   teams!: Table<TeamRecord, number>;
   preferences!: Table<PreferenceRecord, string>;
   groups!: Table<GroupRecord, number>;
   groupTeams!: Table<GroupTeamRecord, [number, number]>;
   publicLeagues!: Table<PublicLeagueRecord, number>;
+  drafts!: Table<DraftRecord, number>;
 
   constructor(name = 'mzagy-kora') {
     super(name);
@@ -65,6 +112,14 @@ export class MzagyKoraDb extends Dexie {
       groups: '++id, name, updatedAt',
       groupTeams: '[groupId+teamId], teamId',
       publicLeagues: 'leagueId, updatedAt',
+    });
+    this.version(3).stores({
+      teams: 'teamId, updatedAt',
+      preferences: 'key, updatedAt',
+      groups: '++id, name, updatedAt',
+      groupTeams: '[groupId+teamId], teamId',
+      publicLeagues: 'leagueId, updatedAt',
+      drafts: '++id, teamId, updatedAt',
     });
   }
 }

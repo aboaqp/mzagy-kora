@@ -4,6 +4,7 @@ import {
   fetchEntry,
   fetchEntryHistory,
   fetchEntryPicks,
+  fetchEntryTransfers,
   fetchLive,
   ProxyRequestError,
 } from './client';
@@ -259,6 +260,44 @@ describe('gameweek fetchers (M3 verified shapes)', () => {
     );
     expect(result.current[0]?.total_points).toBe(60);
     expect(result.current[0]?.points).toBe(64);
+  });
+
+  it('fetchEntryTransfers requests the transfers route (TTL 900 proxy-side) and validates the verified shape', async () => {
+    const transfersBody = [
+      {
+        element_in: 201,
+        element_in_cost: 75,
+        element_out: 101,
+        element_out_cost: 70,
+        entry: 123,
+        event: 6,
+        time: '2026-01-01T00:00:00.000Z',
+      },
+    ];
+    const fetchImpl = vi.fn(async () =>
+      jsonResponse(transfersBody),
+    ) as unknown as typeof fetch;
+    const result = await fetchEntryTransfers(123, fetchImpl);
+    expect(fetchImpl).toHaveBeenCalledWith(
+      '/api/entry/123/transfers/',
+      expect.objectContaining({ method: 'GET' }),
+    );
+    expect(result).toHaveLength(1);
+    expect(result[0]?.event).toBe(6);
+    expect(result[0]?.element_in).toBe(201);
+  });
+
+  it('fetchEntryTransfers maps a body missing a required verified field to unavailable_source', async () => {
+    await expect(
+      fetchEntryTransfers(
+        123,
+        mockFetch(jsonResponse([{ element_in: 201, element_out: 101 }])),
+      ),
+    ).rejects.toMatchObject({
+      code: 'unavailable_source',
+      status: 200,
+      route: '/api/entry/123/transfers/',
+    });
   });
 
   it('passes through proxy error codes on the gameweek routes', async () => {

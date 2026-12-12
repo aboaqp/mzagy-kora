@@ -789,3 +789,54 @@ describe('proxy cache behaviour', () => {
     expect(cache.size).toBe(0);
   });
 });
+
+describe('proxy transfers route (M5 baseline reads, TTL 900)', () => {
+  it('entry/{id}/transfers/ reaches upstream with TTL 900', async () => {
+    const { calls, fetchImpl } = recordingFetch(() =>
+      jsonResponse([
+        {
+          element_in: 201,
+          element_in_cost: 75,
+          element_out: 101,
+          element_out_cost: 70,
+          entry: 123,
+          event: 6,
+          time: '2026-01-01T00:00:00.000Z',
+        },
+      ]),
+    );
+    const handler = createProxyHandler({ fetchImpl, cache: null, sleep: noSleep });
+
+    const response = await handler(
+      fakeRequest(`${BASE}/api/entry/123/transfers/`),
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Cache-Control')).toBe('public, s-maxage=900');
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.url).toBe(
+      'https://fantasy.premierleague.com/api/entry/123/transfers/',
+    );
+    expect(calls[0]?.init.method).toBe('GET');
+  });
+
+  it.each([
+    `${BASE}/api/entry/123/transfers/extra/`,
+    `${BASE}/api/entry/abc/transfers/`,
+    `${BASE}/api/entry/0/transfers/`,
+    `${BASE}/api/entry/123/other/`,
+    `${BASE}/api/entry/../transfers/`,
+    `${BASE}/api/entry/%2e%2e/transfers/`,
+    `${BASE}/api//entry/123/transfers/`,
+    `${BASE}/api/entry/123/%2e%2e/transfers/`,
+    `${BASE}/api/entry\\123\\transfers\\`,
+    `${BASE}/api/entry/123/transfers/?event=6`,
+  ])('rejects disallowed/path variant %s with 404 and no upstream request', async (url) => {
+    const { calls, fetchImpl } = recordingFetch(() => jsonResponse([]));
+    const handler = createProxyHandler({ fetchImpl, cache: null, sleep: noSleep });
+
+    const response = await handler(fakeRequest(url));
+    expect(response.status).toBe(404);
+    await expect(response.json()).resolves.toEqual({ error: 'not_found' });
+    expect(calls).toHaveLength(0);
+  });
+});

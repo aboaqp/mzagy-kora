@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   entryHistorySchema,
   entryPicksSchema,
+  entryTransfersSchema,
   liveSchema,
 } from './schemas';
 
@@ -190,5 +191,44 @@ describe('entryHistorySchema (VERIFIED history shape)', () => {
       picks: [verifiedPick],
     });
     expect(parsed.success).toBe(true);
+  });
+});
+
+describe('entryTransfersSchema (VERIFIED transfers shape, tightened in M5)', () => {
+  // Item keys/types recorded by owner probe-transfers (2026-12-12):
+  // element_in/element_out/event/entry numbers, costs numbers,
+  // time string. Values here are synthetic.
+  const verifiedTransfer = {
+    element_in: 201,
+    element_in_cost: 75,
+    element_out: 101,
+    element_out_cost: 70,
+    entry: 123,
+    event: 6,
+    time: '2026-01-01T00:00:00.000Z',
+  };
+
+  it('accepts a verified transfers array and tolerates the optional recorded fields', () => {
+    expect(entryTransfersSchema.safeParse([verifiedTransfer]).success).toBe(true);
+    const minimal = { element_in: 201, element_out: 101, event: 6 };
+    expect(entryTransfersSchema.safeParse([minimal]).success).toBe(true);
+    expect(entryTransfersSchema.safeParse([]).success).toBe(true);
+  });
+
+  it.each(['element_in', 'element_out', 'event'] as const)(
+    'requires transfers[].%s',
+    (field) => {
+      const broken = { ...verifiedTransfer } as Record<string, unknown>;
+      delete broken[field];
+      expect(entryTransfersSchema.safeParse([broken]).success).toBe(false);
+    },
+  );
+
+  it('rejects non-number values for the required transfer fields', () => {
+    expect(
+      entryTransfersSchema.safeParse([
+        { ...verifiedTransfer, event: '6' },
+      ]).success,
+    ).toBe(false);
   });
 });
