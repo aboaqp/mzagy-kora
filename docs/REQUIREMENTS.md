@@ -15,7 +15,7 @@ Status values: TODO | DONE | BLOCKED (reason) | NOT VERIFIED (reason). Only the 
 | REQ-009 | Proxy Cache-Control matches route TTL; non-2xx responses are not cached | M1 | DONE |
 | REQ-010 | Proxy rate limit 60 per minute per IP, concurrency cap 4, retries per D-31 | M1 | DONE |
 | REQ-011 | Proxy never forwards cookies, auth headers, or client IP; never sends CORS headers; never returns upstream bodies | M1 | DONE |
-| REQ-012 | Offline: shell and saved teams work; cached data is never labelled live | M0, M1 | NOT VERIFIED (M1 part done and tested: saved teams render from Dexie with zero network calls and no live label exists in M1 UI; real-browser offline evidence deferred to M8) |
+| REQ-012 | Offline: shell and saved teams work; cached data is never labelled live | M0, M1 | NOT VERIFIED (M1 part DONE; combined carried to M8 per owner exception (M0 precedent) — saved teams render from Dexie with zero network calls and no live label exists in M1 UI, tested; real-browser offline evidence deferred to M8) |
 | REQ-013 | Dexie v1 with createdAt and updatedAt on records; preferences moved from localStorage | M1 | NOT VERIFIED (Dexie v1 teams+preferences with createdAt/updatedAt done and tested; data-mode preference stored in Dexie; locale preference still in localStorage — migration not done in M1) |
 | REQ-014 | Real data and DEMO data are never silently mixed; DEMO badge only in demo mode | M1 | DONE |
 | REQ-015 | RTL (Arabic) and LTR (English) on shell, nav order, and technical values | M0 | DONE |
