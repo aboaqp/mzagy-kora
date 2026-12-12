@@ -77,6 +77,18 @@ const STROKES: readonly (readonly [Point, Point])[] = [
   [{ x: 0.6875, y: 0.34375 }, { x: 0.6875, y: 0.65625 }],
 ];
 
+// Ball seams matching the arcs in public/logo.svg, sampled as segments.
+const SEAMS: readonly (readonly [Point, Point])[] = [
+  [{ x: 0.28906, y: 0.30469 }, { x: 0.33301, y: 0.40234 }],
+  [{ x: 0.33301, y: 0.40234 }, { x: 0.34766, y: 0.5 }],
+  [{ x: 0.34766, y: 0.5 }, { x: 0.33301, y: 0.59766 }],
+  [{ x: 0.33301, y: 0.59766 }, { x: 0.28906, y: 0.69531 }],
+  [{ x: 0.71094, y: 0.30469 }, { x: 0.66699, y: 0.40234 }],
+  [{ x: 0.66699, y: 0.40234 }, { x: 0.65234, y: 0.5 }],
+  [{ x: 0.65234, y: 0.5 }, { x: 0.66699, y: 0.59766 }],
+  [{ x: 0.66699, y: 0.59766 }, { x: 0.71094, y: 0.69531 }],
+];
+
 function encodePng(size: number): Buffer {
   const strokeHalfWidth = 5 / 128;
   const feather = 1.5 / size;
@@ -91,6 +103,12 @@ function encodePng(size: number): Buffer {
       const discDistance = Math.hypot(point.x - 0.5, point.y - 0.5);
       const discCoverage = coverage(discDistance, 17 / 64, feather);
       let pixel = blend(NAVY, LIME, discCoverage);
+
+      const seamDistance = Math.min(
+        ...SEAMS.map(([a, b]) => distanceToSegment(point, a, b)),
+      );
+      const seamCoverage = coverage(seamDistance, 2.6 / 128, feather) * 0.45;
+      pixel = blend(pixel, NAVY, seamCoverage);
 
       const strokeDistance = Math.min(
         ...STROKES.map(([a, b]) => distanceToSegment(point, a, b)),

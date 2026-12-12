@@ -26,6 +26,14 @@ describe('Legal page', () => {
       'href',
       'mailto:167242025+Mlesh7l@users.noreply.github.com',
     );
+
+    const backLink = screen.getByRole('link', { name: 'Back to Dashboard' });
+    expect(backLink).toHaveAttribute('href', '/');
+    expect(backLink).toHaveClass('min-h-11');
+    const heading = screen.getByRole('heading', { name: 'Legal notice' });
+    expect(
+      backLink.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it('shows the same legal content in Arabic with the contact address', () => {
@@ -36,6 +44,10 @@ describe('Legal page', () => {
     expect(text).toContain('مستقل وغير رسمي');
     expect(text).toContain('Fantasy Premier League');
     expect(text).toContain('167242025+Mlesh7l@users.noreply.github.com');
+    expect(screen.getByRole('link', { name: 'العودة إلى لوحة التحكم' })).toHaveAttribute(
+      'href',
+      '/',
+    );
   });
 
   it('contains no forbidden wording on any English placeholder page', () => {

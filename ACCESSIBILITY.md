@@ -101,6 +101,9 @@ and focus indicators):
   `stroke="currentColor"`, stroke width 1.8, round caps and joins.
   They are decorative (`aria-hidden="true"`, `focusable="false"`) and
   never carry meaning alone — every destination keeps its text label.
+  The header theme toggle is icon-only (sun in dark mode, moon in
+  light mode, from the same set) with its switchToLight/switchToDark
+  `aria-label`, at least 44x44px.
 - Active/inactive states come from the enclosing link's theme tokens
   (accent background with on-accent text when active; ink text when
   inactive), so icons inherit a foreground/background pair already

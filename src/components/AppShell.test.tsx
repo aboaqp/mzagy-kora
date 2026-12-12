@@ -29,6 +29,9 @@ describe('AppShell navigation', () => {
 
     const dashboard = within(navigation).getByRole('link', { name: /لوحة التحكم/ });
     const teams = within(navigation).getByRole('link', { name: /الفرق/ });
+    const dashboardLabel = within(dashboard).getByText('لوحة التحكم');
+    expect(dashboardLabel).toHaveClass('sr-only');
+    expect(dashboardLabel.className).toContain('min-[420px]:not-sr-only');
     expect(dashboard).toHaveAttribute('aria-current', 'page');
     expect(teams).not.toHaveAttribute('aria-current');
 
@@ -70,8 +73,15 @@ describe('AppShell navigation', () => {
     const user = userEvent.setup();
     renderApp('/');
 
+    expect(
+      within(screen.getByRole('complementary')).getAllByText('MZAGY KORA'),
+    ).toHaveLength(1);
+
     await user.click(screen.getByRole('button', { name: 'English' }));
 
+    expect(
+      within(screen.getByRole('complementary')).getAllByText('MZAGY KORA'),
+    ).toHaveLength(1);
     expect(document.documentElement.lang).toBe('en');
     expect(document.documentElement.dir).toBe('ltr');
     expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toBeInTheDocument();
@@ -84,7 +94,10 @@ describe('AppShell navigation', () => {
     renderApp('/');
 
     expect(document.documentElement.dataset.theme).toBe('dark');
-    await user.click(screen.getByRole('button', { name: 'التبديل إلى المظهر الفاتح' }));
+    const themeButton = screen.getByRole('button', { name: 'التبديل إلى المظهر الفاتح' });
+    expect(themeButton.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(themeButton).toHaveClass('min-w-11');
+    await user.click(themeButton);
 
     expect(document.documentElement.dataset.theme).toBe('light');
     expect(window.localStorage.getItem('mzagy-theme')).toBe('light');
@@ -102,6 +115,15 @@ describe('Placeholder pages', () => {
       unmount();
       cleanup();
     }
+  });
+
+  it('renders a fully visible centered decorative motif', () => {
+    renderApp('/');
+    const motif = document.querySelector('svg[viewBox="0 0 200 200"]');
+
+    expect(motif).not.toBeNull();
+    expect(motif).toHaveAttribute('aria-hidden', 'true');
+    expect(motif).not.toHaveClass('absolute');
   });
 
   it('has no button without a handler on the shell', async () => {

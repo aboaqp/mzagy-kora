@@ -1,6 +1,8 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { MoonIcon } from './MoonIcon';
 import { NavIcon, type NavDestinationId } from './NavIcon';
+import { SunIcon } from './SunIcon';
 
 const destinations: readonly NavDestinationId[] = [
   'dashboard',
@@ -55,6 +57,24 @@ describe('Nav icons', () => {
         id === 'teams' || id === 'compare' ? '.stroke-neon-b-deep' : '.stroke-neon-a-deep';
 
       expect(container.querySelector(`svg ${expectedClass}`), id).not.toBeNull();
+    });
+  }
+
+  for (const [name, Icon] of [
+    ['sun', SunIcon],
+    ['moon', MoonIcon],
+  ] as const) {
+    it(`${name} renders a decorative currentColor SVG on the shared 24px grid`, () => {
+      const { container } = render(<Icon />);
+      const svg = container.querySelector('svg');
+
+      expect(svg).not.toBeNull();
+      expect(svg).toHaveAttribute('aria-hidden', 'true');
+      expect(svg).toHaveAttribute('focusable', 'false');
+      expect(svg).toHaveAttribute('viewBox', '0 0 24 24');
+      expect(svg).toHaveAttribute('stroke', 'currentColor');
+      expect(svg).toHaveAttribute('stroke-width', '1.8');
+      expect(svg).toHaveClass('h-5', 'w-5', 'shrink-0');
     });
   }
 

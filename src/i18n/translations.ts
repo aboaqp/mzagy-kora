@@ -51,6 +51,7 @@ export const ar = {
   },
   legal: {
     title: 'النص القانوني',
+    back: 'العودة إلى لوحة التحكم',
     independentTitle: 'مستقل وغير رسمي',
     independentBody:
       'مزاجي كورة تطبيق مستقل وغير رسمي. وهو ليس تابعًا لـ Fantasy Premier League أو Premier League، ولا يدّعي أنه منتج رسمي منهما.',
@@ -136,6 +137,7 @@ export const en: Messages = {
   },
   legal: {
     title: 'Legal notice',
+    back: 'Back to Dashboard',
     independentTitle: 'Independent and unofficial',
     independentBody:
       'MZAGY KORA is an independent and unofficial app. It is not affiliated with Fantasy Premier League or the Premier League, and it does not claim to be an official product of either.',

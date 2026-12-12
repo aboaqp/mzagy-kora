@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 import { useLocale } from '../i18n/LocaleProvider';
 import { useTheme } from '../theme/ThemeProvider';
-import { NavIcon, type NavDestinationId } from './icons';
+import { MoonIcon, NavIcon, SunIcon, type NavDestinationId } from './icons';
 
 interface Destination {
   id: NavDestinationId;
@@ -50,9 +50,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           <img src="/logo.svg" alt="" width="40" height="40" className="h-10 w-10 shrink-0" />
           <div className="min-w-0">
             <p className="text-base font-bold leading-tight">{t('app.name')}</p>
-            <p className="text-xs font-semibold text-muted" dir="ltr">
-              {t('app.nameLatin')}
-            </p>
+            {t('app.name') !== t('app.nameLatin') && (
+              <p className="text-xs font-semibold text-muted" dir="ltr">
+                {t('app.nameLatin')}
+              </p>
+            )}
           </div>
         </div>
 
@@ -78,7 +80,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                   {({ isActive }) => (
                     <>
                       <NavIcon id={destination.id} className="h-6 w-6 shrink-0" duotone={isActive} />
-                      <span>{t(`nav.${destination.id}`)}</span>
+                      <span className="sr-only min-[420px]:not-sr-only">
+                        {t(`nav.${destination.id}`)}
+                      </span>
                     </>
                   )}
                 </NavLink>
@@ -96,8 +100,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               <p className="text-base font-bold">{t('app.name')}</p>
             </div>
             <div className="ms-auto flex flex-wrap items-center gap-2">
-              <button type="button" onClick={toggleTheme} className={buttonClass}>
-                {themeActionLabel}
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={themeActionLabel}
+                className={`${buttonClass} min-w-11`}
+              >
+                {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
               </button>
               <button type="button" onClick={toggleLocale} className={buttonClass}>
                 {languageActionLabel}

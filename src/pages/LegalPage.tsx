@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { useLocale } from '../i18n/LocaleProvider';
 
 export function LegalPage() {
@@ -13,6 +14,12 @@ export function LegalPage() {
         aria-hidden="true"
         className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-neon-a via-accent to-neon-b"
       />
+      <Link
+        to="/"
+        className="mb-5 inline-flex min-h-11 items-center rounded-xl border border-line bg-canvas px-3.5 text-sm font-bold text-accent shadow-sm transition motion-safe:hover:-translate-y-px motion-safe:hover:text-ink motion-safe:active:scale-95"
+      >
+        {t('legal.back')}
+      </Link>
       <h1 id="legal-title" className="text-3xl font-bold leading-tight">
         {t('legal.title')}
       </h1>
