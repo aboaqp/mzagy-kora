@@ -29,7 +29,14 @@ shapes (owner probe-gameweek, 2026-12-12)" below; teamId is recorded
 only as `<teamId>`, entry/league VALUES were never recorded anywhere,
 and the picks/live/history zod schemas were tightened to these
 VERIFIED fields in M3 — see "Verified shapes (owner probe-gameweek)"
-below for the exact required/tolerated split). Everything else keeps the M1 provisional-schema
+below for the exact required/tolerated split); (5)
+`entry/<teamId>/transfers/` shape VERIFIED (owner-run probe-transfers,
+200 `application/json`, 2026-12-12, structure only — see "Verified
+shape (owner probe-transfers, 2026-12-12)" below; schema tightening
+remains M5 work); (6) `bootstrap-static/` `elements[]` player fields
+(`element_type`, `team`, `now_cost`, `web_name`/`name`) and
+`element_types[]` `singular_name` VERIFIED, types only (same
+probe-shapes run — see "Verified fields" below). Everything else keeps the M1 provisional-schema
 regime: mocks only in tests, no live FPL calls by agents, no UI on
 unverified fields.
 
@@ -64,11 +71,11 @@ is passed through. Non-2xx responses are never cached.
 
 | Path pattern (under `/api/`) | Parameters & validation | TTL | Zod schema | Verification |
 |---|---|---|---|---|
-| `bootstrap-static/` | none; any query string → 404 | 3600 s | `bootstrapStaticSchema` (+ `bootstrapEventSchema`: per-event `id` + five round-state booleans required, rest tolerated) | Round-state fields VERIFIED (owner probe-shapes 2026-12-12; observed pattern below) — all other fields UNVERIFIED |
+| `bootstrap-static/` | none; any query string → 404 | 3600 s | `bootstrapStaticSchema` (+ `bootstrapEventSchema`: per-event `id` + five round-state booleans required, rest tolerated; `elements[]`/`element_types[]` tolerated since M3) | Round-state fields VERIFIED (owner probe-shapes 2026-12-12; observed pattern below). Player fields VERIFIED, types only (same probe-shapes run; see "Verified fields" below): `elements[]` `element_type` (position), `team` (club id), `now_cost` (price), `web_name`/`name` display lookup, `element_types[]` `singular_name` — all other fields UNVERIFIED |
 | `entry/{id}/` | `id` digits only, integer 1..2147483647 (leading zeros normalised); invalid → 404 | 900 s | `entrySchema` (`id` + `summary_overall_points` finite number required; rest tolerated, `name` never rendered) | `summary_overall_points` VERIFIED (owner probe-shapes 2026-12-12) — all other fields UNVERIFIED |
 | `entry/{id}/history/` | `id` as above | 900 s | `entryHistorySchema` (+ `entryHistoryCurrentEntrySchema`: `current[]` requires `event` + `points` + `total_points` + `event_transfers_cost` numbers — `points` required added in M4 on current[] only; the picks `entry_history` schema `entryHistoryEntrySchema` keeps the M3 set without `points`; `past`/`chips` tolerated) — VERIFIED fields tightened in M3, `points` tightened in M4 | VERIFIED structure (owner probe-gameweek, finished GW14, 2026-12-12; see "Verified shapes (owner probe-gameweek)" below). M4 chart fields recorded in "History chart (M4)" below |
 | `entry/{id}/event/{gw}/picks/` | `id` as above; `gw` integer 1..38 | 900 s | `entryPicksSchema` (`picks[]` requires `element`/`element_type`/`position` numbers, `is_captain`/`is_vice_captain` booleans, `multiplier` number; `entry_history` requires `event`/`total_points`/`event_transfers_cost`; `active_chip` tolerated unknown and never interpreted; `automatic_subs` array of unknown, tolerated and IGNORED) — VERIFIED fields tightened in M3 | VERIFIED structure (owner probe-gameweek, finished GW14, 2026-12-12; see "Verified shapes (owner probe-gameweek)" below) |
-| `entry/{id}/transfers/` | `id` as above | 900 s | `entryTransfersSchema` (provisional) | UNVERIFIED (P0: 200 application/json, body not captured) |
+| `entry/{id}/transfers/` | `id` as above | 900 s | `entryTransfersSchema` (provisional in code; to be tightened in M5 to the verified structure below — NOT tightened in this recording round) | VERIFIED structure (owner probe-transfers, 2026-12-12, structure only, teamId recorded only as `<teamId>`; see "Verified shape (owner probe-transfers, 2026-12-12)" below) |
 | `event/{gw}/live/` | `gw` integer 1..38 | 60 s | `liveSchema` (`elements[]` requires `id` number + `stats` object with `total_points` number, `played` boolean, `minutes` number; `yellow_cards`/`red_cards` tolerated numbers; rest tolerated) — VERIFIED fields tightened in M3 | VERIFIED structure (owner probe-gameweek, finished GW14, 2026-12-12; see "Verified shapes (owner probe-gameweek)" below) |
 | `fixtures/` and `fixtures/?event={gw}` | optional single `event` param, integer 1..38; any other/duplicated param → 404. Approved for M1 by D-40; **no fixtures UI in M1** | 3600 s | `fixturesSchema` (provisional) | UNVERIFIED (P0: 200 application/json for both forms, body not captured) |
 | `leagues-classic/{leagueId}/standings/` | `leagueId` digits only, integer 1..2147483647 (leading zeros normalised); optional `page_standings` integer 1..5 — outside 1..5 (0, 6, non-integer) → 404 `not_found` with no upstream request; any extra query parameter is DROPPED before upstream (M2 choice); repeated `page_standings` uses the first value, the rest are dropped; absent `page_standings` uses the upstream default page. Added in M2 per D-34 | 900 s | `leagueStandingsSchema` (+ `leagueSchema`, `leagueStandingsEntrySchema`) — VERIFIED shape, see below | VERIFIED shape (owner-run probe v2, league 83, pages 1–5, all 200 application/json, 2026-12-12; D-34 recording in the section below) |
@@ -172,6 +179,47 @@ beyond the event ids/flags the probe is designed to print.
   unavailable. On bootstrap query error or schema failure the
   dashboard keeps "Round state unavailable" and never shows "live"
   (D-21: live only from the validated `is_current` flag).
+
+`bootstrap-static/` `elements[]` + `element_types[]` (player fields,
+VERIFIED types only, same probe-shapes run 2026-12-12; no values
+recorded anywhere — no ids, names or prices beyond key/type metadata):
+
+- `elements[]`: `element_type`: number (position), `team`: number
+  (club id), `now_cost`: number (price), and the `web_name`/`name`
+  keys for display lookup (`web_name` already used since M3 with the
+  element-id fallback when a name is absent).
+- `element_types[]`: `singular_name` for position labels (already
+  tolerated/used since M3 for the name/position lookup).
+- Schema status: these fields stay tolerated/optional in
+  `bootstrapStaticSchema` (M3); any tightening for the M5 engine is
+  M5 work. Recording them here verifies the fields for M5 only.
+
+## Verified shape (owner probe-transfers, 2026-12-12)
+
+Source: owner-run `scripts/probe-transfers.ts <teamId>` output
+(agents never run probe scripts), `GET entry/<teamId>/transfers/` ->
+200 `application/json`, 2026-12-12. Structure only (key names, JSON
+types, array length); the teamId is recorded here only as `<teamId>`
+and entry VALUES were never recorded anywhere.
+
+- Top level: array, length 52 in this sample (sample only — not a
+  schema constraint; other teams/seasons will differ).
+- Item keys/types (union across items): `element_in`: number,
+  `element_in_cost`: number, `element_out`: number,
+  `element_out_cost`: number, `entry`: number, `event`: number,
+  `time`: string.
+- `event` semantics: recorded as the gameweek in which the transfer
+  was made, for D-23 Free Hit baseline usage (the baseline excludes
+  transfers made during Free Hit gameweeks). The probe itself records
+  only the key name and its number type; the semantics above are the
+  recorded D-23 usage, with no values probed.
+- Caveats: cost units were NOT probed (`element_in_cost` /
+  `element_out_cost` are recorded as number types only — no unit or
+  scale is claimed); `time` values and element/entry values were
+  never recorded (types/keys/lengths only, by probe design).
+- Schema status: `entryTransfersSchema` stays provisional in code and
+  is to be tightened in M5 to this verified structure. This recording
+  round changes no code.
 
 ## Verified shapes (owner probe-gameweek, 2026-12-12)
 
@@ -461,6 +509,11 @@ Verified fields now rendered (owner probe-shapes 2026-12-12, above):
   above) as a custom SVG with a table alternative over the same
   points array; live and points-pending gameweeks are excluded from
   both. No cumulative series is rendered (see "History chart (M4)").
+- Recorded for M5, not rendered/used yet: the transfers structure
+  above (`entryTransfersSchema` stays provisional until the M5
+  tightening; `event` = the transfer's gameweek per D-23 usage, cost
+  units unprobed) and the bootstrap player fields `team`/`now_cost`
+  (verified types only; the M5 engine is their first consumer).
 
 All other upstream fields remain UNVERIFIED and unrendered; no field
 name is guessed anywhere.
