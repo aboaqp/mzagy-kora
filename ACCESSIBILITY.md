@@ -6,6 +6,11 @@ shipped CSS custom properties in `src/index.css` and are asserted by
 proposed here for the owner to record in `docs/FACTS.md` (M0 instructions:
 the agent does not edit `docs/FACTS.md`).
 
+Owner decision (2026-12-12): dark-only theme. The light theme is retired;
+its tokens stay dormant in `src/index.css` (kept for reversibility, not
+deleted), and the dark-theme ratios below remain asserted by
+`src/theme/contrast.test.ts` on every run.
+
 ## Proposed palette
 
 Starting anchors were navy `#0B1220`, lime `#B8F34A`, and neutral `#F5F7F2`.
@@ -89,8 +94,8 @@ and focus indicators):
 
 ## Icons and polish rounds (2026-12-11)
 
-- Flair round summary (single min/max): minimum text contrast 4.97:1
-  (light-theme neon-a on canvas), minimum non-text contrast 4.69:1;
+- Dark-only summary (single min/max, active dark theme): minimum dark
+  text contrast 6.23:1, minimum dark non-text contrast 4.69:1;
   full pair tables are in "Measured contrast ratios" above and are
   asserted by `src/theme/contrast.test.ts`. Neon accents are used only
   decoratively (glow gradients, card top accents, pitch motif strokes,
@@ -101,9 +106,8 @@ and focus indicators):
   `stroke="currentColor"`, stroke width 1.8, round caps and joins.
   They are decorative (`aria-hidden="true"`, `focusable="false"`) and
   never carry meaning alone — every destination keeps its text label.
-  The header theme toggle is icon-only (sun in dark mode, moon in
-  light mode, from the same set) with its switchToLight/switchToDark
-  `aria-label`, at least 44x44px.
+  The header has no theme toggle (dark-only per the owner decision
+  above; Sun/Moon icons remain in the set unused).
 - Active/inactive states come from the enclosing link's theme tokens
   (accent background with on-accent text when active; ink text when
   inactive), so icons inherit a foreground/background pair already

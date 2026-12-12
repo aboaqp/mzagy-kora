@@ -93,19 +93,16 @@ describe('AppShell navigation', () => {
     expect(screen.getByRole('heading', { name: 'Dashboard' })).toBeInTheDocument();
   });
 
-  it('toggles the theme from the header and persists it', async () => {
-    const user = userEvent.setup();
-    stubSystemPreference(false);
+  it('has no theme button and stays dark', () => {
+    window.localStorage.setItem('mzagy-theme', 'light');
+    stubSystemPreference(true);
     renderApp('/');
 
     expect(document.documentElement.dataset.theme).toBe('dark');
-    const themeButton = screen.getByRole('button', { name: 'التبديل إلى المظهر الفاتح' });
-    expect(themeButton.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
-    expect(themeButton).toHaveClass('min-w-11');
-    await user.click(themeButton);
-
-    expect(document.documentElement.dataset.theme).toBe('light');
-    expect(window.localStorage.getItem('mzagy-theme')).toBe('light');
+    expect(
+      screen.queryByRole('button', { name: 'التبديل إلى المظهر الفاتح' }),
+    ).toBeNull();
+    expect(screen.getAllByRole('button')).toHaveLength(1);
   });
 });
 
@@ -137,18 +134,16 @@ describe('Placeholder pages', () => {
     renderApp('/');
 
     const buttons = screen.getAllByRole('button');
-    expect(buttons).toHaveLength(2);
+    expect(buttons).toHaveLength(1);
 
-    const [themeButton, languageButton] = buttons;
-    if (!themeButton || !languageButton) {
-      throw new Error('Expected theme and language buttons');
+    const [languageButton] = buttons;
+    if (!languageButton) {
+      throw new Error('Expected the language button');
     }
-
-    await user.click(themeButton);
-    expect(document.documentElement.dataset.theme).toBe('light');
 
     await user.click(languageButton);
     expect(document.documentElement.lang).toBe('en');
     expect(document.documentElement.dir).toBe('ltr');
+    expect(document.documentElement.dataset.theme).toBe('dark');
   });
 });

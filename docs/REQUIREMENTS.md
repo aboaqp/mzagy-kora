@@ -20,7 +20,7 @@ Status values: TODO | DONE | BLOCKED (reason) | NOT VERIFIED (reason). Only the 
 | REQ-014 | Real data and DEMO data are never silently mixed; DEMO badge only in demo mode | M1 | TODO |
 | REQ-015 | RTL (Arabic) and LTR (English) on shell, nav order, and technical values | M0 | DONE |
 | REQ-016 | i18n key parity between ar and en; no hard-coded UI strings | M0 | DONE |
-| REQ-017 | Dark and light themes meet WCAG 2.2 AA; contrast recorded in ACCESSIBILITY.md | M0 | DONE |
+| REQ-017 | Dark and light themes meet WCAG 2.2 AA; contrast recorded in ACCESSIBILITY.md | M0 | NOT VERIFIED (dark-only per owner decision 2026-12-12; light theme retired; acceptance-text amendment pending) |
 | REQ-018 | PWA installable; service worker caches the shell only; prompt to reload on update | M0 | NOT VERIFIED (M0 evidence done: manifest tests, shell-only precache, update-prompt tests, preview HTTP 200; real-browser install/offline-reload deferred to M8) |
 | REQ-019 | Bilingual disclaimer and privacy text; contact placeholder listed as pending | M0 | DONE |
 | REQ-020 | Original logo and icons (192, 512, maskable 512, apple-touch 180); no FPL, club, or player assets | M0 | DONE |

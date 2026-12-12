@@ -1,36 +1,16 @@
 import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { stubSystemPreference } from '../test/match-media';
 import { ThemeProvider, useTheme } from './ThemeProvider';
 
 function Harness() {
-  const { theme, toggleTheme } = useTheme();
-  return (
-    <div>
-      <span data-testid="theme">{theme}</span>
-      <button type="button" onClick={toggleTheme}>
-        toggle
-      </button>
-    </div>
-  );
+  const { theme } = useTheme();
+  return <span data-testid="theme">{theme}</span>;
 }
 
-describe('ThemeProvider', () => {
-  it('follows a light system preference by default', () => {
-    stubSystemPreference(true);
-    render(
-      <ThemeProvider>
-        <Harness />
-      </ThemeProvider>,
-    );
-
-    expect(screen.getByTestId('theme')).toHaveTextContent('light');
-    expect(document.documentElement.dataset.theme).toBe('light');
-    expect(window.localStorage.getItem('mzagy-theme')).toBeNull();
-  });
-
-  it('follows a dark system preference by default', () => {
+describe('ThemeProvider (dark-only)', () => {
+  it('is always dark even with a stored light preference', () => {
+    window.localStorage.setItem('mzagy-theme', 'light');
     stubSystemPreference(false);
     render(
       <ThemeProvider>
@@ -40,21 +20,19 @@ describe('ThemeProvider', () => {
 
     expect(screen.getByTestId('theme')).toHaveTextContent('dark');
     expect(document.documentElement.dataset.theme).toBe('dark');
+    expect(window.localStorage.getItem('mzagy-theme')).toBe('light');
   });
 
-  it('toggle changes the theme and persists the choice', async () => {
-    const user = userEvent.setup();
-    stubSystemPreference(false);
+  it('is always dark with a light system preference and no stored theme', () => {
+    stubSystemPreference(true);
     render(
       <ThemeProvider>
         <Harness />
       </ThemeProvider>,
     );
 
-    await user.click(screen.getByRole('button', { name: 'toggle' }));
-
-    expect(screen.getByTestId('theme')).toHaveTextContent('light');
-    expect(document.documentElement.dataset.theme).toBe('light');
-    expect(window.localStorage.getItem('mzagy-theme')).toBe('light');
+    expect(screen.getByTestId('theme')).toHaveTextContent('dark');
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    expect(window.localStorage.getItem('mzagy-theme')).toBeNull();
   });
 });

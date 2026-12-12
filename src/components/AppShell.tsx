@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 import { useLocale } from '../i18n/LocaleProvider';
-import { useTheme } from '../theme/ThemeProvider';
-import { MoonIcon, NavIcon, SunIcon, type NavDestinationId } from './icons';
+import { NavIcon, type NavDestinationId } from './icons';
 
 interface Destination {
   id: NavDestinationId;
@@ -22,9 +21,7 @@ const buttonClass =
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { locale, toggleLocale, t } = useLocale();
-  const { theme, toggleTheme } = useTheme();
   const { pathname } = useLocation();
-  const themeActionLabel = theme === 'dark' ? t('actions.switchToLight') : t('actions.switchToDark');
   const languageActionLabel = locale === 'ar' ? t('actions.english') : t('actions.arabic');
 
   return (
@@ -100,14 +97,6 @@ export function AppShell({ children }: { children: ReactNode }) {
               <p className="text-base font-bold">{t('app.name')}</p>
             </div>
             <div className="ms-auto flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label={themeActionLabel}
-                className={`${buttonClass} min-w-11`}
-              >
-                {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
-              </button>
               <button type="button" onClick={toggleLocale} className={buttonClass}>
                 {languageActionLabel}
               </button>
