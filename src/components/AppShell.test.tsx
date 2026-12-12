@@ -103,6 +103,24 @@ describe('AppShell navigation', () => {
     ).toBeNull();
     expect(screen.getAllByRole('button')).toHaveLength(1);
   });
+
+  it('frames the footer legal link as a chip (no underline, border/shadow, href/name unchanged)', () => {
+    renderApp('/');
+
+    const footerLink = screen.getByRole('link', { name: 'بكل وضوح' });
+    expect(footerLink).toHaveAttribute('href', '/legal');
+    expect(footerLink).toHaveClass(
+      'border',
+      'border-line',
+      'bg-surface',
+      'px-4',
+      'shadow-sm',
+      'min-h-11',
+      'text-accent',
+    );
+    expect(footerLink).not.toHaveClass('underline');
+    expect(footerLink).not.toHaveClass('underline-offset-4');
+  });
 });
 
 describe('Placeholder pages', () => {

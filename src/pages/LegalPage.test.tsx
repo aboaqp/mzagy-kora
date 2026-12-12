@@ -78,7 +78,18 @@ describe('Legal page pilot (In Plain Terms)', () => {
     expect(
       main.getByText('We never edit, transfer, or change anything in your team.'),
     ).toBeInTheDocument();
-    expect(main.getByText('What to know')).toBeInTheDocument();
+    // Owner-removed know card: title, subtitle, and items stay absent.
+    expect(text).not.toContain('What to know');
+    expect(text).not.toContain('Between you and the app');
+    expect(text).not.toContain('Your data is stored on your device.');
+    expect(text).not.toContain(
+      'Data may be delayed or differ from the official site — check the official site before important decisions.',
+    );
+    expect(text).not.toContain(
+      'For personal use only; this content may not be republished.',
+    );
+    // Removed claim clause stays absent (affiliation sentence remains).
+    expect(text).not.toContain('does not claim to be an official product');
     expect(
       main.getByText(
         'In the end: the decision is yours, and we are here to help you think.',
@@ -112,8 +123,15 @@ describe('Legal page pilot (In Plain Terms)', () => {
     expect(main.getByText('بنحللها معاك قبل ما تاخد قرار.')).toBeInTheDocument();
     expect(main.getByText('إحنا مش بنعمله')).toBeInTheDocument();
     expect(main.getByText('فريقك بأمان')).toBeInTheDocument();
-    expect(main.getByText('محتاج تعرف')).toBeInTheDocument();
-    expect(main.getByText('بياناتك محفوظة على جهازك.')).toBeInTheDocument();
+    // Owner-removed know card stays absent in Arabic too.
+    expect(text).not.toContain('محتاج تعرف');
+    expect(text).not.toContain('اللي بينك وبين التطبيق');
+    expect(text).not.toContain('بياناتك محفوظة على جهازك.');
+    expect(text).not.toContain(
+      'البيانات ممكن تتأخر أو تختلف عن الموقع الرسمي — راجع الموقع الرسمي قبل أي قرار مهم.',
+    );
+    expect(text).not.toContain('الاستخدام شخصي، وممنوع إعادة نشر المحتوى ده.');
+    expect(text).not.toContain('ولا يدّعي أنه منتج رسمي منهما');
     expect(
       main.getByText('في الآخر: القرار قرارك، وإحنا هنا نساعدك تفكر.'),
     ).toBeInTheDocument();

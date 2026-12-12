@@ -118,11 +118,6 @@ export const ar = {
     doesntItem2: 'ما بنبيعش بياناتك ولا بنشاركها مع أي حد.',
     doesntItem3: 'ما بنوعدكش بنقط أو نتائج معينة.',
     doesntItem4: 'إحنا مش تابعين رسميًا لـ Fantasy Premier League ولا Premier League.',
-    knowTitle: 'محتاج تعرف',
-    knowSubtitle: 'اللي بينك وبين التطبيق',
-    knowItem1: 'بياناتك محفوظة على جهازك.',
-    knowItem2: 'البيانات ممكن تتأخر أو تختلف عن الموقع الرسمي — راجع الموقع الرسمي قبل أي قرار مهم.',
-    knowItem3: 'الاستخدام شخصي، وممنوع إعادة نشر المحتوى ده.',
     decisionTitle: 'في الآخر: القرار قرارك، وإحنا هنا نساعدك تفكر.',
     contactUs: 'كلّمنا',
     officialSite: 'موقع FPL الرسمي',
@@ -130,7 +125,7 @@ export const ar = {
     back: 'العودة إلى لوحة التحكم',
     independentTitle: 'مستقل وغير رسمي',
     independentBody:
-      'مزاجي كورة تطبيق مستقل وغير رسمي. وهو ليس تابعًا لـ Fantasy Premier League أو Premier League، ولا يدّعي أنه منتج رسمي منهما.',
+      'مزاجي كورة تطبيق مستقل وغير رسمي. وهو ليس تابعًا لـ Fantasy Premier League أو Premier League.',
     dataTitle: 'بياناتك على جهازك',
     dataBody:
       'تبقى تفضيلاتك على هذا الجهاز. الميزات التي ستُضاف لاحقًا ستحفظ بياناتها محليًا على جهازك فقط أيضًا، ولن ترسلها إلى خادم خاص بالتطبيق.',
@@ -277,11 +272,6 @@ export const en: Messages = {
     doesntItem2: 'We never sell or share your data.',
     doesntItem3: 'We never promise points or results.',
     doesntItem4: 'We are not officially affiliated with Fantasy Premier League or the Premier League.',
-    knowTitle: 'What to know',
-    knowSubtitle: 'Between you and the app',
-    knowItem1: 'Your data is stored on your device.',
-    knowItem2: 'Data may be delayed or differ from the official site — check the official site before important decisions.',
-    knowItem3: 'For personal use only; this content may not be republished.',
     decisionTitle: 'In the end: the decision is yours, and we are here to help you think.',
     contactUs: 'Contact us',
     officialSite: 'Official FPL site',
@@ -289,7 +279,7 @@ export const en: Messages = {
     back: 'Back to Dashboard',
     independentTitle: 'Independent and unofficial',
     independentBody:
-      'MZAGY KORA is an independent and unofficial app. It is not affiliated with Fantasy Premier League or the Premier League, and it does not claim to be an official product of either.',
+      'MZAGY KORA is an independent and unofficial app. It is not affiliated with Fantasy Premier League or the Premier League.',
     dataTitle: 'Your data stays on your device',
     dataBody:
       'Your preferences stay on this device. Features added later will also store their data locally on your device only and will not send it to an app server.',

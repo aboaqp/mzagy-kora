@@ -118,7 +118,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <p>{t('app.foundation')}</p>
               <Link
                 to="/legal"
-                className="inline-flex min-h-11 items-center rounded-xl px-3 font-semibold text-accent underline underline-offset-4 transition-colors motion-safe:hover:bg-surface motion-safe:hover:text-ink"
+                className="inline-flex min-h-11 items-center rounded-xl border border-line bg-surface px-4 font-semibold text-accent shadow-sm transition-colors motion-safe:hover:bg-surface motion-safe:hover:text-ink"
               >
                 {t('nav.legal')}
               </Link>

@@ -3,7 +3,6 @@ import { Link } from 'react-router';
 import {
   CheckIcon,
   ExternalLinkIcon,
-  InfoIcon,
   PlannerIcon,
   ShieldIcon,
   TeamsIcon,
@@ -58,14 +57,6 @@ const termCards: TermCard[] = [
       'legal.doesntItem3',
       'legal.doesntItem4',
     ],
-  },
-  {
-    icon: InfoIcon,
-    cardClass: 'app-card-gradient',
-    chipClass: 'border-neon-a/50 bg-neon-a/15 text-neon-a',
-    titleKey: 'legal.knowTitle',
-    subtitleKey: 'legal.knowSubtitle',
-    itemKeys: ['legal.knowItem1', 'legal.knowItem2', 'legal.knowItem3'],
   },
 ];
 
@@ -136,7 +127,7 @@ export function LegalPage() {
         </div>
 
         <h2 className="mt-6 text-2xl font-bold">{t('legal.termsTitle')}</h2>
-        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
           {termCards.map((card) => {
             const TermIcon = card.icon;
             return (
