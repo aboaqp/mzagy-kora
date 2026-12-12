@@ -57,6 +57,40 @@ is passed through. Non-2xx responses are never cached.
 Not allowed in M1 (return 404, no upstream request): `leagues-classic/`
 (M2, D-34) and `dream-team/` (M7, D-35), and every other path.
 
+## leagues-classic standings — verified structure (D-34 source recorded; not yet routable)
+
+Verification source: owner-run probe v2 (`scripts/probe-league.ts`, never
+agent-run), league 83, pages 1–5, all 200 `application/json`, 2026-12-12.
+Structure-only output (key names/types/array lengths/pagination scalars;
+no entry or league values recorded).
+
+Observed shape:
+
+- Top-level keys: `last_updated_data`, `league`, `new_entries`, `standings`.
+- `league` object keys (types): `admin_entry:null`, `closed:boolean`,
+  `code_privacy:string`, `created:string`, `cup_league:null`,
+  `has_cup:boolean`, `id:number`, `league_type:string`, `max_entries:null`,
+  `name:string`, `rank:null`, `scoring:string`, `start_event:number`.
+- `standings` object: `has_next:boolean`, `page:number` (echoed 1–5 as
+  requested), `results` array length 50 on every probed page.
+- Result entry keys (union across probed entries, types):
+  `club_badge_src:null|string`, `entry:number`, `entry_name:string`,
+  `event_total:number`, `last_rank:number`, `player_name:string`,
+  `rank:number`, `rank_sort:number`, `total:number`.
+- `new_entries` object keys: `has_next:boolean`, `page:number`,
+  `results:array` (entry internals unprobed).
+- Pagination: `total_pages` ABSENT in `standings`; rely on `has_next`
+  plus the D-34 cap of 5 pages (`has_next` was still true at page 5).
+
+Caveats: league fields observed `null` in this sample (`admin_entry`,
+`cup_league`, `max_entries`, `rank`; `club_badge_src` null|string across
+entries) may be non-null in other leagues — types above are this probe's
+observations, not guarantees. `last_updated_data` type/shape was not
+probed (top-level presence only). This records the shape for M2 only: the
+route is NOT YET ROUTABLE — `leagues-classic/` remains outside the M1
+proxy allowlist (404); the allowlist entry, TTL 900, and zod schema land
+in M2.
+
 ## Method handling
 
 `method_not_allowed` — returned with status 405 and body

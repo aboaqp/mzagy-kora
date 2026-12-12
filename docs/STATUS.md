@@ -1,6 +1,6 @@
 # STATUS
 
-Last updated: 2026-12-12 by: agent (preview smoke + docs tidy round)
+Last updated: 2026-12-12 by: agent (D-34 recording docs round)
 
 ## Current state
 - Active phase: none
@@ -8,7 +8,7 @@ Last updated: 2026-12-12 by: agent (preview smoke + docs tidy round)
 - Probe P0: RUN 2026-12-11 (owner-run, completed GW14) — all 8 endpoints status=200 content-type=application/json. Bodies/shapes NOT captured (by design); response shapes and fields remain UNVERIFIED. See "P0 probe evidence" below.
 - Project stage: M1 DONE (closed 2026-12-12, builder + fix + closure rounds; ensure fixer verification of closure docs). M1 delivered behind mocks/provisional schemas only — Teams screen (real/demo), same-origin proxy, Dexie v1; all FPL response shapes UNVERIFIED, no live data path, no UI beyond team ID + nickname.
 - Precache budget: 1121.69 KiB / 15 entries final (legal rounds + demo-range fix; was 1121.68 KiB pre-fix legal-only build, 1108.23 KiB at M1 close); >500 kB chunk warning accepted; code-splitting decision by M8.
-- Next action: owner preview smoke for proxy edge behaviours (Cache API / CF-Connecting-IP / per-isolate limits — see Blockers), then M2 gated on D-34 shape verification.
+- Next action: start M2 in a separate session (gate satisfied on both counts: M1 DONE + D-34 shape verified 2026-12-12 — see DATA_CONTRACT "leagues-classic standings" section; owner preview-smoke cache/CF/limiter observations remain pending in Blockers).
 
 ## P0 probe evidence
 
@@ -82,7 +82,7 @@ Items stay here until the agent verifies them with evidence in a report, or the 
 - [ ] Player fields in `bootstrap-static/` used by the M5 engine: position, club, price. Blocks: M5 rules engine.
 - [x] Free Hit chip name in `chips.list` (`rules/2026-27.json`). Blocks: M5 baseline, D-23. Verified in Phase R: `rules/2026-27.json` `chips.list` includes Free Hit (status verified; source https://fantasy.premierleague.com/en/help/rules, snapshot `rules/snapshots/fpl-help-rules.txt`, HTTP 200, 2026-12-12).
 - [ ] `entry/{id}/transfers/` event field meaning. Blocks: M5 Free Hit baseline, D-23.
-- [ ] `leagues-classic/{leagueId}/standings/` response shape. Blocks: M2 public leagues section, D-34.
+- [x] `leagues-classic/{leagueId}/standings/` response shape. Blocks: M2 public leagues section, D-34. Verified in D-34 recording round: owner-run probe v2 (league 83, pages 1–5, all 200 application/json, 2026-12-12) — top-level {last_updated_data, league, new_entries, standings}; standings object {has_next:boolean, page:number, results[50] entries with 9 union keys}; league object 13 typed keys; new_entries object {has_next, page, results}; total_pages absent (has_next + cap 5). Full structure + caveats in docs/DATA_CONTRACT.md ("leagues-classic standings" section); route implementation (allowlist/TTL 900/zod) remains M2.
 - [ ] `dream-team/{gw}/` response shape. Blocks: M7.
 - [ ] Premier League `robots.txt` and terms of use for the xG and Clean Sheet source. Blocks: M7, D-12.
 - [x] 2026/27 FPL rules (squad, budget, selling price, transfers, chips). Blocks: M5, via phase R. Values must come from official 2026/27 pages only (D-08, D-10). Verified via Phase R: `rules/2026-27.json` + `rules/snapshots/` (9 snapshots, all HTTP 200, 2026-12-12; sha256 in `rules/snapshots/index.json`). Caveat: added field `chips.firstHalfDeadline` is conflict/warning-only for M5 (value null; FPL Rules GW19 Fri 1 Jan 20:30 vs premierleague.com Sat 2 Jan 13:30 GMT — no value chosen).
@@ -99,23 +99,25 @@ Open owner decision:
 ## Last agent report
 
 ```
-Phase: Preview smoke evidence addendum (docs-only; after smoke recording 2e9244a)
-Gate check: PASS (owner-supplied observed headers recorded exactly as supplied; no cache HIT claimed; no cf-ray request ID recorded; builder did not deploy or make live calls)
-Commands (2026-12-12) — honestly re-run for THIS docs-only addendum on the final tree; no code changed since 2e9244a:
+Phase: D-34 shape recording (docs-only; after probe v2 d61f071 owner-run output)
+Gate check: PASS (M1 DONE; D-34 shape now verified with recorded source — M2 gate satisfied on both counts; no code, no proxy route added this round)
+Commands (2026-12-12) — re-run for THIS docs-only round; no code changed since e12c495:
   verify-rules: PASS (node scripts/verify-rules.ts, offline: 9 snapshots hash-verified, 17 rule fields structurally valid, 15 required fields present)
   typecheck: PASS (tsc --noEmit, 0 errors)
   lint:      PASS (eslint ., 0 problems)
   test:      PASS (vitest run, 17 files, 188 passed / 0 failed)
   build:     PASS (vite build; PWA generateSW precache 15 entries, 1121.69 KiB; chunk-size warning only)
-Owner-observed preview response (main.mzagy-kora.pages.dev, GET /api/entry/<teamId>/ on real add; owner-supplied headers, no bodies recorded):
-  Status: 200 OK; Cache-Control: public, s-maxage=900; Content-Type: application/json; cf-ray present (edge MRS).
-  cf-cache-status was NOT supplied — no cache HIT is claimed. Internal Cache API hit behaviour, CF-Connecting-IP keying, and per-isolate limiter behaviour remain pending observations; in-memory fallback stays not a hard guarantee; all shapes remain UNVERIFIED.
+D-34 evidence (owner-run probe v2, league 83, pages 1-5, all 200 application/json, 2026-12-12; structure only, no values recorded):
+  Top-level: last_updated_data, league, new_entries, standings.
+  League keys/types: admin_entry:null, closed:boolean, code_privacy:string, created:string, cup_league:null, has_cup:boolean, id:number, league_type:string, max_entries:null, name:string, rank:null, scoring:string, start_event:number.
+  Standings: has_next:boolean, page:number (1-5 as requested), results array length 50 every page; entry union club_badge_src:null|string, entry:number, entry_name:string, event_total:number, last_rank:number, player_name:string, rank:number, rank_sort:number, total:number.
+  New_entries: object {has_next:boolean, page:number, results:array} (internals unprobed). Pagination: total_pages ABSENT — rely on has_next + D-34 cap 5 (has_next still true at page 5).
 Requirements:
-  REQ-019: DONE (unchanged; evidence recorded in docs round 78e983c stands)
+  D-34: CLOSED (shape verified with recorded source above; page cap 5 already ticked; route implementation — allowlist + TTL 900 + zod — remains M2 scope, NOT YET ROUTABLE in the M1 proxy)
+  REQ-013/REQ-017/REQ-019: DONE (unchanged)
   REQ-012: NOT VERIFIED (unchanged: M1 part DONE; combined carried to M8 per owner exception (M0 precedent); M1 row stays DONE under that exception)
-  REQ-013/REQ-017: DONE (unchanged)
 Files changed:
-  docs/DATA_CONTRACT.md (Verification status: observed 200/s-maxage=900/content-type/cf-ray-present recorded exactly; cf-cache-status not supplied, no HIT claimed; pending items + fallback + UNVERIFIED retained)
-  docs/STATUS.md (Blockers edge-smoke line now carries the observed headers; this report)
-Stopped at: none (cache/CF/limiter observation + owner visual approval still pending, see Blockers).
+  docs/DATA_CONTRACT.md (new "leagues-classic standings" section: verified structure above as the D-34 verification source; route explicitly not yet routable; nullable-field + unprobed-internals caveats; nothing invented)
+  docs/STATUS.md (leagues-classic UNVERIFIED item ticked [x] with source note; next action = start M2 in a separate session, gate satisfied; byline; this report). Phases complete stays 4/11 (D-34 is not a phase). FACTS.md/DECISIONS.md untouched.
+Stopped at: none (M2 starts only in a separate session; cache/CF/limiter observation + owner visual approval still pending per Blockers).
 ```
