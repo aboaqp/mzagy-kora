@@ -1,0 +1,40 @@
+# FPL basics explained: How to make transfers
+URL: https://www.premierleague.com/en/news/2174907/fpl-basics-making-transfers
+
+FPL basics explained: How to make transfers
+The Scout
+20 Jul 2026
+The Scout outlines the process of buying and selling players in Fantasy Premier League
+After selecting your Fantasy Premier League squad, you can buy and sell players in the transfer market.
+Transfer allowance
+Unlimited transfers can be made at no cost until the season starts.
+Once the first "Gameweek deadline" of the season has passed, managers are given ONE free transfer for each Gameweek.
+This enables you to sign a player for your 15-man squad, but you must also sell one, and the switch must be within your overall budget of £100.0m.
+If you don't use your free transfer, you can roll it over into the following Gameweek, and have TWO free transfers. You can continue doing this up a maximum of FIVE free transfers.
+If you want to make any additional transfers in a Gameweek beyond your free one(s), it will come at a cost of four Fantasy points.
+How to make a transfer
+On the transfers page, remove the player you want to transfer out by clicking the "X" on their player card on the pitch graphic.
+In the "Player Selection" column on the left-hand side, choose the player you want to transfer in.
+This new signing has to be in the SAME position as your departing player, and they must fit within your budget. So you must sell a midfielder to buy a midfielder, for example.
+If you want to buy a player but you already own three players from their Premier League club, you won't be able to make the switch.
+Once you've clicked on the player you want to transfer in, click "Make Transfers" underneath the pitch graphic, and then "Confirm".
+Player prices
+Player prices change during the season based on the popularity of the player in the transfer market. Players who are heavily bought by managers will rise in price, while those who are sold by many will become cheaper.
+Player prices do not change until the season starts.
+After the Gameweek 1 deadline, there will be a page on the Fantasy website that shows the current progress of ALL players towards a price rise or price drop, as a percentage.
+After a period of calibration, the tool will also include a “predicted progress” percentage to give managers further insight into potential changes, as shown below.
+The data will be updated in the page every 15 minutes. Anything over 100 per cent will indicate that the player is expected to surpass the threshold for an increase or decrease when the next set of price changes happen at 00:00 UK time.
+Phrases such as “Very Likely to Rise” and “Likely to Drop” – coloured green and red – will also make it clear what the data is suggesting.
+You will be able to see the Price Change Predictor in a table format. The table can be sorted by players who are most likely to rise or fall, and filtered by your team, your “watchlist” or all players.
+Additionally, each player’s Fantasy profile page will show a status message on the likelihood of a price change, while you will also be able to view this information on your "Pick Team" and "Transfers" pages, clicking the "Opponent" dropdown menu just above the pitch view and selecting "Price Changes", viewing this information underneath each player icon.
+Player profits and losses
+When you're on your "Transfers" page, and can see the price tag for each of the players in your existing squad, the price you see is the amount you will get for SELLING the player.
+This may differ from the player's current PURCHASE price.
+That's because you only get £0.1m of profit for every £0.2m that the player rises in cost.
+For example, you could buy a player for £5.0m who then rises in price by £0.4m during the time that you own him.
+Other managers will have to pay £5.4m to buy that player. But your selling price will be £5.2m.
+But if you buy a player for £5.0m who then rises in price by £0.3m during the time that you own him, your selling price will be £5.1m.
+Be warned, a player's selling price can also go down. For example, if you buy a player for £5.0m and their value drops to £4.7m, your selling price will be £4.7m. Every £0.1m change is lost.
+The "List" view on the "Transfers" page breaks down current price (CP), selling price (SP) and purchase price (PP) more clearly, as seen below.
+Also in this series
+Related Content

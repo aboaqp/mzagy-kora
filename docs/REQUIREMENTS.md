@@ -35,10 +35,10 @@ Status values: TODO | DONE | BLOCKED (reason) | NOT VERIFIED (reason). Only the 
 | REQ-029 | "Final" shown only when the round is confirmed finished and checked | M3 | TODO |
 | REQ-030 | History chart with 5 (default), 10, and full-season ranges; live gameweek excluded | M4 | TODO |
 | REQ-031 | History chart has a table alternative and keyboard-accessible tooltips | M4 | TODO |
-| REQ-032 | Rules engine reads only rules/2026-27.json; not_found and conflict produce warnings, never errors | M5 | BLOCKED (phase R) |
+| REQ-032 | Rules engine reads only rules/2026-27.json; not_found and conflict produce warnings, never errors | M5 | BLOCKED (M5 implementation pending; phase R delivered rules/2026-27.json 2026-12-12 — all required fields verified, added chips.firstHalfDeadline is conflict) |
 | REQ-033 | Drafts are local; a static test confirms no FPL write path | M5 | TODO |
-| REQ-034 | Free Hit baseline excludes temporary Free Hit transfers; Wildcard transfers kept; mismatch and missing data fall back to labelled manual baseline | M5 | BLOCKED (phase R, transfers field) |
-| REQ-035 | Selling price from the verified rule, or manual entry labelled "manual" | M5 | BLOCKED (phase R) |
+| REQ-034 | Free Hit baseline excludes temporary Free Hit transfers; Wildcard transfers kept; mismatch and missing data fall back to labelled manual baseline | M5 | BLOCKED (transfers event field UNVERIFIED — M1/M5 API verification pending; Free Hit chip verified in phase R chips.list) |
+| REQ-035 | Selling price from the verified rule, or manual entry labelled "manual" | M5 | BLOCKED (M5 implementation pending; sellingPrice.rule verified in phase R) |
 | REQ-036 | Dexie v2 and v3 upgrades keep existing data, with tests | M2, M5 | TODO |
 | REQ-037 | Backup export with schemaVersion, checksum, and local data only | M6 | TODO |
 | REQ-038 | Backup import: 5 MB limit, zod validation, checksum check, preview, merge or atomic replace | M6 | TODO |

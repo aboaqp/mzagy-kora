@@ -1,0 +1,145 @@
+# 2026/27 Game Updates | Fantasy Premier League
+URL: https://fantasy.premierleague.com/en/help/new
+
+Fantasy
+FPL Challenge
+FPL Draft
+Home
+Prizes
+The Scout
+Price Changes
+Injuries
+Podcast
+Help
+Statistics
+What's New for 2026/27
+Help
+Rules
+FAQs
+T&Cs
+NEW
+
+Fantasy Managers,
+
+Welcome to the new season of Fantasy Premier League! We would like to share with you the new updates for the 2026/27 Premier League season.
+
+Improved Onboarding, Autopick and Help
+
+A range of enhancements have been made to help new Fantasy Premier League managers.
+
+When managers sign up for a team, there is now the option to get help picking an initial squad. A new tutorial offers early guidance on the rules, asks whether a manager wants players from their favourite team, and allows them to shape how they spend their budget across their squad before autopick generates a squad using the responses.
+
+The general autopick feature has also been improved for all managers, with the pool of available players filtering out those least likely to start matches, based on last season's data.
+
+An "Autopick again" button allows a quick shuffle of an autopicked squad. This will pick again using the chosen settings from the tutorial, which can be changed by taking the tutorial again.
+
+The goal was to improve autopick so that it offers a good starting point, allowing managers to tweak their squad using unlimited transfers before their first deadline, while giving new managers more control over how that initial squad is built.
+
+New managers can also be guided by a new help page that offers a more beginner-friendly set of guidelines, along with page-specific help screens that explain how each part of the website works.
+
+This makes things easier for new managers to set up a team and grasp the basic principles, while giving experienced managers an easier way to introduce friends to the game.
+
+The onboarding and page specific help pages will not be available in the app at launch.
+
+Real-time ranks and leagues
+
+Rank and league placings will now update in real time during a Gameweek. A manager’s overall points will also include bonus points as they come into play.
+
+Initially, bonus points will show once 20 minutes of a match has passed; before that point the distribution of BPS means many players can qualify for bonus points.
+
+New UI Overlays
+
+A new UI selector on the Pick Team, Points and Transfers pages allows for access to different views in both Pitch and List view.
+
+These include a Fixture Difficulty Rating (FDR) view, which shows the difficulty of a player's next three fixtures. An ownership view shows the percentage of teams that own a player, as well as indication of whether that ownership is trending up or down. There is also a form view, showing the form for each player based on their average points over the last 30 days.
+
+More views, including a Price Change Indication view (see below), will be added once the Gameweeks are underway.
+
+This new feature allows more views to be added in future to enhance the availability of information on players.
+
+Price Change Prediction
+
+A new level of transparency on player price changes will be added to the game from Gameweek 1.
+
+Firstly, the daily price change deadline has been set at midnight UK time. Players can rise or fall in value at this deadline based on their transfer activity.
+
+Once Gameweek 1 is underway, a new Price Change page with a table that displays players most likely to change in price at the next deadline. The table can be sorted by those most likely to rise or fall. It can also be filtered by your team, your watchlist or all players.
+
+The table will show a player's current progress (as a percentage) towards a price change and, after an initial calibration period, a predicted progress percentage will also be added.
+
+A status will show whether a player is "likely" or "very likely" to change at that deadline. Initially that will be based on the current progress percentage, but this will switch to be based on a prediction once the required calibration using live data is complete.
+
+Player profiles will also show a status message reporting on the likelihood of change, while the new price change overlay will show predicted progress for all players in a squad.
+
+This data does not guarantee a price change for a player, but it will provide a guide to help anticipate potential changes in player prices for the first time in the game.
+
+Bonus Points System changes
+
+The Bonus Points System (BPS) has been tweaked to offer a slight rebalance for the new season.
+
+The goal was to reduce the overlap between Defensive Contribution points and Bonus Points. We saw 112 occasions where defenders picked up both and, in the main, this was due to their number of clearances, blocks and interceptions (CBI), a metric that contributes to both scoring systems. As a result, the impact of CBI on the BPS has been reduced, which will have several knock-on effects. Central defenders will now be slightly less likely to earn bonus points when their team keeps a clean sheet, while full-backs and goalkeepers will be more likely to do so. That minor rebalance was one objective for the new season.
+
+Full-backs and goalkeepers also get a further helping hand in the BPS. Saves from Big Chances are now considered new events and result in goalkeepers earning one additional BPS point should they make a save from a Big Chance - a chance where the attacking player is expected to score.
+
+Another minor change is to bring the general Saves metric back into the BPS. Last season's inclusion of BPS points for saves from shots inside the box and saves from shots outside the box meant that, on rare occasions, goalkeepers were deprived of BPS points from save events that did not result from an opponent's shot. Adding the general Saves metric back in helps to prevent this.
+
+Full-backs will also benefit from the removal of Being Tackled from the BPS system. Previously, a player was penalised 1 BPS point each time they were tackled by an opponent. This has now been removed and will result in attacking full-backs, wingers and flair players in midfield and attack earning a slight boost in the BPS and therefore in bonus point awards.
+
+Overall, these changes should benefit goalkeepers, full-backs and attacking players in the bonus points this season.
+
+Summary
+Goalkeepers earn 2 BPS for a save and an additional 1 BPS for a save from a shot inside the box. They can also earn an additional 1 BPS if the save is made from a Big Chance. Saves from outside the box are removed as a BPS metric.
+Because goalkeepers now earn an additional 1 BPS for saving a Big Chance, the BPS for saving a penalty (always a Big Chance) is reduced from +8 to +7.
+All players now earn 1 BPS for every 3 clearances, blocks and interceptions (CBI), rather than every 2.
+The -1 BPS penalty for Being Tackled is removed for all players.
+New Rookie League
+
+A new Rookie League has been added to the collection of General Leagues. If you're in your first Fantasy Premier League season, you will automatically be entered into it.
+
+New Gameweek points lock time
+
+Gameweek points will now be locked and marked as final at 9am UK time on the day after the final match of the Gameweek. Previously, this was done one hour after the final whistle of the final match of the Gameweek.
+
+This has been extended to ensure that the Gameweek benefits from the post-match review data from Opta, improving the accuracy of the data used in the BPS and Defensive Contribution points.
+
+Opta reviews every match in its entirety and makes amendments to its data. This process takes place in a six-hour window after each match. As a result, we saw instances last season where players' BPS and Defensive Contribution data was not based on that post-match data because the Gameweek locked before it was available for some matches.
+
+Data changes after this new lock time are still possible, but very rare. These will not be reflected in Fantasy Premier League scoring unless under extraordinary circumstances.
+
+Good luck for the season,
+
+FPL Team
+
+Read more about what's new in Fantasy Premier League or check out the latest Premier League news
+
+Lead Partner
+Official Creativity Partner
+Official Bank
+Official Soft Drink
+Official Beer
+Official Cloud & AI Partner
+Official Ball
+Official Licensee
+Official Licensee
+Official Licensee
+Official Licensee
+Premier League
+Fantasy
+Matches
+Table
+Statistics
+Latest News
+Latest Video
+Clubs
+Players
+English
+Modern Slavery Statement
+Equality, Diversity and Inclusion Standard
+Terms of Use
+Policies
+Cookie Policy
+Manage Cookies
+Contact Us
+Appearance
+Back To Top
+© PREMIER LEAGUE 2026

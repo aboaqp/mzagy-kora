@@ -1,0 +1,74 @@
+[
+  {
+    "id": "fpl-help",
+    "file": "fpl-help.txt",
+    "url": "https://fantasy.premierleague.com/en/help",
+    "sha256": "8d1eb750cf15a945fae8eff16dabacb151ed23899f593cce552bd63eb04c78e4",
+    "retrievedAt": "2026-12-12",
+    "httpStatus": 200
+  },
+  {
+    "id": "fpl-help-rules",
+    "file": "fpl-help-rules.txt",
+    "url": "https://fantasy.premierleague.com/en/help/rules",
+    "sha256": "5f59bbe38cb493d200e472e9561c4ea12e8d6672ce4280c1be3d05c26cb2920e",
+    "retrievedAt": "2026-12-12",
+    "httpStatus": 200
+  },
+  {
+    "id": "fpl-help-faqs",
+    "file": "fpl-help-faqs.txt",
+    "url": "https://fantasy.premierleague.com/en/help/faqs",
+    "sha256": "fc819f01ada6657b33d9f953f801809ed4967ae580caafc7548fae45ac18ad4a",
+    "retrievedAt": "2026-12-12",
+    "httpStatus": 200
+  },
+  {
+    "id": "fpl-help-new",
+    "file": "fpl-help-new.txt",
+    "url": "https://fantasy.premierleague.com/en/help/new",
+    "sha256": "a5c2be66c1276bb9dc5c500026d7fbedf0cb5f4fe766f5373bebb76db25b4877",
+    "retrievedAt": "2026-12-12",
+    "httpStatus": 200
+  },
+  {
+    "id": "pl-fpl-basics-managing-your-team",
+    "file": "pl-fpl-basics-managing-your-team.txt",
+    "url": "https://www.premierleague.com/en/news/2174899/fpl-basics-managing-your-team",
+    "sha256": "5d094b0752c296341b7c950e93f5eaf6dfd689552bbf3d9e8b6521002fffc315",
+    "retrievedAt": "2026-12-12",
+    "httpStatus": 200
+  },
+  {
+    "id": "pl-fpl-basics-making-transfers",
+    "file": "pl-fpl-basics-making-transfers.txt",
+    "url": "https://www.premierleague.com/en/news/2174907/fpl-basics-making-transfers",
+    "sha256": "06fa74e93244d6c58693fec308e687eebb2f4e76e6ba4d5ba2f7cd5632c2941d",
+    "retrievedAt": "2026-12-12",
+    "httpStatus": 200
+  },
+  {
+    "id": "pl-fpl-basics-chips",
+    "file": "pl-fpl-basics-chips.txt",
+    "url": "https://www.premierleague.com/en/news/2174900/fpl-basics-chips",
+    "sha256": "06420a5a9ee84f02305110783bead0b57590ec9a93af55d58918beb04980221d",
+    "retrievedAt": "2026-12-12",
+    "httpStatus": 200
+  },
+  {
+    "id": "pl-fpl-basics-scoring",
+    "file": "pl-fpl-basics-scoring.txt",
+    "url": "https://www.premierleague.com/en/news/2174909/fpl-basics-scoring",
+    "sha256": "a191bd75e2d138fbe848caee5842db4337a8549f6005e6604e035d2f75aaec70",
+    "retrievedAt": "2026-12-12",
+    "httpStatus": 200
+  },
+  {
+    "id": "pl-fpl-changes-2026-27",
+    "file": "pl-fpl-changes-2026-27.txt",
+    "url": "https://www.premierleague.com/en/news/4679873/all-you-need-to-know-about-changes-to-fpl-for-202627",
+    "sha256": "cd80f3243c1b18cd8dc27c1d8b95c889deaa66c1bdeeb2b08c818f08d00956a0",
+    "retrievedAt": "2026-12-12",
+    "httpStatus": 200
+  }
+]
