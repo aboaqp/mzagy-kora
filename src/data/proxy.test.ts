@@ -3,7 +3,7 @@ import {
   createProxyHandler,
   USER_AGENT,
   type CacheLike,
-} from '../../functions/api/[...path]';
+} from '../../functions/api/[[path]]';
 
 const BASE = 'https://mzagy-kora.pages.dev';
 

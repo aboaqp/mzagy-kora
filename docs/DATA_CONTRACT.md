@@ -1,7 +1,7 @@
 # DATA_CONTRACT — MZAGY KORA (M1)
 
 Same-origin proxy: Cloudflare Pages Functions catch-all under `functions/api/`
-(`functions/api/[...path].ts`), mounted at `/api/*`. Upstream base:
+(`functions/api/[[path]].ts`), mounted at `/api/*`. Upstream base:
 `https://fantasy.premierleague.com/api/`. The proxy never forwards the raw
 client path upstream: it rebuilds the upstream URL from validated segments.
 
@@ -47,7 +47,7 @@ Not allowed in M1 (return 404, no upstream request): `leagues-classic/`
 `method_not_allowed` — returned with status 405 and body
 `{ "error": "method_not_allowed" }` for any non-GET request, before
 allowlist matching. This code is new in M1 (not in contract section 4.3)
-and is listed here, in `functions/api/[...path].ts`, and in the M1 report.
+and is listed here, in `functions/api/[[path]].ts`, and in the M1 report.
 
 ## Path safety
 
