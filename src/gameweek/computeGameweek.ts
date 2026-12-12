@@ -35,9 +35,12 @@ export type { GameweekRulesConfig } from './rules';
 //   Transfer cost is supplied by the caller from the verified
 //   history field (event_transfers_cost); null means unavailable and
 //   net is then null (never assumed zero). Net = gross - cost.
-// - Official check (per M3 instruction): history
+// - Official check (E-26, net basis): history
 //   current[event].total_points is compared with the calculated
-//   gross. A mismatch is reported with both numbers by the caller.
+//   NET (gross - transfer cost). When net is unavailable (cost
+//   null) there is no mismatch warning and never a Final status —
+//   a number is never fabricated. A mismatch is reported with
+//   both numbers (official vs calculated net) by the caller.
 
 export interface PickInput {
   readonly element: number;
@@ -124,7 +127,7 @@ export interface GameweekModel {
   mismatch: boolean;
   /** Round state supplied by the caller (null = unavailable). */
   roundState: string | null;
-  /** 'final' only when finished+data_checked, official present, equal. */
+  /** 'final' only when finished+data_checked, official present, and official == net (E-26). */
   status: GameweekStatus;
 }
 
@@ -352,10 +355,16 @@ export function computeGameweek(input: ComputeGameweekInput): GameweekModel {
   const gross = effective.reduce((sum, player) => sum + player.points, 0);
   const transferCost = input.transferCost;
   const officialTotal = input.officialTotal;
-  const mismatch = officialTotal !== null && officialTotal !== gross;
+  const net = transferCost === null ? null : gross - transferCost;
+  // E-26: the official total is compared against NET, not gross.
+  // With net unavailable there is no mismatch (nothing fabricated)
+  // and the status can never be Final.
+  const mismatch =
+    officialTotal !== null && net !== null && officialTotal !== net;
   const isFinal =
     input.roundState === 'finished' &&
     officialTotal !== null &&
+    net !== null &&
     !mismatch;
 
   const effectiveLineup = [...effective].sort((a, b) => {
@@ -373,7 +382,7 @@ export function computeGameweek(input: ComputeGameweekInput): GameweekModel {
     captainMultiplier: rules.captainMultiplier,
     gross,
     transferCost,
-    net: transferCost === null ? null : gross - transferCost,
+    net,
     officialTotal,
     mismatch,
     roundState: input.roundState,

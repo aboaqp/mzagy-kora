@@ -402,7 +402,9 @@ Verified fields now rendered (owner probe-shapes 2026-12-12, above):
   `automatic_subs`, `picks[].multiplier` and all other tolerated
   fields are never rendered or interpreted. "Final" appears only
   when the round is `finished`+`data_checked`, the official total
-  is present, and it equals the calculated gross; "Live" appears
+  is present, and it equals the calculated net (gross − transfer
+  cost; E-26 net basis — with net unavailable there is no mismatch
+  warning and never "Final"); "Live" appears
   only from the resolver's verified live state (`is_current` and
   not finished). Both list and pitch views render the same computed
   figures (display-only switch).

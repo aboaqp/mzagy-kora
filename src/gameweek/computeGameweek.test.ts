@@ -371,11 +371,14 @@ describe('gross / transfer cost / net and the official check', () => {
   it('gross 60 with transfer cost 4 gives net 56', () => {
     // Hand: default gross 59, plus 1 extra point on element 11
     // (9 -> 10) = gross 60. Cost 4 (verified history field).
-    // Net = 60 - 4 = 56.
+    // Net = 60 - 4 = 56. E-26: the official total is compared
+    // against NET, so official 56 == net 56 on a finished round
+    // -> no mismatch and Final. (Against gross this would have
+    // been a false mismatch: 56 != 60.)
     const model = computeGameweek(
       makeInput(
         { 11: { points: 10 } },
-        { transferCost: 4, officialTotal: 60, roundState: 'finished' },
+        { transferCost: 4, officialTotal: 56, roundState: 'finished' },
       ),
     );
     expect(model.gross).toBe(60);
@@ -386,53 +389,79 @@ describe('gross / transfer cost / net and the official check', () => {
   });
 
   it('transfer cost unavailable (null): net is null, never assumed zero', () => {
+    // E-26 net-null case: gross 59, cost unavailable -> net null.
+    // Official 59 is present and the round is finished, but with
+    // net null there is no comparison basis: no mismatch warning
+    // (no fabricated calculated number) and never Final.
     const model = computeGameweek(
-      makeInput({}, { transferCost: null, officialTotal: 59 }),
+      makeInput(
+        {},
+        { transferCost: null, officialTotal: 59, roundState: 'finished' },
+      ),
     );
     expect(model.gross).toBe(59);
     expect(model.net).toBeNull();
+    expect(model.mismatch).toBe(false);
+    expect(model.status).toBe('provisional');
   });
 
-  it('mismatch: calculated 58 vs official 60 warns and is never final', () => {
-    // Defender 2 DNP scenario above: hand gross = 58.
-    // Official total_points supplied as 60. 58 != 60 -> mismatch,
-    // and "Final" must not be produced even though round is finished.
+  it('mismatch: calculated net 56 vs official 60 warns and is never final', () => {
+    // Hand: element 11 +1 pt -> gross 60; cost 4 -> net 56.
+    // E-26 compares against NET: official total_points 60 != net
+    // 56 -> mismatch with both numbers (56 vs 60), and "Final"
+    // must not be produced even though the round is finished.
+    // (60 == gross is irrelevant under the net basis.)
     const model = computeGameweek(
-      makeInput({ 2: DNP }, { officialTotal: 60, roundState: 'finished' }),
+      makeInput(
+        { 11: { points: 10 } },
+        { transferCost: 4, officialTotal: 60, roundState: 'finished' },
+      ),
     );
-    expect(model.gross).toBe(58);
+    expect(model.gross).toBe(60);
+    expect(model.net).toBe(56);
     expect(model.officialTotal).toBe(60);
     expect(model.mismatch).toBe(true);
     expect(model.status).toBe('provisional');
   });
 
   it('Final only on finished (finished+data_checked) AND official present AND equal', () => {
+    // Cost-0 basis (unchanged case): gross 59 - cost 0 = net 59,
+    // so gross == net and the E-26 net comparison behaves exactly
+    // as the old gross comparison did for these sub-cases.
+    const costZero = { transferCost: 0, officialTotal: 59 } as const;
     const finished = computeGameweek(
-      makeInput({}, { officialTotal: 59, roundState: 'finished' }),
+      makeInput({}, { ...costZero, roundState: 'finished' }),
     );
+    expect(finished.net).toBe(59);
     expect(finished.status).toBe('final');
 
     // Same totals but round merely live -> provisional, never final.
     const liveRound = computeGameweek(
-      makeInput({}, { officialTotal: 59, roundState: 'live' }),
+      makeInput({}, { ...costZero, roundState: 'live' }),
     );
     expect(liveRound.status).toBe('provisional');
 
     // Finished but official total absent -> provisional.
     const noOfficial = computeGameweek(
-      makeInput({}, { officialTotal: null, roundState: 'finished' }),
+      makeInput(
+        {},
+        { transferCost: 0, officialTotal: null, roundState: 'finished' },
+      ),
     );
     expect(noOfficial.status).toBe('provisional');
 
     // Finished + pending points (finished, not data_checked) -> provisional.
     const pending = computeGameweek(
-      makeInput({}, { officialTotal: 59, roundState: 'finished_points_pending' }),
+      makeInput(
+        {},
+        { ...costZero, roundState: 'finished_points_pending' },
+      ),
     );
     expect(pending.status).toBe('provisional');
 
     // Round state unavailable -> unavailable status, never final/live.
     const unknown = computeGameweek(
-      makeInput({}, { officialTotal: 59, roundState: null }),
+      makeInput({}, { ...costZero, roundState: null }),
     );
     expect(unknown.status).toBe('unavailable');
   });

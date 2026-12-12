@@ -13,8 +13,9 @@ import { GameweekPage } from './GameweekPage';
 
 // Routing mock fetch (zero network). Fixture squad is the familiar
 // hand-calculated one: starter base points sum 54, captain base 5
-// doubled once -> gross 59. History official total 59, cost 4 ->
-// net 55 and (only for a finished+checked round) Final.
+// doubled once -> gross 59. Cost 4 -> net 55. History official
+// total is 55 (== net, E-26 basis) -> (only for a finished+checked
+// round) Final.
 
 const SQUAD = [
   { element: 1, element_type: 1, position: 1 },
@@ -72,7 +73,8 @@ function picksBody(gameweek: number): unknown {
     automatic_subs: [],
     entry_history: {
       event: gameweek,
-      total_points: 59,
+      // Hand net for this fixture: gross 59 - cost 4 = 55 (E-26).
+      total_points: 55,
       event_transfers_cost: 4,
     },
     picks: SQUAD.map((entry) => ({
@@ -103,7 +105,8 @@ function historyBody(gameweeks: number[]): unknown {
   return {
     current: gameweeks.map((event) => ({
       event,
-      total_points: 59,
+      // Hand net (E-26 basis): gross 59 - cost 4 = 55 == official.
+      total_points: 55,
       event_transfers_cost: 4,
     })),
     past: [],
@@ -233,7 +236,8 @@ describe('GameweekPage data path (proxy only, mocks)', () => {
     // GW15 is_current -> default selection; gross 59, cost 4, net 55.
     expect(await screen.findByText(en.gameweek.gross)).toBeInTheDocument();
     expect(screen.getAllByText('59').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText('55')).toBeInTheDocument();
+    // '55' appears twice: Net figure and Official total (== net, E-26).
+    expect(screen.getAllByText('55').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(en.gameweek.live)).toBeInTheDocument();
     expect(screen.queryByText(en.gameweek.final)).toBeNull();
     expect(screen.getByText(en.gameweek.provisional)).toBeInTheDocument();
@@ -263,7 +267,7 @@ describe('GameweekPage data path (proxy only, mocks)', () => {
     expect(optionByValue('38')?.hasAttribute('disabled')).toBe(true);
 
     await user.selectOptions(gwSelect, '14');
-    // GW14 finished+data_checked, official 59 == gross 59 -> Final.
+    // GW14 finished+data_checked, official 55 == net 55 (E-26) -> Final.
     expect(await screen.findByText(en.gameweek.final)).toBeInTheDocument();
     expect(screen.queryByText(en.gameweek.live)).toBeNull();
     expect(calls).toContain('/api/entry/123/event/14/picks/');

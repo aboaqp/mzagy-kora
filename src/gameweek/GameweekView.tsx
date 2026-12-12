@@ -196,14 +196,17 @@ export function GameweekFigures({ model }: { model: GameweekModel }) {
         )}
       </p>
 
-      {model.mismatch && model.officialTotal !== null && (
+      {/* E-26: "calculated" in the warning is the NET figure. The
+          net!==null guard is belt-and-braces (mismatch is already
+          false when net is null) so no number is ever fabricated. */}
+      {model.mismatch && model.officialTotal !== null && model.net !== null && (
         <p
           role="alert"
           className="rounded-xl border border-line bg-surface p-3 leading-relaxed"
         >
           {format(t('gameweek.mismatchWarning'), {
             official: model.officialTotal,
-            calculated: model.gross,
+            calculated: model.net,
           })}
         </p>
       )}

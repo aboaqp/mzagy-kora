@@ -81,8 +81,11 @@ function makeModel(
     ],
     transferCost:
       options.transferCost !== undefined ? options.transferCost : 4,
+    // E-26 net basis: default squad gross 59 - cost 4 = net 55, so
+    // the default official total is 55 (== net -> Final when the
+    // round is finished+checked).
     officialTotal:
-      options.officialTotal !== undefined ? options.officialTotal : 59,
+      options.officialTotal !== undefined ? options.officialTotal : 55,
     roundState:
       options.roundState !== undefined ? options.roundState : 'finished',
   };
@@ -104,29 +107,38 @@ describe('GameweekView figures (hand-calculated 59 / 4 / 55)', () => {
   it('shows labelled Gross, Transfer cost and Net with Final on a finished match', async () => {
     renderView(makeModel(), 'en');
     expect(await screen.findByText(en.gameweek.gross)).toBeInTheDocument();
-    // '59' appears as both the gross figure and the official total
-    // value (both hand-set to 59); the gross label anchors the check.
-    expect(screen.getAllByText('59').length).toBeGreaterThanOrEqual(1);
+    // Gross figure is the hand value 59 (official total is 55, the net).
+    expect(screen.getByText('59')).toBeInTheDocument();
     expect(screen.getByText(en.gameweek.transferCost)).toBeInTheDocument();
     expect(screen.getByText(en.gameweek.net)).toBeInTheDocument();
-    // Hand: gross 59 - cost 4 = net 55.
-    expect(screen.getByText('55')).toBeInTheDocument();
+    // Hand: gross 59 - cost 4 = net 55. '55' appears twice: the Net
+    // figure and the Official total (55 == net, E-26).
+    expect(screen.getAllByText('55').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(en.gameweek.final)).toBeInTheDocument();
     expect(screen.queryByText(en.gameweek.provisional)).toBeNull();
     expect(screen.queryByText(en.gameweek.live)).toBeNull();
   });
 
   it('transfer cost unavailable: net is absent from the DOM', async () => {
+    // E-26 net-null case: gross 59, cost unavailable -> net null.
+    // No mismatch warning may fabricate a calculated number, and
+    // Final must not appear even though official (55) is present
+    // and the round is finished: status stays Provisional.
     renderView(makeModel({}, { transferCost: null }), 'en');
     expect(await screen.findByText(en.gameweek.gross)).toBeInTheDocument();
     expect(
       screen.getByText(en.gameweek.transferCostUnavailable),
     ).toBeInTheDocument();
     expect(screen.queryByText(en.gameweek.net)).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByText(en.gameweek.final)).toBeNull();
+    expect(screen.getByText(en.gameweek.provisional)).toBeInTheDocument();
   });
 
-  it('mismatch warning shows both numbers (58 vs 60) and Final is absent', async () => {
-    // Defender 2 DNP: hand gross 58 (see compute tests). Official 60.
+  it('mismatch warning shows both numbers (calculated net 54 vs official 60) and Final is absent', async () => {
+    // Defender 2 DNP: hand gross 58 (see compute tests); cost 4
+    // (default) -> net 54. E-26: warning "calculated" is the NET
+    // (54), official is 60. Final absent despite finished round.
     const model = makeModel(
       { 2: { minutes: 0 } },
       { officialTotal: 60, roundState: 'finished' },
@@ -134,9 +146,9 @@ describe('GameweekView figures (hand-calculated 59 / 4 / 55)', () => {
     renderView(model, 'en');
     const warning = en.gameweek.mismatchWarning
       .replace('{official}', '60')
-      .replace('{calculated}', '58');
+      .replace('{calculated}', '54');
     expect(await screen.findByText(warning)).toBeInTheDocument();
-    expect(screen.getByText('58')).toBeInTheDocument();
+    expect(screen.getByText('54')).toBeInTheDocument();
     expect(screen.queryByText(en.gameweek.final)).toBeNull();
     expect(screen.getByText(en.gameweek.provisional)).toBeInTheDocument();
   });
@@ -167,9 +179,11 @@ describe('GameweekView figures (hand-calculated 59 / 4 / 55)', () => {
       { officialTotal: 60, roundState: 'finished' },
     );
     renderView(model, 'ar');
+    // Same hand fixture as the English mismatch test: gross 58,
+    // cost 4 -> calculated net 54 vs official 60 (E-26).
     const warning = ar.gameweek.mismatchWarning
       .replace('{official}', '60')
-      .replace('{calculated}', '58');
+      .replace('{calculated}', '54');
     expect(await screen.findByText(warning)).toBeInTheDocument();
     expect(screen.getByText(ar.gameweek.gross)).toBeInTheDocument();
   });
