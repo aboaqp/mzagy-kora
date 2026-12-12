@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { deflateSync } from 'node:zlib';
 
 // Generates PWA PNG icons from the same geometry as public/logo.svg
-// (navy tile, lime center-circle ring, lime "M") using only Node.js built-ins.
+// (navy tile, lime Formation M polyline and dots) using only Node.js built-ins.
 // No rasteriser dependency is approved in DECISIONS.md, so none is added.
 
 const NAVY: readonly [number, number, number] = [11, 18, 32];
@@ -70,15 +70,27 @@ function distanceToSegment(p: Point, a: Point, b: Point): number {
   return Math.hypot(p.x - closestX, p.y - closestY);
 }
 
+// Formation M polyline from public/logo.svg (A3): points (18,42) (25,25)
+// (32,36) (39,25) (46,42) on the 64 grid, stroke width 7.
 const STROKES: readonly (readonly [Point, Point])[] = [
-  [{ x: 0.375, y: 0.625 }, { x: 0.375, y: 0.375 }],
-  [{ x: 0.375, y: 0.375 }, { x: 0.5, y: 0.515625 }],
-  [{ x: 0.5, y: 0.515625 }, { x: 0.625, y: 0.375 }],
-  [{ x: 0.625, y: 0.375 }, { x: 0.625, y: 0.625 }],
+  [{ x: 0.28125, y: 0.65625 }, { x: 0.390625, y: 0.390625 }],
+  [{ x: 0.390625, y: 0.390625 }, { x: 0.5, y: 0.5625 }],
+  [{ x: 0.5, y: 0.5625 }, { x: 0.609375, y: 0.390625 }],
+  [{ x: 0.609375, y: 0.390625 }, { x: 0.71875, y: 0.65625 }],
+];
+
+// Formation dots at the same five points, radius 5.5 on the 64 grid.
+const DOTS: readonly Point[] = [
+  { x: 0.28125, y: 0.65625 },
+  { x: 0.390625, y: 0.390625 },
+  { x: 0.5, y: 0.5625 },
+  { x: 0.609375, y: 0.390625 },
+  { x: 0.71875, y: 0.65625 },
 ];
 
 function encodePng(size: number): Buffer {
-  const strokeHalfWidth = 5 / 128;
+  const strokeHalfWidth = 7 / 128;
+  const dotRadius = 5.5 / 64;
   const feather = 1.5 / size;
   const raw = Buffer.alloc(size * (1 + size * 4));
   let offset = 0;
@@ -88,13 +100,11 @@ function encodePng(size: number): Buffer {
     offset += 1;
     for (let x = 0; x < size; x += 1) {
       const point: Point = { x: x / (size - 1), y: y / (size - 1) };
-      const centerDistance = Math.hypot(point.x - 0.5, point.y - 0.5);
-      const ringCoverage = coverage(
-        Math.abs(centerDistance - 16 / 64),
-        strokeHalfWidth,
-        feather,
-      );
-      let pixel = blend(NAVY, LIME, ringCoverage);
+      let pixel: [number, number, number] = [...NAVY];
+      for (const dot of DOTS) {
+        const dotDistance = Math.hypot(point.x - dot.x, point.y - dot.y);
+        pixel = blend(pixel, LIME, coverage(dotDistance, dotRadius, feather));
+      }
 
       const strokeDistance = Math.min(
         ...STROKES.map(([a, b]) => distanceToSegment(point, a, b)),
