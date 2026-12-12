@@ -20,10 +20,15 @@ Pages Function and the real-mode entry add-flow were live-verified by the
 owner on the preview deployment (`main.mzagy-kora.pages.dev`) —
 owner-reported success end-to-end with no response bodies recorded; the
 saved team renders only the local fallback, numeric ID, and local date,
-as the unverified regime requires. Cache API behaviour,
-`CF-Connecting-IP` keying, and limiter observations were NOT supplied and
-remain pending smoke items — no cache HIT is claimed. All shapes above
-stay UNVERIFIED.
+as the unverified regime requires. Owner-observed response headers from
+that deployment (`GET /api/entry/<teamId>/` on the real add): Status
+200 OK; `Cache-Control: public, s-maxage=900`;
+`Content-Type: application/json`; cf-ray present (edge MRS).
+`cf-cache-status` was NOT supplied — no cache HIT is claimed, and
+internal Cache API hit behaviour, `CF-Connecting-IP` keying, and
+per-isolate limiter behaviour remain pending observations. The in-memory
+limiter fallback stays not a hard guarantee. All shapes above stay
+UNVERIFIED.
 
 ## Routes
 

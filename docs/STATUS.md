@@ -91,7 +91,7 @@ Items stay here until the agent verifies them with evidence in a report, or the 
 
 - REQ-012: M1 part DONE; combined carried to M8 per owner exception (M0 precedent). Real-browser offline evidence deferred to M8.
 - RATE_LIMITER: in-memory fallback limiter in use (per-isolate map; does not persist across isolates; not a hard guarantee). Binding API unconfirmed without an unapproved types package (M1 stop condition).
-- Edge smoke (owner-reported on preview `main.mzagy-kora.pages.dev` after `60a6bd5`): deployed Pages Function + real-mode entry add-flow live-verified end-to-end by owner (no bodies recorded; saved team renders local fallback/ID/date only per the unverified regime). Still pending observation: Cache API (`caches.default`) availability/expiry/HITs, `CF-Connecting-IP` keying, and per-isolate rate/concurrency limits (agents do not deploy; no HITs claimed).
+- Edge smoke (owner-reported on preview `main.mzagy-kora.pages.dev` after `60a6bd5`): deployed Pages Function + real-mode entry add-flow live-verified end-to-end by owner WITH observed response headers (Status 200 OK; `Cache-Control: public, s-maxage=900`; `Content-Type: application/json`; cf-ray present at edge MRS; `cf-cache-status` NOT supplied — no HIT claimed; no bodies recorded; saved team renders local fallback/ID/date only per the unverified regime). Still pending observation: internal Cache API hit behaviour/expiry, `CF-Connecting-IP` keying, and per-isolate rate/concurrency limits (agents do not deploy).
 
 Open owner decision:
 - M8 `style-src` is deferred to the M8 session. Default is `'self'`.
@@ -99,26 +99,23 @@ Open owner decision:
 ## Last agent report
 
 ```
-Phase: Preview smoke recording + docs tidy round (docs/config only; after demo-range fix 60a6bd5)
-Gate check: PASS (owner smoke result recorded as owner-reported, no bodies; REQUIREMENTS tidy verified whitespace/escape-only vs HEAD before commit; no app logic touched)
-Commands (2026-12-12) — re-run for THIS docs round on the final tree; no code changed since 60a6bd5:
+Phase: Preview smoke evidence addendum (docs-only; after smoke recording 2e9244a)
+Gate check: PASS (owner-supplied observed headers recorded exactly as supplied; no cache HIT claimed; no cf-ray request ID recorded; builder did not deploy or make live calls)
+Commands (2026-12-12) — honestly re-run for THIS docs-only addendum on the final tree; no code changed since 2e9244a:
   verify-rules: PASS (node scripts/verify-rules.ts, offline: 9 snapshots hash-verified, 17 rule fields structurally valid, 15 required fields present)
   typecheck: PASS (tsc --noEmit, 0 errors)
   lint:      PASS (eslint ., 0 problems)
   test:      PASS (vitest run, 17 files, 188 passed / 0 failed)
-  build:     PASS (vite build; PWA generateSW precache 15 entries, 1121.69 KiB measured this round; chunk-size warning only)
-Owner preview smoke (deployed preview main.mzagy-kora.pages.dev, after 60a6bd5; owner-reported, builder did not deploy or make live calls):
-  Real-mode add of the owner real Team ID SUCCEEDED end-to-end via the deployed Pages Function proxy.
-  Saved team rendered with the local unnamed fallback (no nickname entered), the numeric Team ID (dir=ltr), and the local Dexie created date; Edit nickname + Remove actions present. No official name or other upstream data shown (correct per M1 unverified regime).
-  Cache/CF-Connecting-IP/limiter header observations were NOT supplied — those remain pending smoke items; no cache HITs claimed. All response shapes stay UNVERIFIED.
+  build:     PASS (vite build; PWA generateSW precache 15 entries, 1121.69 KiB; chunk-size warning only)
+Owner-observed preview response (main.mzagy-kora.pages.dev, GET /api/entry/<teamId>/ on real add; owner-supplied headers, no bodies recorded):
+  Status: 200 OK; Cache-Control: public, s-maxage=900; Content-Type: application/json; cf-ray present (edge MRS).
+  cf-cache-status was NOT supplied — no cache HIT is claimed. Internal Cache API hit behaviour, CF-Connecting-IP keying, and per-isolate limiter behaviour remain pending observations; in-memory fallback stays not a hard guarantee; all shapes remain UNVERIFIED.
 Requirements:
-  REQ-013/REQ-017/REQ-019: DONE (unchanged; amended criteria preserved byte-for-byte through the formatting tidy — verified normalized-equal vs HEAD)
+  REQ-019: DONE (unchanged; evidence recorded in docs round 78e983c stands)
   REQ-012: NOT VERIFIED (unchanged: M1 part DONE; combined carried to M8 per owner exception (M0 precedent); M1 row stays DONE under that exception)
+  REQ-013/REQ-017: DONE (unchanged)
 Files changed:
-  docs/DATA_CONTRACT.md (edge-verification: deployed function + entry add-flow live-verified by owner on preview, owner-reported/no bodies; cache/CF/limiter observations pending; limiter remains not-a-hard-guarantee; shapes UNVERIFIED)
-  .gitignore (+.wrangler/ — verified absent before; stops wrangler tmp artifacts being committed)
-  eslint.config.js (+.wrangler ignore — generated deploy bundle under .wrangler/tmp broke local lint after owner deploys; config-only, no rules changed)
-  docs/REQUIREMENTS.md (E-22 formatting tidy ONLY: spaced table pipes restored, REQ-032 not_found unescaped, trailing blanks stripped to one final newline; criteria words + status cells identical to HEAD after normalization, verified programmatically)
-  docs/STATUS.md (byline, precache final 1121.69 KiB / 15 entries, Blockers smoke record, this report)
+  docs/DATA_CONTRACT.md (Verification status: observed 200/s-maxage=900/content-type/cf-ray-present recorded exactly; cf-cache-status not supplied, no HIT claimed; pending items + fallback + UNVERIFIED retained)
+  docs/STATUS.md (Blockers edge-smoke line now carries the observed headers; this report)
 Stopped at: none (cache/CF/limiter observation + owner visual approval still pending, see Blockers).
 ```
