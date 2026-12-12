@@ -1,14 +1,14 @@
 # STATUS
 
-Last updated: 2026-12-12 by: agent (M1 fix round)
+Last updated: 2026-12-12 by: agent (M1 closure docs round)
 
 ## Current state
-- Active phase: M1 (builder + fix round complete, awaiting fixer verification)
-- Phases complete: 3 / 11
+- Active phase: none
+- Phases complete: 4 / 11
 - Probe P0: RUN 2026-12-11 (owner-run, completed GW14) — all 8 endpoints status=200 content-type=application/json. Bodies/shapes NOT captured (by design); response shapes and fields remain UNVERIFIED. See "P0 probe evidence" below.
-- Project stage: M1 builder complete, fix round applied; fixer verification pending. M1 delivered behind mocks/provisional schemas only — Teams screen (real/demo), same-origin proxy, Dexie v1; all FPL response shapes UNVERIFIED, no live data path, no UI beyond team ID + nickname.
+- Project stage: M1 DONE (closed 2026-12-12, builder + fix + closure rounds; ensure fixer verification of closure docs). M1 delivered behind mocks/provisional schemas only — Teams screen (real/demo), same-origin proxy, Dexie v1; all FPL response shapes UNVERIFIED, no live data path, no UI beyond team ID + nickname.
 - Precache budget: 1108.23 KiB / 15 entries at M1 (dexie + zod + react-query added); >500 kB chunk warning accepted for M1; code-splitting decision by M8.
-- Next action: fixer verification of M1 (mocks/provisional only; shapes still UNVERIFIED — no live data path or UI beyond team ID + nickname until verified).
+- Next action: owner preview smoke for proxy edge behaviours (Cache API / CF-Connecting-IP / per-isolate limits — see Blockers), then M2 gated on D-34 shape verification.
 
 ## P0 probe evidence
 
@@ -33,7 +33,7 @@ Allowed values: NOT STARTED | IN PROGRESS | DONE | BLOCKED
 | P0 probe | DONE | none | 2026-12-11 | Owner-run probe received: 8/8 endpoints 200 application/json (completed GW14). Shapes/fields NOT verified (bodies not captured). |
 | R rules 2026-27 | DONE | none (start in parallel with M1) | 2026-12-12 | Delivered `rules/2026-27.json` + 9 snapshots (all HTTP 200, sha256 in `rules/snapshots/index.json`) + `rules/README.md` + offline `scripts/verify-rules.ts` (PASS). All 15 required fields verified. Added: `transfers.maxPerGameweekWithoutChip` verified (20); `chips.firstHalfDeadline` conflict (FPL Rules GW19 Fri 1 Jan 20:30 vs premierleague.com Sat 2 Jan 13:30 GMT — no value chosen, does not affect chips.list). REQ-032/034/035 remain BLOCKED on M5 (see REQUIREMENTS). |
 | M0 foundation | DONE | none | 2026-12-11 | Breakpoint md (768px). typecheck/lint/test/build all pass (30 tests at M0 completion; 37 passed / 11 files after polish 3315a34; 45 passed / 11 files at 6c17e99). REQ-012 M1 part pending. |
-| M1 FPL teams and data path | IN PROGRESS | M0 done | | Builder round complete (mocks/provisional only, shapes UNVERIFIED): team-ID parser, validate-before-save add flow, nickname, local remove/rename, bilingual states, same-origin proxy (allowlist incl. fixtures per D-40, TTL cache, rate limit/concurrency/retries), real/demo providers, Dexie v1, TanStack Query reads, zod validation, docs/DATA_CONTRACT.md. typecheck/lint pass, 170 tests pass, build pass, verify-rules PASS. IN PROGRESS not DONE because REQ-013 remains NOT VERIFIED pending owner acceptance-text amendment (REQ-012 carried to M8 per owner exception — see REQUIREMENTS/Blockers); awaiting fixer. |
+| M1 FPL teams and data path | DONE | M0 done | 2026-12-12 | Builder round complete (mocks/provisional only, shapes UNVERIFIED): team-ID parser, validate-before-save add flow, nickname, local remove/rename, bilingual states, same-origin proxy (allowlist incl. fixtures per D-40, TTL cache, rate limit/concurrency/retries), real/demo providers, Dexie v1, TanStack Query reads, zod validation, docs/DATA_CONTRACT.md. typecheck/lint pass, 170 tests pass, build pass, verify-rules PASS. DONE 2026-12-12 (closure round): owner recorded the REQ-013/REQ-017 criteria amendments in REQUIREMENTS.md; REQ-013 DONE on existing evidence; REQ-012 carried to M8 per owner exception (M0 precedent). |
 | M2 groups and dashboard | NOT STARTED | M1 done and D-34 shape verified | | Dexie v2 |
 | M3 gameweek view | NOT STARTED | M2 done and picks and live fields verified; rules/2026-27.json has autoSubs.rule and captain.multiplier with status verified | | |
 | M4 history chart | NOT STARTED | M3 done | | |
@@ -46,9 +46,9 @@ Allowed values: NOT STARTED | IN PROGRESS | DONE | BLOCKED
 
 - [x] P0: probe output received 2026-12-11 (owner-run, completed GW14): 8/8 endpoints status=200 content-type=application/json (status codes, content types, paths only; no bodies). Response shapes/fields still UNVERIFIED.
 
-- [ ] REQ-017 acceptance-text amendment: proposed wording "Dark theme meets WCAG 2.2 AA; contrast recorded in ACCESSIBILITY.md" — pending owner to record (dark-only per owner decision 2026-12-12; light theme retired; current criteria text still says "Dark and light themes meet WCAG 2.2 AA; contrast recorded in ACCESSIBILITY.md").
+- [x] REQ-017 acceptance-text amendment: proposed wording "Dark theme meets WCAG 2.2 AA; contrast recorded in ACCESSIBILITY.md" — RECORDED by owner 2026-12-12 (criteria text amended in REQUIREMENTS.md). Dark-only per owner decision 2026-12-12; light theme retired. REQ-017 DONE (dark-theme contrast in ACCESSIBILITY.md + contrast tests).
 
-- [ ] REQ-013 acceptance-text amendment: proposed wording "Dexie v1 with createdAt and updatedAt on records; data-mode preference stored in Dexie" — pending owner to record (checked at M1 fix round: criteria text NOT yet amended; locale preference remains in localStorage with migration deferred beyond M1, while the data-mode preference is stored in Dexie with createdAt/updatedAt, tested; current criteria text still says "Dexie v1 with createdAt and updatedAt on records; preferences moved from localStorage"). REQ-013 stays NOT VERIFIED and the M1 row stays IN PROGRESS until recorded.
+- [x] REQ-013 acceptance-text amendment: proposed wording "Dexie v1 with createdAt and updatedAt on records; data-mode preference stored in Dexie" — RECORDED by owner 2026-12-12 (criteria text amended in REQUIREMENTS.md; verified at M1 closure: criteria contains the new wording and no longer says "preferences moved from localStorage"). Locale preference remains in localStorage; scope per amended text. REQ-013 DONE (Dexie v1 teams+preferences with createdAt/updatedAt, CRUD/schema tests on real fake-indexeddb, data-mode stored in Dexie).
 
 - [x] D-40: fixtures placement FINAL (2026-12-10). Built in M1. Shape still UNVERIFIED.
   - Decision: approved (choice delegated by owner; recommendation adopted)
@@ -97,22 +97,21 @@ Open owner decision:
 ## Last agent report
 
 ```
-Phase: M1 fix round — real IndexedDB fake + STATUS dispositions (after builder commit e0f5a88)
-Gate check: PASS (M0 DONE; E-15 approved devDependency applied with zero app-code tweaks and full suite green first run; E-16 dispositions recorded per checked file state; no live calls, no deploy)
+Phase: M1 closure docs round (docs-only; after builder e0f5a88 + fix round 53cab79)
+Gate check: PASS (M0 DONE; both owner criteria amendments verified present in REQUIREMENTS.md before any flip; formatting cleanup verified by git diff to touch only the two amended criteria lines vs HEAD; no live calls, no deploy)
 Commands (2026-12-12):
   verify-rules: PASS (node scripts/verify-rules.ts, offline: 9 snapshots hash-verified, 17 rule fields structurally valid, 15 required fields present)
   typecheck: PASS (tsc --noEmit, 0 errors)
   lint:      PASS (eslint ., 0 problems)
-  test:      PASS (vitest run, 17 files, 170 passed / 0 failed — same count on fake-indexeddb 6.2.9 as on the removed hand-written shim)
+  test:      PASS (vitest run, 17 files, 170 passed / 0 failed)
   build:     PASS (vite build; PWA generateSW precache 15 entries, 1108.23 KiB; chunk-size warning only)
 Requirements:
-  REQ-012: NOT VERIFIED (annotated: M1 part DONE; combined carried to M8 per owner exception (M0 precedent) — see REQUIREMENTS cell + STATUS Blockers)
-  REQ-013: NOT VERIFIED (criteria text checked at fix-round start: NOT amended, still "preferences moved from localStorage"; exact proposed wording added to STATUS Owner decisions pending; M1 row stays IN PROGRESS; criteria text not edited by agent)
-  All other M1 REQs unchanged from builder round (REQ-001..011, REQ-014 DONE; REQ-049 DONE)
-Files changed:
-  package.json + package-lock.json (fake-indexeddb devDependency ONLY, E-15)
-  src/test/setup.ts (fake-indexeddb/auto setup), src/test/fake-indexeddb.ts (DELETED)
-  docs/REQUIREMENTS.md (REQ-012 status-cell annotation only)
-  docs/STATUS.md (byline, active-phase line, refreshed project-stage line, precache budget note, M1 row note tail, REQ-013 pending-amendment item, Blockers section, this report)
-Stopped at: none (preview smoke of Cache API / CF-Connecting-IP / per-isolate limits remains owner-pending; see Blockers).
+  REQ-013: DONE (owner-amended criteria verified: contains "data-mode preference stored in Dexie", no longer "preferences moved from localStorage"; evidence: Dexie v1 teams+preferences with createdAt/updatedAt, CRUD/schema tests on real fake-indexeddb, data-mode preference stored in Dexie)
+  REQ-017: DONE (owner-amended criteria verified: starts "Dark theme meets WCAG 2.2 AA"; evidence: dark-theme contrast recorded in ACCESSIBILITY.md + contrast tests in src/theme/contrast.test.ts; light theme retired per owner decision 2026-12-12)
+  REQ-012: NOT VERIFIED (unchanged: M1 part DONE; combined carried to M8 per owner exception (M0 precedent) — M1 row DONE under that exception, per M0 precedent)
+  All other REQs unchanged (REQ-001..011, REQ-014, REQ-015/016/019/020, REQ-048/049 DONE; REQ-018 NOT VERIFIED deferred M8; REQ-032/034/035 BLOCKED on M5; rest TODO per phase)
+Files changed (docs only):
+  docs/REQUIREMENTS.md (owner editor formatting restored: table pipe spacing on all rows, REQ-032 not_found unescaped, trailing blank lines stripped to single final newline; status cells REQ-013/REQ-017 -> DONE; criteria text otherwise byte-identical to HEAD except the two owner amendments)
+  docs/STATUS.md (byline, active phase none, phases complete 4/11, project-stage line, next action = owner preview smoke then M2 gated on D-34, REQ-013/REQ-017 pending items ticked [x] dated 2026-12-12, M1 row DONE completed 2026-12-12, this report)
+Stopped at: none (owner preview smoke for proxy edge behaviours remains pending — see Blockers; M2 gated on D-34 shape verification).
 ```
