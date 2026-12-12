@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { deflateSync } from 'node:zlib';
 
 // Generates PWA PNG icons from the same geometry as public/logo.svg
-// (navy background, lime disc, navy "M") using only Node.js built-ins.
+// (navy tile, lime center-circle ring, lime "M") using only Node.js built-ins.
 // No rasteriser dependency is approved in DECISIONS.md, so none is added.
 
 const NAVY: readonly [number, number, number] = [11, 18, 32];
@@ -71,22 +71,10 @@ function distanceToSegment(p: Point, a: Point, b: Point): number {
 }
 
 const STROKES: readonly (readonly [Point, Point])[] = [
-  [{ x: 0.3125, y: 0.65625 }, { x: 0.3125, y: 0.34375 }],
-  [{ x: 0.3125, y: 0.34375 }, { x: 0.5, y: 0.53125 }],
-  [{ x: 0.5, y: 0.53125 }, { x: 0.6875, y: 0.34375 }],
-  [{ x: 0.6875, y: 0.34375 }, { x: 0.6875, y: 0.65625 }],
-];
-
-// Ball seams matching the arcs in public/logo.svg, sampled as segments.
-const SEAMS: readonly (readonly [Point, Point])[] = [
-  [{ x: 0.28906, y: 0.30469 }, { x: 0.33301, y: 0.40234 }],
-  [{ x: 0.33301, y: 0.40234 }, { x: 0.34766, y: 0.5 }],
-  [{ x: 0.34766, y: 0.5 }, { x: 0.33301, y: 0.59766 }],
-  [{ x: 0.33301, y: 0.59766 }, { x: 0.28906, y: 0.69531 }],
-  [{ x: 0.71094, y: 0.30469 }, { x: 0.66699, y: 0.40234 }],
-  [{ x: 0.66699, y: 0.40234 }, { x: 0.65234, y: 0.5 }],
-  [{ x: 0.65234, y: 0.5 }, { x: 0.66699, y: 0.59766 }],
-  [{ x: 0.66699, y: 0.59766 }, { x: 0.71094, y: 0.69531 }],
+  [{ x: 0.375, y: 0.625 }, { x: 0.375, y: 0.375 }],
+  [{ x: 0.375, y: 0.375 }, { x: 0.5, y: 0.515625 }],
+  [{ x: 0.5, y: 0.515625 }, { x: 0.625, y: 0.375 }],
+  [{ x: 0.625, y: 0.375 }, { x: 0.625, y: 0.625 }],
 ];
 
 function encodePng(size: number): Buffer {
@@ -100,21 +88,19 @@ function encodePng(size: number): Buffer {
     offset += 1;
     for (let x = 0; x < size; x += 1) {
       const point: Point = { x: x / (size - 1), y: y / (size - 1) };
-      const discDistance = Math.hypot(point.x - 0.5, point.y - 0.5);
-      const discCoverage = coverage(discDistance, 17 / 64, feather);
-      let pixel = blend(NAVY, LIME, discCoverage);
-
-      const seamDistance = Math.min(
-        ...SEAMS.map(([a, b]) => distanceToSegment(point, a, b)),
+      const centerDistance = Math.hypot(point.x - 0.5, point.y - 0.5);
+      const ringCoverage = coverage(
+        Math.abs(centerDistance - 16 / 64),
+        strokeHalfWidth,
+        feather,
       );
-      const seamCoverage = coverage(seamDistance, 2.6 / 128, feather) * 0.45;
-      pixel = blend(pixel, NAVY, seamCoverage);
+      let pixel = blend(NAVY, LIME, ringCoverage);
 
       const strokeDistance = Math.min(
         ...STROKES.map(([a, b]) => distanceToSegment(point, a, b)),
       );
       const strokeCoverage = coverage(strokeDistance, strokeHalfWidth, feather);
-      pixel = blend(pixel, NAVY, strokeCoverage);
+      pixel = blend(pixel, LIME, strokeCoverage);
 
       raw[offset] = pixel[0];
       raw[offset + 1] = pixel[1];

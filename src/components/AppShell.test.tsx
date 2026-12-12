@@ -117,13 +117,13 @@ describe('Placeholder pages', () => {
     }
   });
 
-  it('renders a fully visible centered decorative motif', () => {
+  it('renders the decorative corner motif', () => {
     renderApp('/');
     const motif = document.querySelector('svg[viewBox="0 0 200 200"]');
 
     expect(motif).not.toBeNull();
     expect(motif).toHaveAttribute('aria-hidden', 'true');
-    expect(motif).not.toHaveClass('absolute');
+    expect(motif).toHaveClass('pointer-events-none', 'absolute');
   });
 
   it('has no button without a handler on the shell', async () => {
