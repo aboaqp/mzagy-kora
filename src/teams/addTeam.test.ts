@@ -43,7 +43,7 @@ const fixedNow = () => '2026-02-01T10:00:00.000Z';
 describe('addTeam validation-before-save flow', () => {
   it('saves a validated real team with trimmed nickname and timestamps', async () => {
     const repository = new MemoryRepository();
-    const validateEntry = vi.fn(async (teamId: number) => ({ id: teamId }));
+    const validateEntry = vi.fn(async (teamId: number) => ({ id: teamId, summary_overall_points: 0 }));
     const result = await addTeam(' ١٢٣ ', '  My team  ', {
       repository,
       mode: 'real',
@@ -68,7 +68,7 @@ describe('addTeam validation-before-save flow', () => {
     const result = await addTeam('7', '   ', {
       repository,
       mode: 'real',
-      validateEntry: async (teamId) => ({ id: teamId }),
+      validateEntry: async (teamId) => ({ id: teamId, summary_overall_points: 0 }),
       now: fixedNow,
     });
     expect(result.outcome).toBe('added');
@@ -77,7 +77,7 @@ describe('addTeam validation-before-save flow', () => {
 
   it('rejects a duplicate ID explicitly, keeps exactly one record, and does not revalidate', async () => {
     const repository = new MemoryRepository();
-    const validateEntry = vi.fn(async (teamId: number) => ({ id: teamId }));
+    const validateEntry = vi.fn(async (teamId: number) => ({ id: teamId, summary_overall_points: 0 }));
     const deps = { repository, mode: 'real' as const, validateEntry, now: fixedNow };
 
     expect(await addTeam('123', 'One', deps)).toMatchObject({ outcome: 'added' });
@@ -123,7 +123,7 @@ describe('addTeam validation-before-save flow', () => {
 
   it('stops before any network call on a parse error', async () => {
     const repository = new MemoryRepository();
-    const validateEntry = vi.fn(async (teamId: number) => ({ id: teamId }));
+    const validateEntry = vi.fn(async (teamId: number) => ({ id: teamId, summary_overall_points: 0 }));
     const result = await addTeam('12.5', '', {
       repository,
       mode: 'real',
@@ -137,7 +137,7 @@ describe('addTeam validation-before-save flow', () => {
 
   it('stops before any network call when the nickname is too long', async () => {
     const repository = new MemoryRepository();
-    const validateEntry = vi.fn(async (teamId: number) => ({ id: teamId }));
+    const validateEntry = vi.fn(async (teamId: number) => ({ id: teamId, summary_overall_points: 0 }));
     const result = await addTeam('12', 'x'.repeat(41), {
       repository,
       mode: 'real',
@@ -154,7 +154,7 @@ describe('addTeam validation-before-save flow', () => {
     const result = await addTeam('12', '', {
       repository,
       mode: 'real',
-      validateEntry: async () => ({ id: 999 }),
+      validateEntry: async () => ({ id: 999, summary_overall_points: 0 }),
       now: fixedNow,
     });
     expect(result).toEqual({

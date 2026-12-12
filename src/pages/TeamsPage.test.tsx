@@ -166,7 +166,11 @@ describe('TeamsPage add flow', () => {
     const user = userEvent.setup();
     const repository = new MemoryRepository();
     const fetchImpl = vi.fn(async () =>
-      jsonResponse({ id: 123, name: 'Official name must stay hidden' }),
+      jsonResponse({
+        id: 123,
+        summary_overall_points: 777,
+        name: 'Official name must stay hidden',
+      }),
     ) as unknown as typeof fetch;
     renderPage({ repository, locale: 'en', fetchImpl });
 
@@ -196,7 +200,7 @@ describe('TeamsPage add flow', () => {
       updatedAt: '2026-01-01T00:00:00.000Z',
     });
     const fetchImpl = vi.fn(async () =>
-      jsonResponse({ id: 123 }),
+      jsonResponse({ id: 123, summary_overall_points: 777 }),
     ) as unknown as typeof fetch;
     renderPage({ repository, locale: 'en', fetchImpl });
 
@@ -212,7 +216,7 @@ describe('TeamsPage add flow', () => {
     const user = userEvent.setup();
     const repository = new MemoryRepository();
     const fetchImpl = vi.fn(async () =>
-      jsonResponse({ id: 1 }),
+      jsonResponse({ id: 1, summary_overall_points: 1 }),
     ) as unknown as typeof fetch;
     renderPage({ repository, locale: 'en', fetchImpl });
 
@@ -230,7 +234,7 @@ describe('TeamsPage add flow', () => {
     const user = userEvent.setup();
     const repository = new MemoryRepository();
     const fetchImpl = vi.fn(async () =>
-      jsonResponse({ id: 1 }),
+      jsonResponse({ id: 1, summary_overall_points: 1 }),
     ) as unknown as typeof fetch;
     renderPage({ repository, locale: 'en', fetchImpl });
 
@@ -253,7 +257,9 @@ describe('TeamsPage add flow', () => {
     const fetchImpl = vi
       .fn()
       .mockResolvedValueOnce(jsonResponse({ error: 'rate_limited' }, 429))
-      .mockResolvedValueOnce(jsonResponse({ id: 42 })) as unknown as typeof fetch;
+      .mockResolvedValueOnce(
+        jsonResponse({ id: 42, summary_overall_points: 42 }),
+      ) as unknown as typeof fetch;
     renderPage({ repository, locale: 'en', fetchImpl });
 
     await user.type(screen.getByLabelText('Team ID'), '42');
@@ -367,7 +373,7 @@ describe('TeamsPage demo mode', () => {
     const user = userEvent.setup();
     const repository = new MemoryRepository();
     const fetchImpl = vi.fn(async () =>
-      jsonResponse({ id: 31 }),
+      jsonResponse({ id: 31, summary_overall_points: 31 }),
     ) as unknown as typeof fetch;
     renderPage({ repository, locale: 'en', fetchImpl });
 

@@ -25,9 +25,9 @@ Status values: TODO | DONE | BLOCKED (reason) | NOT VERIFIED (reason). Only the 
 | REQ-019 | Bilingual disclaimer and privacy text; contact via mailto button (address not displayed as page text) | M0 | DONE |
 | REQ-020 | Original logo and icons (192, 512, maskable 512, apple-touch 180); no FPL, club, or player assets | M0 | DONE |
 | REQ-021 | Groups many-to-many; deleting a group never deletes teams | M2 | DONE |
-| REQ-022 | Dashboard filter by all teams or one group; aggregate labelled "not an FPL league"; partial aggregates shown as partial | M2 | NOT VERIFIED (filter via URL search params and aggregate label DONE in M2; overall-points field in entry/{id}/ remains UNVERIFIED so the production aggregate shows "Not available yet" with no sum and no production partial totals — partial logic is unit-tested with hand-calculated fixtures behind the gate) |
+| REQ-022 | Dashboard filter by all teams or one group; aggregate labelled "not an FPL league"; partial aggregates shown as partial | M2 | DONE |
 | REQ-023 | Public FPL leagues in a separate section, shown "not enabled" until D-34 is verified | M2 | DONE (D-34 verified 2026-12-12, owner-run probe v2 league 83 pages 1-5; separate labelled section built in M2 with proxy route TTL 900 and verified zod schema) |
-| REQ-024 | "Live, provisional" only when round state is confirmed live (D-20, D-21) | M2, M3 | NOT VERIFIED (round-state fields in bootstrap-static/ remain UNVERIFIED; M2 UI shows "Round state unavailable" and never shows live — confirmed-live display remains unverified until a verified source flag exists) |
+| REQ-024 | "Live, provisional" only when round state is confirmed live (D-20, D-21) | M2, M3 | NOT VERIFIED (M2 part DONE: verified bootstrap round-state flags wired in M2 completion — live only from validated is_current&&!finished, error/absent keeps "Round state unavailable" and never shows live; M3 part carried to M3 per M0/M1 precedent, overall REQ spans M2+M3) |
 | REQ-025 | Gameweek view in list and pitch, from one model; goalkeeper at bottom in both directions; pitch not mirrored | M3 | TODO |
 | REQ-026 | Captain multiplier counted once (×2 or ×3, shown as text); gross, transfer cost, and net labelled | M3 | TODO |
 | REQ-027 | Auto-substitution tests with hand-calculated expected values | M3 | TODO |

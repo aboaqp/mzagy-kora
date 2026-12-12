@@ -62,7 +62,10 @@ function renderDashboard(options: {
     <LocaleProvider>
       <QueryClientProvider client={createAppQueryClient()}>
         <MemoryRouter initialEntries={[options.initialEntry ?? '/']}>
-          <DashboardPage repository={repo} fetchImpl={options.fetchImpl} />
+          <DashboardPage
+            repository={repo}
+            fetchImpl={options.fetchImpl ?? dashboardFetch().fetchImpl}
+          />
         </MemoryRouter>
       </QueryClientProvider>
     </LocaleProvider>
@@ -75,30 +78,134 @@ const dashboardMessages = (locale: Locale) =>
   locale === 'ar' ? ar.dashboard : en.dashboard;
 const teamsMessages = (locale: Locale) => (locale === 'ar' ? ar : en).teams;
 
-function neverFetch(): typeof fetch {
-  return vi.fn(async () => {
-    throw new Error('dashboard local views must not fetch');
-  }) as unknown as typeof fetch;
+function jsonResponse(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
 }
 
-describe('Dashboard unverified fallbacks (overall points + round state)', () => {
+interface BootstrapEventFixture {
+  id: number;
+  is_current: boolean;
+  is_next: boolean;
+  is_previous: boolean;
+  finished: boolean;
+  data_checked: boolean;
+}
+
+function bootstrapEvent(
+  overrides: Partial<BootstrapEventFixture> & { id: number },
+): BootstrapEventFixture {
+  return {
+    is_current: false,
+    is_next: false,
+    is_previous: false,
+    finished: false,
+    data_checked: false,
+    ...overrides,
+  };
+}
+
+// Mirrors the owner probe-shapes pattern observed 2026-12-12:
+// GW1-14 finished+checked (GW14 also previous), GW15 current,
+// GW16 next, GW17 released-only.
+const OBSERVED_EVENTS: BootstrapEventFixture[] = [
+  bootstrapEvent({ id: 1, finished: true, data_checked: true }),
+  bootstrapEvent({
+    id: 14,
+    is_previous: true,
+    finished: true,
+    data_checked: true,
+  }),
+  bootstrapEvent({ id: 15, is_current: true }),
+  bootstrapEvent({ id: 16, is_next: true }),
+  bootstrapEvent({ id: 17 }),
+];
+
+type EntryFixture =
+  | { kind: 'points'; points: number }
+  | { kind: 'missing' }
+  | { kind: 'error'; status: number; code: string };
+
+// Routing mock fetch (zero network): entry fetches return the VERIFIED
+// summary_overall_points field (plus an official name that must never
+// render), bootstrap returns the observed event pattern by default.
+function dashboardFetch(
+  options: {
+    entries?: Record<number, EntryFixture>;
+    bootstrapBody?: unknown;
+    bootstrapError?: { status: number; code: string };
+  } = {},
+): { fetchImpl: typeof fetch; calls: string[] } {
+  const calls: string[] = [];
+  const fetchImpl = vi.fn(async (input: unknown) => {
+    const url = String(input);
+    calls.push(url);
+    const entryMatch = /\/api\/entry\/([0-9]+)\//.exec(url);
+    if (entryMatch) {
+      const id = Number(entryMatch[1]);
+      const fixture = options.entries?.[id];
+      if (fixture?.kind === 'error') {
+        return jsonResponse({ error: fixture.code }, fixture.status);
+      }
+      if (fixture?.kind === 'missing') {
+        // Body without the verified field: schema must reject it.
+        return jsonResponse({ id, name: 'Official Name Must Stay Hidden' });
+      }
+      return jsonResponse({
+        id,
+        summary_overall_points: fixture?.points ?? 500,
+        summary_overall_rank: 7,
+        name: 'Official Name Must Stay Hidden',
+      });
+    }
+    if (url.includes('/api/bootstrap-static/')) {
+      if (options.bootstrapError) {
+        return jsonResponse(
+          { error: options.bootstrapError.code },
+          options.bootstrapError.status,
+        );
+      }
+      return jsonResponse(
+        options.bootstrapBody ?? { events: OBSERVED_EVENTS },
+      );
+    }
+    return jsonResponse({ error: 'not_found' }, 404);
+  }) as unknown as typeof fetch;
+  return { fetchImpl, calls };
+}
+
+describe('Dashboard verified aggregate (summary_overall_points)', () => {
   it.each(['en', 'ar'] as const)(
-    'shows "Not available yet" with no sum in the DOM and round state unavailable (%s)',
+    'is partial: 2 of 3 counted, sum shown and labelled partial (%s)',
     async (locale) => {
-      const db = freshDb(`mzagy-dash-fallback-${locale}`);
+      const db = freshDb(`mzagy-dash-agg-partial-${locale}`);
       await seedTeam(db, 101, 'Alpha');
       await seedTeam(db, 102, 'Bravo');
       await seedTeam(db, 103, 'Charlie');
-      const fetchImpl = neverFetch();
+      const { fetchImpl, calls } = dashboardFetch({
+        entries: {
+          101: { kind: 'points', points: 1000 },
+          102: { kind: 'points', points: 1200 },
+          // Charlie's body lacks summary_overall_points: the schema
+          // rejects it, the row shows unavailable_source, and the team
+          // counts as missing (not as zero).
+          103: { kind: 'missing' },
+        },
+        bootstrapBody: { events: [bootstrapEvent({ id: 15, is_current: true })] },
+      });
       const { container } = render(
         (() => {
           window.localStorage.setItem('mzagy-locale', locale);
-          const repo = mergedRepo(db);
           const ui: ReactElement = (
             <LocaleProvider>
               <QueryClientProvider client={createAppQueryClient()}>
                 <MemoryRouter initialEntries={['/']}>
-                  <DashboardPage repository={repo} fetchImpl={fetchImpl} />
+                  <DashboardPage
+                    repository={mergedRepo(db)}
+                    fetchImpl={fetchImpl}
+                  />
                 </MemoryRouter>
               </QueryClientProvider>
             </LocaleProvider>
@@ -108,31 +215,245 @@ describe('Dashboard unverified fallbacks (overall points + round state)', () => 
       );
 
       const messages = dashboardMessages(locale);
-      expect(await screen.findByText(messages.aggregateLabel)).toBeInTheDocument();
-      expect(screen.getByText(messages.notAvailableYet)).toBeInTheDocument();
-      expect(screen.getByText(messages.roundStateUnavailable)).toBeInTheDocument();
+      // Hand calculation: 1000 + 1200 = 2200 over the two present
+      // values; counted 2 of 3 -> the sum carries the Partial label.
+      expect(await screen.findByText('2200')).toBeInTheDocument();
+      const partialText = messages.partialLabel
+        .replace('{count}', '2')
+        .replace('{total}', '3');
+      expect(screen.getByText(partialText)).toBeInTheDocument();
+      expect(screen.getByText(messages.aggregateLabel)).toBeInTheDocument();
+      // One failing team never hides the others.
+      expect(screen.getByRole('heading', { name: 'Alpha' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Bravo' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Charlie' })).toBeInTheDocument();
       expect(
-        await screen.findByRole('heading', { name: 'Alpha' }),
+        screen.getByText(teamsMessages(locale).states.unavailable_source),
       ).toBeInTheDocument();
-      // No aggregate sum is computed or rendered while the overall
-      // points field is unverified: the hand-calculated fixture total
-      // for three teams never appears, and per-team rows make no fetch.
-      expect(container.textContent).not.toContain('3400');
-      expect(fetchImpl).not.toHaveBeenCalled();
-      if (locale === 'en') {
-        expect(container.textContent).not.toMatch(/\blive\b/i);
-      }
+      // Official entry name is still never rendered (M1 regime).
+      expect(container.textContent).not.toContain('Official Name');
+      expect(calls).toContain('/api/entry/101/');
+      expect(calls).toContain('/api/entry/102/');
+      expect(calls).toContain('/api/entry/103/');
     },
   );
 
-  it('contains the exact required English labels', async () => {
-    const db = freshDb('mzagy-dash-exact-en');
-    await renderDashboard({ db, locale: 'en', fetchImpl: neverFetch() });
+  it('shows the complete sum with no partial label when all teams count', async () => {
+    const db = freshDb('mzagy-dash-agg-complete');
+    await seedTeam(db, 101, 'Alpha');
+    await seedTeam(db, 102, 'Bravo');
+    await seedTeam(db, 103, 'Charlie');
+    const { fetchImpl } = dashboardFetch({
+      entries: {
+        101: { kind: 'points', points: 1000 },
+        102: { kind: 'points', points: 1200 },
+        103: { kind: 'points', points: 300 },
+      },
+    });
+    renderDashboard({ db, locale: 'en', fetchImpl });
+
+    // Hand calculation: 1000 + 1200 + 300 = 2500 over 3 of 3 counted.
     expect(
-      await screen.findByText('Aggregate of your local selection. Not an FPL league.'),
+      await screen.findByText(
+        'Aggregate of your local selection. Not an FPL league.',
+      ),
     ).toBeInTheDocument();
-    expect(screen.getByText('Not available yet')).toBeInTheDocument();
-    expect(screen.getByText('Round state unavailable')).toBeInTheDocument();
+    expect(await screen.findByText('2500')).toBeInTheDocument();
+    expect(screen.queryByText(/Partial:/)).toBeNull();
+    expect(screen.queryByText('Not available yet')).toBeNull();
+    // Per-team verified points are shown beside the local nickname.
+    expect(screen.getByText('1000')).toBeInTheDocument();
+    expect(screen.getByText('1200')).toBeInTheDocument();
+    expect(screen.getByText('300')).toBeInTheDocument();
+  });
+
+  it.each(['en', 'ar'] as const)(
+    'shows "Not available yet" with no sum when counted is zero (%s)',
+    async (locale) => {
+      const db = freshDb(`mzagy-dash-agg-zero-${locale}`);
+      await seedTeam(db, 101, 'Alpha');
+      await seedTeam(db, 102, 'Bravo');
+      const { fetchImpl } = dashboardFetch({
+        entries: {
+          101: { kind: 'error', status: 404, code: 'not_found' },
+          102: { kind: 'error', status: 404, code: 'not_found' },
+        },
+        bootstrapBody: { events: OBSERVED_EVENTS },
+      });
+      const { container } = render(
+        (() => {
+          window.localStorage.setItem('mzagy-locale', locale);
+          const ui: ReactElement = (
+            <LocaleProvider>
+              <QueryClientProvider client={createAppQueryClient()}>
+                <MemoryRouter initialEntries={['/']}>
+                  <DashboardPage
+                    repository={mergedRepo(db)}
+                    fetchImpl={fetchImpl}
+                  />
+                </MemoryRouter>
+              </QueryClientProvider>
+            </LocaleProvider>
+          );
+          return ui;
+        })(),
+      );
+
+      const messages = dashboardMessages(locale);
+      expect(await screen.findByText(messages.notAvailableYet)).toBeInTheDocument();
+      expect(
+        await screen.findByRole('heading', { name: 'Alpha' }),
+      ).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Bravo' })).toBeInTheDocument();
+      // Both rows carry the M1 not_found state; no sum exists in the DOM.
+      expect(
+        screen.getAllByText(teamsMessages(locale).states.not_found),
+      ).toHaveLength(2);
+      expect(container.textContent).not.toContain('2200');
+      expect(container.textContent).not.toContain('1000');
+    },
+  );
+
+  it('retries only the failing team and then completes the aggregate', async () => {
+    const db = freshDb('mzagy-dash-agg-retry');
+    await seedTeam(db, 101, 'Alpha');
+    await seedTeam(db, 102, 'Bravo');
+    let bravoAttempts = 0;
+    const fetchImpl = vi.fn(async (input: unknown) => {
+      const url = String(input);
+      if (url.includes('/api/bootstrap-static/')) {
+        return jsonResponse({ events: OBSERVED_EVENTS });
+      }
+      if (url.includes('/api/entry/102/')) {
+        bravoAttempts += 1;
+        return bravoAttempts === 1
+          ? jsonResponse({ error: 'rate_limited' }, 429)
+          : jsonResponse({ id: 102, summary_overall_points: 1200 });
+      }
+      if (url.includes('/api/entry/101/')) {
+        return jsonResponse({ id: 101, summary_overall_points: 1000 });
+      }
+      return jsonResponse({ error: 'not_found' }, 404);
+    }) as unknown as typeof fetch;
+    const user = userEvent.setup();
+    renderDashboard({ db, locale: 'en', fetchImpl });
+
+    // Hand calculation while Bravo is missing: 1000 over 1 of 2 (partial).
+    // ('1000' appears twice in this state: Alpha's row points and the
+    // partial aggregate sum, so key the wait on the unique label.)
+    expect(await screen.findByText('Partial: 1 of 2 teams')).toBeInTheDocument();
+    expect(screen.getAllByText('1000').length).toBeGreaterThanOrEqual(2);
+    expect(
+      await screen.findByText(en.teams.states.rate_limited),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: en.teams.retry }));
+
+    // After retry: 1000 + 1200 = 2200 over 2 of 2 (complete).
+    expect(await screen.findByText('2200')).toBeInTheDocument();
+    await vi.waitFor(() => {
+      expect(screen.queryByText(/Partial:/)).toBeNull();
+    });
+    expect(bravoAttempts).toBe(2);
+  });
+});
+
+describe('Dashboard round state from verified bootstrap events', () => {
+  it('shows Live for the observed pattern (GW15 is_current)', async () => {
+    const db = freshDb('mzagy-dash-round-live');
+    const { fetchImpl } = dashboardFetch({
+      bootstrapBody: { events: OBSERVED_EVENTS },
+    });
+    renderDashboard({ db, locale: 'en', fetchImpl });
+
+    expect(await screen.findByText(en.dashboard.roundStates.live)).toBeInTheDocument();
+    expect(screen.queryByText(en.dashboard.roundStateUnavailable)).toBeNull();
+  });
+
+  it.each([
+    [
+      'upcoming',
+      [
+        bootstrapEvent({ id: 14, finished: true, data_checked: true }),
+        bootstrapEvent({ id: 15, is_next: true }),
+      ],
+    ],
+    [
+      'finished',
+      [bootstrapEvent({ id: 15, is_current: true, finished: true, data_checked: true })],
+    ],
+    [
+      'finished_points_pending',
+      [bootstrapEvent({ id: 15, is_current: true, finished: true })],
+    ],
+  ] as const)('shows %s from its fixture flags', async (state, events) => {
+    const db = freshDb(`mzagy-dash-round-${state}`);
+    const { fetchImpl } = dashboardFetch({ bootstrapBody: { events } });
+    renderDashboard({ db, locale: 'en', fetchImpl });
+
+    expect(
+      await screen.findByText(en.dashboard.roundStates[state]),
+    ).toBeInTheDocument();
+  });
+
+  it('shows unavailable and never "live" when bootstrap fails', async () => {
+    const db = freshDb('mzagy-dash-round-error');
+    await seedTeam(db, 101, 'Alpha');
+    const { fetchImpl } = dashboardFetch({
+      bootstrapError: { status: 502, code: 'unavailable_source' },
+    });
+    const { container } = render(
+      (() => {
+        window.localStorage.setItem('mzagy-locale', 'en');
+        const ui: ReactElement = (
+          <LocaleProvider>
+            <QueryClientProvider client={createAppQueryClient()}>
+              <MemoryRouter initialEntries={['/']}>
+                <DashboardPage repository={mergedRepo(db)} fetchImpl={fetchImpl} />
+              </MemoryRouter>
+            </QueryClientProvider>
+          </LocaleProvider>
+        );
+        return ui;
+      })(),
+    );
+
+    expect(
+      await screen.findByText(en.dashboard.roundStateUnavailable),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Alpha' }),
+    ).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/\blive\b/i);
+  });
+
+  it('shows unavailable when bootstrap events lack verified flags', async () => {
+    const db = freshDb('mzagy-dash-round-missing-flags');
+    const { fetchImpl } = dashboardFetch({
+      // is_current present but the other verified booleans absent: the
+      // schema rejects the body, so no live label may be derived.
+      bootstrapBody: { events: [{ id: 15, is_current: true }] },
+    });
+    const { container } = render(
+      (() => {
+        window.localStorage.setItem('mzagy-locale', 'en');
+        const ui: ReactElement = (
+          <LocaleProvider>
+            <QueryClientProvider client={createAppQueryClient()}>
+              <MemoryRouter initialEntries={['/']}>
+                <DashboardPage repository={mergedRepo(db)} fetchImpl={fetchImpl} />
+              </MemoryRouter>
+            </QueryClientProvider>
+          </LocaleProvider>
+        );
+        return ui;
+      })(),
+    );
+
+    expect(
+      await screen.findByText(en.dashboard.roundStateUnavailable),
+    ).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/\blive\b/i);
   });
 });
 
@@ -149,7 +470,7 @@ describe('Dashboard filter via URL search params', () => {
       db,
       locale: 'en',
       initialEntry: `/?group=${group.id as number}`,
-      fetchImpl: neverFetch(),
+      
       repository: repo,
     });
 
@@ -177,7 +498,7 @@ describe('Dashboard filter via URL search params', () => {
 
   it('shows friendly empty states with no teams and no groups', async () => {
     const db = freshDb('mzagy-dash-empty');
-    renderDashboard({ db, locale: 'en', fetchImpl: neverFetch() });
+    renderDashboard({ db, locale: 'en',  });
 
     expect(
       await screen.findByText(en.dashboard.emptySelectionTitle),
@@ -196,7 +517,7 @@ describe('Dashboard filter via URL search params', () => {
       db,
       locale: 'en',
       initialEntry: `/?group=${group.id as number}`,
-      fetchImpl: neverFetch(),
+      
       repository: repo,
     });
 
@@ -212,7 +533,7 @@ describe('Dashboard keyboard operation', () => {
   it('tabs to the filter select and submits the group form from the keyboard', async () => {
     const db = freshDb('mzagy-dash-keyboard');
     const user = userEvent.setup();
-    renderDashboard({ db, locale: 'en', fetchImpl: neverFetch() });
+    renderDashboard({ db, locale: 'en',  });
 
     const select = await screen.findByLabelText('Show teams');
     await user.tab();
@@ -236,7 +557,7 @@ describe('Groups UI on the dashboard', () => {
     const db = freshDb('mzagy-dash-groups-crud');
     await seedTeam(db, 101, 'Alpha');
     const user = userEvent.setup();
-    const repo = renderDashboard({ db, locale: 'en', fetchImpl: neverFetch() });
+    const repo = renderDashboard({ db, locale: 'en',  });
 
     const nameInput = await screen.findByLabelText('Group name');
     await user.type(nameInput, '  Friends  ');
@@ -299,7 +620,7 @@ describe('Groups UI on the dashboard', () => {
   it('rejects a 41-character group name in the UI with an announced error', async () => {
     const db = freshDb('mzagy-dash-groups-long');
     const user = userEvent.setup();
-    renderDashboard({ db, locale: 'en', fetchImpl: neverFetch() });
+    renderDashboard({ db, locale: 'en',  });
 
     const nameInput = await screen.findByLabelText('Group name');
     await user.type(nameInput, 'x'.repeat(41));
@@ -317,7 +638,7 @@ describe('Groups UI on the dashboard', () => {
     await repo.createGroup('أصدقاء');
     await repo.createGroup('عائلة');
 
-    renderDashboard({ db, locale: 'ar', fetchImpl: neverFetch(), repository: repo });
+    renderDashboard({ db, locale: 'ar',  repository: repo });
 
     expect(
       await screen.findByRole('heading', { name: 'أصدقاء' }),
@@ -415,7 +736,7 @@ describe('Dashboard local load error', () => {
     renderDashboard({
       db,
       locale: 'en',
-      fetchImpl: neverFetch(),
+      
       repository,
     });
 

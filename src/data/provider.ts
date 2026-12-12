@@ -20,6 +20,7 @@ export function getDemoEntry(teamId: number): Entry {
   }
   return entrySchema.parse({
     id: teamId,
+    summary_overall_points: 0,
     name: 'Demo team',
   });
 }

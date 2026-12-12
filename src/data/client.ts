@@ -1,7 +1,9 @@
 import type { z } from 'zod';
 import {
+  bootstrapStaticSchema,
   entrySchema,
   leagueStandingsSchema,
+  type BootstrapStatic,
   type Entry,
   type LeagueStandings,
 } from './schemas';
@@ -127,6 +129,15 @@ export function fetchEntry(
   fetchImpl: typeof fetch = fetch,
 ): Promise<Entry> {
   return fetchValidated(`/api/entry/${teamId}/`, entrySchema, fetchImpl);
+}
+
+// Bootstrap static (round-state fields verified 2026-12-12, see
+// schemas.ts). Only events[] flags are consumed (roundState.ts); every
+// other bootstrap field stays tolerated and unused.
+export function fetchBootstrapStatic(
+  fetchImpl: typeof fetch = fetch,
+): Promise<BootstrapStatic> {
+  return fetchValidated('/api/bootstrap-static/', bootstrapStaticSchema, fetchImpl);
 }
 
 // Public league standings (D-34, verified shape). page_standings is the

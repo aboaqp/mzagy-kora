@@ -1,13 +1,27 @@
 import { z } from 'zod';
 
-// Provisional schemas (M1 unverified-data regime): P0 captured only status
-// codes and content types, never bodies, so every response shape stays
-// UNVERIFIED in docs/DATA_CONTRACT.md. These schemas validate the envelope
-// only and no UI may depend on fields beyond entry id until verified.
+// Schemas. Most routes stay provisional (M1 unverified-data regime: P0
+// captured only status codes and content types, never bodies), but two
+// fields are VERIFIED by the owner-run probe-shapes output 2026-12-12
+// (recorded in docs/DATA_CONTRACT.md):
+// - entry/{id}/ summary_overall_points (number, top-level) — required
+//   below; every other entry field stays tolerated and unused, and the
+//   official entry name is still never rendered (M1 regime).
+// - bootstrap-static/ events[] id + is_current/is_next/is_previous/
+//   finished/data_checked booleans — required per event below; every
+//   other bootstrap field stays tolerated and unused.
+export const bootstrapEventSchema = z.looseObject({
+  id: z.number().int(),
+  is_current: z.boolean(),
+  is_next: z.boolean(),
+  is_previous: z.boolean(),
+  finished: z.boolean(),
+  data_checked: z.boolean(),
+});
+export type BootstrapEvent = z.infer<typeof bootstrapEventSchema>;
+
 export const bootstrapStaticSchema = z.looseObject({
-  events: z
-    .array(z.looseObject({ id: z.number().optional() }))
-    .optional(),
+  events: z.array(bootstrapEventSchema).optional(),
   elements: z
     .array(z.looseObject({ id: z.number().optional() }))
     .optional(),
@@ -17,6 +31,7 @@ export type BootstrapStatic = z.infer<typeof bootstrapStaticSchema>;
 
 export const entrySchema = z.looseObject({
   id: z.number().int().positive(),
+  summary_overall_points: z.number().finite(),
   name: z.string().optional(),
 });
 export type Entry = z.infer<typeof entrySchema>;

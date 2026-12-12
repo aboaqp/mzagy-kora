@@ -1,12 +1,15 @@
-// The overall-points field in entry/{id}/ is UNVERIFIED (STATUS.md
-// "UNVERIFIED items" and DATA_CONTRACT.md M1 regime: no response body was
-// ever captured, so no field name may be guessed). The owner accepted
-// the M2 fallback for this phase: the dashboard aggregate shows
-// "Not available yet" and computes no sum in the DOM while this flag is
-// false. The pure aggregation below is kept separate from that UI gate
-// and is unit-tested with hand-calculated fixture values so it is ready
-// the moment the field is verified with a recorded source.
-export const OVERALL_POINTS_FIELD_VERIFIED = false as const;
+// The overall-points field is VERIFIED: summary_overall_points (number,
+// top-level) in entry/{id}/, from the owner-run probe-shapes output
+// 2026-12-12, recorded in docs/DATA_CONTRACT.md (entry route). The
+// dashboard production path fetches each selected team's entry through
+// the existing proxy client, extracts ONLY summary_overall_points
+// (the official entry name is still never rendered), and aggregates:
+// counted > 0 shows the sum (labelled partial iff counted < total);
+// counted == 0 shows "Not available yet" with no sum. The flag is kept
+// as the single gate documenting that production wiring depends on
+// this verified source; the pure aggregation below stays unit-tested
+// with hand-calculated fixture values.
+export const OVERALL_POINTS_FIELD_VERIFIED = true as const;
 
 export interface OverallAggregate {
   sum: number;

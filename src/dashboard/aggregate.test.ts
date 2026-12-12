@@ -43,11 +43,13 @@ describe('aggregateOverallPoints (hand-calculated fixture values)', () => {
     expect(result.partial).toBe(true);
   });
 
-  it('keeps the production UI gate closed while the field is unverified', () => {
-    // The overall-points field in entry/{id}/ is UNVERIFIED (no body was
-    // ever captured), so the dashboard must show "Not available yet"
-    // and no sum. This test pins the gate flag only; the DOM fallback
-    // itself is covered by DashboardPage tests.
-    expect(OVERALL_POINTS_FIELD_VERIFIED).toBe(false);
+  it('opens the production gate now that the field is verified', () => {
+    // summary_overall_points is VERIFIED (owner-run probe-shapes
+    // 2026-12-12, recorded in DATA_CONTRACT), so the dashboard fetches
+    // entries and aggregates in production. The "Not available yet"
+    // fallback now applies only when counted == 0 (every fetch failed
+    // or was demo/missing); that DOM behaviour is covered by
+    // DashboardPage tests.
+    expect(OVERALL_POINTS_FIELD_VERIFIED).toBe(true);
   });
 });

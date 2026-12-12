@@ -1,11 +1,16 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { DashboardIcon, TeamsIcon } from '../components/icons';
-import type { ProxyErrorCode } from '../data/client';
+import {
+  fetchBootstrapStatic,
+  fetchEntry,
+  ProxyRequestError,
+  type ProxyErrorCode,
+} from '../data/client';
 import { isDemoTeamId } from '../data/provider';
 import { aggregateOverallPoints, OVERALL_POINTS_FIELD_VERIFIED } from '../dashboard/aggregate';
-import { PRODUCTION_ROUND_STATE_SOURCE, resolveRoundState } from '../dashboard/roundState';
+import { resolveRoundState } from '../dashboard/roundState';
 import type { GroupRecord, TeamRecord } from '../db/database';
 import type { DashboardRepository } from '../db/dashboardRepository';
 import { getDashboardRepository } from '../db/dashboardRepository';
@@ -14,7 +19,7 @@ import { useLocale } from '../i18n/LocaleProvider';
 import { PublicLeaguesSection } from './PublicLeaguesSection';
 
 export type DashboardTeamRowState =
-  | { kind: 'ready'; team: TeamRecord }
+  | { kind: 'ready'; team: TeamRecord; points?: number }
   | { kind: 'loading'; team: TeamRecord }
   | { kind: 'error'; team: TeamRecord }
   | { kind: 'proxy_error'; team: TeamRecord; code: ProxyErrorCode };
@@ -65,9 +70,18 @@ function teamDisplayName(
   return team.nickname ?? unnamedTeamLabel;
 }
 
-// One dashboard row. Rows are rendered independently from local data, so
-// a failing row (loading/error/proxy state) never hides the others.
-export function DashboardTeamRow({ row }: { row: DashboardTeamRowState }) {
+// One dashboard row. Rows are rendered independently, so a failing row
+// (loading/error/proxy state for that team's entry fetch) never hides
+// the others; an error row may carry its own retry for that team only.
+// The official entry name is never rendered (M1 regime) — the row shows
+// the local nickname plus the verified overall-points value when ready.
+export function DashboardTeamRow({
+  row,
+  onRetry,
+}: {
+  row: DashboardTeamRowState;
+  onRetry?: () => void;
+}) {
   const { locale, t } = useLocale();
   const dateLocale = locale === 'ar' ? 'ar-u-nu-latn' : 'en';
   const formattedDate = new Intl.DateTimeFormat(dateLocale, {
@@ -92,6 +106,14 @@ export function DashboardTeamRow({ row }: { row: DashboardTeamRowState }) {
             {t('teams.added')}{' '}
             <time dateTime={row.team.createdAt}>{formattedDate}</time>
           </p>
+          {row.kind === 'ready' && row.points !== undefined && (
+            <p className="mt-1 text-sm text-muted">
+              {t('dashboard.aggregateTitle')}:{' '}
+              <span dir="ltr" className="font-bold text-ink [unicode-bidi:isolate]">
+                {row.points}
+              </span>
+            </p>
+          )}
         </div>
         {demo && (
           <span className="inline-flex min-h-11 items-center rounded-full border border-neon-b-deep bg-surface px-3.5 py-1.5 text-sm font-bold">
@@ -112,17 +134,38 @@ export function DashboardTeamRow({ row }: { row: DashboardTeamRowState }) {
       {(row.kind === 'error' || row.kind === 'proxy_error') && (
         <div role="alert" className="mt-3 rounded-xl border border-line bg-surface p-3">
           <p className="leading-relaxed">{t(rowStateMessageKey(row))}</p>
+          {onRetry && (
+            <button
+              type="button"
+              onClick={onRetry}
+              className={`${secondaryButtonClass} mt-2`}
+            >
+              {t('teams.retry')}
+            </button>
+          )}
         </div>
       )}
     </li>
   );
 }
 
-export function DashboardTeamRows({ rows }: { rows: DashboardTeamRowState[] }) {
+export function DashboardTeamRows({
+  rows,
+  onRetryTeam,
+}: {
+  rows: DashboardTeamRowState[];
+  onRetryTeam?: (teamId: number) => void;
+}) {
   return (
     <ul className="mt-4 flex flex-col gap-3">
       {rows.map((row) => (
-        <DashboardTeamRow key={row.team.teamId} row={row} />
+        <DashboardTeamRow
+          key={row.team.teamId}
+          row={row}
+          onRetry={
+            onRetryTeam ? () => onRetryTeam(row.team.teamId) : undefined
+          }
+        />
       ))}
     </ul>
   );
@@ -167,6 +210,13 @@ export function DashboardPage({
   const membershipsQuery = useQuery({
     queryKey: ['memberships'],
     queryFn: () => repo.listMemberships(),
+  });
+  // Verified round-state source (bootstrap events, D-20): on error the
+  // query stays in error state and the resolver input is absent, so the
+  // UI keeps "Round state unavailable" and never shows "live" (D-21).
+  const bootstrapQuery = useQuery({
+    queryKey: ['bootstrapStatic'],
+    queryFn: () => fetchBootstrapStatic(fetchImpl),
   });
 
   const invalidateGroups = () => {
@@ -272,7 +322,36 @@ export function DashboardPage({
           ),
         );
 
-  const roundState = resolveRoundState(PRODUCTION_ROUND_STATE_SOURCE);
+  // Per-team verified overall points (summary_overall_points): each
+  // selected non-demo team fetches its own entry through the proxy, so
+  // one failing team stays an isolated row state and counts as missing
+  // in the aggregate (partial). Demo-range IDs are never sent to the
+  // real proxy (M1 invariant) and count as missing rather than as a
+  // synthetic value. A validated entry whose required field is absent
+  // fails schema validation upstream in the client and likewise counts
+  // as missing. The official entry name is extracted by nobody here:
+  // only summary_overall_points is read.
+  const fetchableTeams = selectedTeams.filter(
+    (team) => !isDemoTeamId(team.teamId),
+  );
+  const entryQueries = useQueries({
+    queries: fetchableTeams.map((team) => ({
+      queryKey: ['entry', team.teamId],
+      queryFn: () => fetchEntry(team.teamId, fetchImpl),
+    })),
+  });
+  const entryQueryByTeamId = new Map(
+    fetchableTeams.map((team, index) => [team.teamId, entryQueries[index]]),
+  );
+  const aggregate = aggregateOverallPoints(
+    selectedTeams.map((team) => {
+      if (isDemoTeamId(team.teamId)) return null;
+      const query = entryQueryByTeamId.get(team.teamId);
+      return query?.isSuccess ? query.data.summary_overall_points : null;
+    }),
+  );
+  const aggregatePending = entryQueries.some((query) => query.isPending);
+  const roundState = resolveRoundState(bootstrapQuery.data?.events);
 
   return (
     <div className="flex flex-col gap-5">
@@ -310,29 +389,29 @@ export function DashboardPage({
             <p className="mt-1 leading-relaxed text-muted">
               {t('dashboard.aggregateLabel')}
             </p>
-            {!OVERALL_POINTS_FIELD_VERIFIED ? (
-              // Unverified-field fallback (owner-accepted for M2): the
-              // overall-points field in entry/{id}/ has never been
-              // verified, so no sum is computed or shown here. The pure
-              // aggregate in dashboard/aggregate.ts is unit-tested
-              // separately and stays behind this gate.
+            {aggregatePending ? (
+              <p className="mt-3 text-lg font-bold">{t('teams.states.loading')}</p>
+            ) : !OVERALL_POINTS_FIELD_VERIFIED || aggregate.counted === 0 ? (
+              // No counted team carries a verified overall-points value
+              // (all missing/failed/demo, or the field were unverified):
+              // show the fallback and no sum anywhere in the DOM.
               <p className="mt-3 text-lg font-bold">{t('dashboard.notAvailableYet')}</p>
             ) : (
-              (() => {
-                const aggregate = aggregateOverallPoints(
-                  selectedTeams.map(() => null),
-                );
-                return aggregate.partial ? (
-                  <p className="mt-3 text-lg font-bold">
+              <>
+                <p className="mt-3 text-lg font-bold">
+                  <span dir="ltr" className="[unicode-bidi:isolate]">
+                    {aggregate.sum}
+                  </span>
+                </p>
+                {aggregate.partial && (
+                  <p className="mt-1 leading-relaxed text-muted">
                     {formatCount(t('dashboard.partialLabel'), {
                       count: aggregate.counted,
                       total: aggregate.total,
                     })}
                   </p>
-                ) : (
-                  <p className="mt-3 text-lg font-bold">{aggregate.sum}</p>
-                );
-              })()
+                )}
+              </>
             )}
             <p className="mt-2 text-sm text-muted">
               {formatCount(t('dashboard.selectedTeamsLabel'), {
@@ -399,7 +478,33 @@ export function DashboardPage({
             </div>
           ) : (
             <DashboardTeamRows
-              rows={selectedTeams.map((team) => ({ kind: 'ready', team })) }
+              rows={selectedTeams.map((team): DashboardTeamRowState => {
+                if (isDemoTeamId(team.teamId)) {
+                  return { kind: 'ready', team };
+                }
+                const query = entryQueryByTeamId.get(team.teamId);
+                if (!query || query.isPending) {
+                  return { kind: 'loading', team };
+                }
+                if (query.isError) {
+                  return {
+                    kind: 'proxy_error',
+                    team,
+                    code:
+                      query.error instanceof ProxyRequestError
+                        ? query.error.code
+                        : 'unavailable_source',
+                  };
+                }
+                return {
+                  kind: 'ready',
+                  team,
+                  points: query.data.summary_overall_points,
+                };
+              })}
+              onRetryTeam={(teamId) => {
+                void entryQueryByTeamId.get(teamId)?.refetch();
+              }}
             />
           )}
         </div>

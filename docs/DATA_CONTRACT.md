@@ -1,4 +1,4 @@
-# DATA_CONTRACT — MZAGY KORA (M1 + M2 leagues route)
+# DATA_CONTRACT — MZAGY KORA (M1 + M2)
 
 Same-origin proxy: Cloudflare Pages Functions catch-all under `functions/api/`
 (`functions/api/[[path]].ts`), mounted at `/api/*`. Upstream base:
@@ -7,17 +7,23 @@ client path upstream: it rebuilds the upstream URL from validated segments.
 
 ## Verification status
 
-Every route below except `leagues-classic/{leagueId}/standings/` is
-**UNVERIFIED**. Source: P0 probe, owner-run 2026-12-11 (completed
-gameweek 14) — all 8 probed endpoints returned status 200 with
-content-type `application/json`. No response bodies or shapes were
-captured (by design), so no field of those responses is verified.
-M1 therefore ships provisional zod schemas (see "Schema" column), builds
-and tests the proxy and add flow against mocks only, makes no live FPL
-calls, and shows no UI field beyond team ID + nickname. The M2 leagues
-route is the exception: its shape is VERIFIED (D-34, owner-run probe v2,
-league 83, pages 1–5, 2026-12-12 — see "leagues-classic standings"
-below), so its zod schema is built from that recorded structure.
+Most fields below remain **UNVERIFIED**. Source: P0 probe, owner-run
+2026-12-11 (completed gameweek 14) — all 8 probed endpoints returned
+status 200 with content-type `application/json`. No response bodies or
+shapes were captured by P0 (by design). Recorded verifications since:
+(1) `leagues-classic/{leagueId}/standings/` shape VERIFIED (D-34,
+owner-run probe v2, league 83, pages 1–5, 2026-12-12 — see
+"leagues-classic standings" below); (2) `entry/{id}/`
+`summary_overall_points` (number, top-level) VERIFIED (owner-run
+probe-shapes, 2026-12-12 — see "Verified fields (owner probe-shapes,
+2026-12-12)" below; all other entry fields stay tolerated/unverified
+and the official entry `name` is still never rendered); (3)
+`bootstrap-static/` events round-state booleans (`is_current`,
+`is_next`, `is_previous`, `finished`, `data_checked`) VERIFIED (same
+probe-shapes run, with the observed season pattern recorded below;
+all other bootstrap fields stay tolerated/unverified). Everything
+else keeps the M1 provisional-schema regime: mocks only in tests, no
+live FPL calls by agents, no UI on unverified fields.
 
 Update (owner preview smoke, after demo-range fix `60a6bd5`): the deployed
 Pages Function and the real-mode entry add-flow were live-verified by the
@@ -31,8 +37,8 @@ that deployment (`GET /api/entry/<teamId>/` on the real add): Status
 `cf-cache-status` was NOT supplied — no cache HIT is claimed, and
 internal Cache API hit behaviour, `CF-Connecting-IP` keying, and
 per-isolate limiter behaviour remain pending observations. The in-memory
-limiter fallback stays not a hard guarantee. All shapes above stay
-UNVERIFIED.
+limiter fallback stays not a hard guarantee. Other shapes above stay
+UNVERIFIED (verified-field exceptions are recorded at the top).
 
 ## Routes
 
@@ -50,8 +56,8 @@ is passed through. Non-2xx responses are never cached.
 
 | Path pattern (under `/api/`) | Parameters & validation | TTL | Zod schema | Verification |
 |---|---|---|---|---|
-| `bootstrap-static/` | none; any query string → 404 | 3600 s | `bootstrapStaticSchema` (provisional) | UNVERIFIED (P0: 200 application/json, body not captured) |
-| `entry/{id}/` | `id` digits only, integer 1..2147483647 (leading zeros normalised); invalid → 404 | 900 s | `entrySchema` (provisional; only `id` required) | UNVERIFIED (P0: 200 application/json, body not captured) |
+| `bootstrap-static/` | none; any query string → 404 | 3600 s | `bootstrapStaticSchema` (+ `bootstrapEventSchema`: per-event `id` + five round-state booleans required, rest tolerated) | Round-state fields VERIFIED (owner probe-shapes 2026-12-12; observed pattern below) — all other fields UNVERIFIED |
+| `entry/{id}/` | `id` digits only, integer 1..2147483647 (leading zeros normalised); invalid → 404 | 900 s | `entrySchema` (`id` + `summary_overall_points` finite number required; rest tolerated, `name` never rendered) | `summary_overall_points` VERIFIED (owner probe-shapes 2026-12-12) — all other fields UNVERIFIED |
 | `entry/{id}/history/` | `id` as above | 900 s | `entryHistorySchema` (provisional) | UNVERIFIED (P0: 200 application/json, body not captured) |
 | `entry/{id}/event/{gw}/picks/` | `id` as above; `gw` integer 1..38 | 900 s | `entryPicksSchema` (provisional) | UNVERIFIED (P0: 200 application/json, body not captured) |
 | `entry/{id}/transfers/` | `id` as above | 900 s | `entryTransfersSchema` (provisional) | UNVERIFIED (P0: 200 application/json, body not captured) |
@@ -121,6 +127,44 @@ Route (implemented in M2):
   never agent-run), league 83, pages 1–5, all 200 `application/json`,
   2026-12-12 (D-34 recording). `dream-team/` stays out (M7, D-35).
 
+## Verified fields (owner probe-shapes, 2026-12-12)
+
+Source: owner-run `scripts/probe-shapes.ts <teamId>` output, 2026-12-12
+(agents never run probe scripts). Structural metadata only (key names,
+JSON types, array lengths, flagged-event booleans); no values recorded
+beyond the event ids/flags the probe is designed to print.
+
+`entry/{id}/` (top level, observed types):
+
+- `summary_overall_points`: number — VERIFIED and REQUIRED by
+  `entrySchema` (finite). This is the only entry field the dashboard
+  aggregate reads. A body missing it (or with a non-number) fails
+  validation as `unavailable_source` and that team counts as missing.
+- Also observed as numbers (tolerated, unused): `summary_event_points`,
+  `summary_event_rank`, `summary_overall_rank`, `current_event`,
+  `started_event`, `id`.
+- `name`: string — observed, tolerated by the schema, but NEVER
+  rendered anywhere (M1 regime; official team names stay hidden).
+
+`bootstrap-static/` `events[]` (per-event observed types):
+
+- `id`: number; `is_current`, `is_next`, `is_previous`, `finished`,
+  `data_checked`: boolean — VERIFIED and REQUIRED per event by
+  `bootstrapEventSchema`. Also observed (tolerated, unused):
+  `can_enter`, `can_manage`, `released` booleans.
+- Observed pattern 2026-12-12 (league-independent season state):
+  GW1–14 `finished` + `data_checked` (GW14 also `is_previous`), GW15
+  `is_current` only, GW16 `is_next` + `can_enter`/`can_manage`,
+  GW17–38 released only.
+- Resolver (`src/dashboard/roundState.ts`, pure, no dates consulted):
+  current event `finished && data_checked` → finished;
+  `finished && !data_checked` → finished_points_pending;
+  `is_current && !finished` → live; `is_next` (no current) → upcoming;
+  otherwise finished-rules fallback over any finished event, else
+  unavailable. On bootstrap query error or schema failure the
+  dashboard keeps "Round state unavailable" and never shows "live"
+  (D-21: live only from the validated `is_current` flag).
+
 ## Method handling
 
 `method_not_allowed` — returned with status 405 and body
@@ -173,6 +217,13 @@ URL keeps the allowlist authoritative either way.)
   `entrySchema`. Every response is zod-validated before UI use; a failed
   validation maps to `unavailable_source` and saves nothing (route and
   status only are kept on the error, never the body).
+- Dashboard reads (M2 completion): per selected non-demo team,
+  `fetchEntry` → only `summary_overall_points` is extracted and
+  aggregated (demo-range IDs are never fetched and count as missing;
+  a failed/missing entry is an isolated row state with its own retry
+  and counts as missing, so the total is labelled partial). Bootstrap
+  via `fetchBootstrapStatic` → events only, into the round-state
+  resolver above. The official entry `name` is never read for display.
 - Providers: `real` (default; calls `/api/entry/{id}/` through the proxy)
   and `demo` (local synthetic entry; label `Demo data. Not from FPL.`).
   Demo team IDs use the reserved range **2000000000 and above** (near the
@@ -210,25 +261,28 @@ URL keeps the allowlist authoritative either way.)
 
 ## UI fields depending on UNVERIFIED data
 
-M1 regime unchanged for teams: the Teams UI shows only the numeric team
-ID and the local nickname (plus locally generated `createdAt`), exactly
-because every upstream field — including the official team `name` in
-`entry/{id}/` — is UNVERIFIED. The provisional `entrySchema` accepts an
-optional `name`, but no screen renders it; official team names stay
-hidden until the shape is verified.
+Teams UI regime unchanged: the Teams screen still shows only the
+numeric team ID and the local nickname (plus locally generated
+`createdAt`). The official team `name` in `entry/{id}/` was observed
+by probe-shapes but is still NEVER rendered on any screen (M1 regime
+kept by instruction); `entrySchema` tolerates it and nothing reads it
+for display.
 
-M2 fallbacks for UNVERIFIED fields (fields are never guessed):
+Verified fields now rendered (owner probe-shapes 2026-12-12, above):
 
-- Dashboard overall-points aggregate: the overall-points field in
-  `entry/{id}/` is UNVERIFIED, so the aggregate shows "Not available
-  yet" and no sum is computed in the DOM. The pure aggregation
-  (`src/dashboard/aggregate.ts`) is unit-tested with hand-calculated
-  fixtures behind this gate and is not wired to any production field.
-- Dashboard round state: round-state fields in `bootstrap-static/` are
-  UNVERIFIED, so the dashboard shows "Round state unavailable" and
-  never derives a state from dates. "Live" can appear only from an
-  explicitly verified source flag (`src/dashboard/roundState.ts`);
-  production passes no such source.
+- Dashboard overall-points aggregate and per-team overall points:
+  rendered from `summary_overall_points` only. Counted > 0 shows the
+  sum (with the Partial label iff counted < total); counted == 0
+  shows "Not available yet" with no sum in the DOM. Failed, missing
+  or demo teams count as missing and stay isolated rows.
+- Dashboard round state: rendered from the verified bootstrap event
+  flags via the pure resolver. "Live" appears only for
+  `is_current && !finished` on a validated event; bootstrap error or
+  absent/invalid flags keep "Round state unavailable" and never show
+  "live" (D-21). No state is ever derived from dates.
 - Public-league standings ARE verified (D-34) and are rendered from
   `leagueStandingsSchema`, except `club_badge_src`, which the schema
   tolerates but M2 does not render (no badge images this phase).
+
+All other upstream fields remain UNVERIFIED and unrendered; no field
+name is guessed anywhere.

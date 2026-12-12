@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fetchEntry, ProxyRequestError } from './client';
+import { fetchBootstrapStatic, fetchEntry, ProxyRequestError } from './client';
 
 function mockFetch(response: Response): typeof fetch {
   return vi.fn(async () => response) as unknown as typeof fetch;
@@ -14,8 +14,29 @@ function jsonResponse(body: unknown, status = 200): Response {
 
 describe('fetchEntry (proxy client)', () => {
   it('validates a 200 entry body with zod and returns it', async () => {
-    const entry = await fetchEntry(5, mockFetch(jsonResponse({ id: 5, name: 'X' })));
+    const entry = await fetchEntry(
+      5,
+      mockFetch(
+        jsonResponse({ id: 5, summary_overall_points: 1234, name: 'X' }),
+      ),
+    );
     expect(entry.id).toBe(5);
+    // Verified field (owner probe-shapes 2026-12-12): required by schema.
+    expect(entry.summary_overall_points).toBe(1234);
+  });
+
+  it('treats an entry missing summary_overall_points as unavailable_source', async () => {
+    // The verified field is required: a body without it cannot be used
+    // for aggregates and counts as missing for that team.
+    await expect(
+      fetchEntry(5, mockFetch(jsonResponse({ id: 5, name: 'X' }))),
+    ).rejects.toMatchObject({ code: 'unavailable_source', status: 200 });
+    await expect(
+      fetchEntry(
+        5,
+        mockFetch(jsonResponse({ id: 5, summary_overall_points: '1234' })),
+      ),
+    ).rejects.toMatchObject({ code: 'unavailable_source', status: 200 });
   });
 
   it('maps a zod validation failure to unavailable_source without saving data', async () => {
@@ -66,5 +87,67 @@ describe('fetchEntry (proxy client)', () => {
     await expect(fetchEntry(5, fetchImpl)).rejects.toMatchObject({
       code: 'unavailable_source',
     });
+  });
+});
+
+describe('fetchBootstrapStatic (proxy client)', () => {
+  const eventsFixture = [
+    {
+      id: 14,
+      is_current: false,
+      is_next: false,
+      is_previous: true,
+      finished: true,
+      data_checked: true,
+      name: 'Gameweek 14',
+    },
+    {
+      id: 15,
+      is_current: true,
+      is_next: false,
+      is_previous: false,
+      finished: false,
+      data_checked: false,
+      name: 'Gameweek 15',
+    },
+  ];
+
+  it('requests /api/bootstrap-static/ and returns validated events', async () => {
+    const fetchImpl = vi.fn(async () =>
+      jsonResponse({ events: eventsFixture, elements: [], game_settings: {} }),
+    ) as unknown as typeof fetch;
+
+    const result = await fetchBootstrapStatic(fetchImpl);
+
+    expect(fetchImpl).toHaveBeenCalledWith(
+      '/api/bootstrap-static/',
+      expect.objectContaining({ method: 'GET' }),
+    );
+    expect(result.events).toHaveLength(2);
+    expect(result.events?.[1]?.is_current).toBe(true);
+  });
+
+  it('rejects events missing any verified round-state boolean', async () => {
+    const missingFlag = [
+      {
+        id: 15,
+        is_current: true,
+        is_next: false,
+        is_previous: false,
+        finished: false,
+        // data_checked absent: round-state derivation must not guess.
+      },
+    ];
+    await expect(
+      fetchBootstrapStatic(mockFetch(jsonResponse({ events: missingFlag }))),
+    ).rejects.toMatchObject({ code: 'unavailable_source', status: 200 });
+  });
+
+  it('passes through proxy error codes', async () => {
+    await expect(
+      fetchBootstrapStatic(
+        mockFetch(jsonResponse({ error: 'rate_limited' }, 429)),
+      ),
+    ).rejects.toMatchObject({ code: 'rate_limited', status: 429 });
   });
 });
