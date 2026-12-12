@@ -180,13 +180,17 @@ describe('Legal page pilot (In Plain Terms)', () => {
     expect(text).not.toMatch(forbidden);
   });
 
-  it('en: full-terms anchor scrolls to the preserved full legal text with contact', () => {
+  it('en: full-terms section preserved by scroll; link and contact section removed', () => {
     renderApp('/legal', 'en');
     const main = mainScope();
     const text = document.body.textContent ?? '';
 
-    const fullTermsLink = main.getByRole('link', { name: 'Full terms' });
-    expect(fullTermsLink).toHaveAttribute('href', '#full-terms');
+    // Owner removals: no full-terms link text, no contact heading, and
+    // the email address no longer appears as visible page text. The
+    // section itself stays (scroll-reachable, id + scroll margin kept).
+    expect(text).not.toContain('Full terms');
+    expect(main.queryByRole('heading', { name: 'Contact' })).toBeNull();
+    expect(text).not.toContain(contactEmail);
     const section = document.querySelector('#full-terms');
     expect(section).not.toBeNull();
     expect(section).toHaveClass('scroll-mt-24');
@@ -199,21 +203,23 @@ describe('Legal page pilot (In Plain Terms)', () => {
     expect(main.getByText(en.legal.independentTitle)).toBeInTheDocument();
     expect(main.getByText(en.legal.dataTitle)).toBeInTheDocument();
     expect(text).not.toContain('Read-only with respect to FPL');
-    expect(main.getByText(en.legal.contactTitle)).toBeInTheDocument();
 
-    const emailLink = main.getByRole('link', { name: contactEmail });
-    expect(emailLink).toHaveAttribute('href', `mailto:${contactEmail}`);
+    // Decision-card mailto button intact (href source only for the email).
+    const mailto = main.getByRole('link', { name: 'Contact us' });
+    expect(mailto).toHaveAttribute('href', `mailto:${contactEmail}`);
     expect(text).not.toMatch(forbidden);
   });
 
-  it('ar: full legal bodies and contact preserved', () => {
+  it('ar: full legal bodies preserved; contact section and visible email removed', () => {
     renderApp('/legal', 'ar');
     const text = document.body.textContent ?? '';
     expect(text).toContain(ar.legal.independentBody);
     expect(text).toContain(ar.legal.dataBody);
     expect(text).not.toContain('للقراءة فقط بالنسبة إلى الفانتازي');
     expect(text).toContain('Fantasy Premier League');
-    expect(text).toContain(contactEmail);
+    expect(text).not.toContain('التواصل');
+    expect(text).not.toContain('الشروط الكاملة');
+    expect(text).not.toContain(contactEmail);
   });
 
   it('en: screen-name tab first (absolute, start), back link second (to /), both before the h1', () => {

@@ -194,14 +194,6 @@ export function LegalPage() {
               <ExternalLinkIcon className="h-5 w-5 shrink-0" />
             </a>
           </div>
-          <p className="mt-4">
-            <a
-              href="#full-terms"
-              className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-bold text-accent underline underline-offset-4 transition-colors motion-safe:hover:text-ink"
-            >
-              {t('legal.fullTerms')}
-            </a>
-          </p>
         </div>
 
         <section id="full-terms" className="scroll-mt-24 mt-8">
@@ -214,17 +206,6 @@ export function LegalPage() {
             <h2 className="mt-5 text-2xl font-bold">{t('legal.dataTitle')}</h2>
             <p className="mt-3 leading-relaxed text-muted">{t('legal.dataBody')}</p>
 
-            <h2 className="mt-5 text-2xl font-bold">{t('legal.contactTitle')}</h2>
-            <p className="mt-3 flex flex-wrap items-center gap-x-2 leading-relaxed text-muted">
-              <span>{t('legal.contactBody')}</span>
-              <a
-                href={`mailto:${email}`}
-                dir="ltr"
-                className="inline-flex min-h-11 items-center rounded-lg border border-line bg-canvas px-3 py-1.5 font-semibold text-accent underline underline-offset-4 transition motion-safe:hover:-translate-y-px motion-safe:hover:text-ink motion-safe:active:scale-95 [overflow-wrap:anywhere]"
-              >
-                {email}
-              </a>
-            </p>
           </div>
         </section>
       </div>

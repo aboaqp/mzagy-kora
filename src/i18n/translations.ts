@@ -121,7 +121,6 @@ export const ar = {
     decisionTitle: 'في الآخر: القرار قرارك، وإحنا هنا نساعدك تفكر.',
     contactUs: 'كلّمنا',
     officialSite: 'موقع FPL الرسمي',
-    fullTerms: 'الشروط الكاملة',
     back: 'العودة إلى لوحة التحكم',
     independentTitle: 'مستقل وغير رسمي',
     independentBody:
@@ -129,8 +128,6 @@ export const ar = {
     dataTitle: 'بياناتك على جهازك',
     dataBody:
       'تبقى تفضيلاتك على هذا الجهاز. الميزات التي ستُضاف لاحقًا ستحفظ بياناتها محليًا على جهازك فقط أيضًا، ولن ترسلها إلى خادم خاص بالتطبيق.',
-    contactTitle: 'التواصل',
-    contactBody: 'للتواصل معنا عبر البريد:',
     contactEmail: '167242025+Mlesh7l@users.noreply.github.com',
   },
   update: {
@@ -275,7 +272,6 @@ export const en: Messages = {
     decisionTitle: 'In the end: the decision is yours, and we are here to help you think.',
     contactUs: 'Contact us',
     officialSite: 'Official FPL site',
-    fullTerms: 'Full terms',
     back: 'Back to Dashboard',
     independentTitle: 'Independent and unofficial',
     independentBody:
@@ -283,8 +279,6 @@ export const en: Messages = {
     dataTitle: 'Your data stays on your device',
     dataBody:
       'Your preferences stay on this device. Features added later will also store their data locally on your device only and will not send it to an app server.',
-    contactTitle: 'Contact',
-    contactBody: 'Contact us at:',
     contactEmail: '167242025+Mlesh7l@users.noreply.github.com',
   },
   update: {
