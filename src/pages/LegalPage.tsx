@@ -18,13 +18,14 @@ const featureBadgeClass =
 
 interface FeatureCard {
   icon: (props: IconComponentProps) => ReactElement;
+  cardClass: string;
   titleKey: string;
   bodyKey: string;
 }
 
 const features: FeatureCard[] = [
-  { icon: TeamsIcon, titleKey: 'legal.featureTeamsTitle', bodyKey: 'legal.featureTeamsBody' },
-  { icon: PlannerIcon, titleKey: 'legal.featurePlannerTitle', bodyKey: 'legal.featurePlannerBody' },
+  { icon: TeamsIcon, cardClass: 'legal-tint-cyan', titleKey: 'legal.featureTeamsTitle', bodyKey: 'legal.featureTeamsBody' },
+  { icon: PlannerIcon, cardClass: 'legal-tint-accent', titleKey: 'legal.featurePlannerTitle', bodyKey: 'legal.featurePlannerBody' },
 ];
 
 interface TermCard {
@@ -39,7 +40,7 @@ interface TermCard {
 const termCards: TermCard[] = [
   {
     icon: CheckIcon,
-    cardClass: 'app-card-gradient',
+    cardClass: 'legal-tint-accent',
     chipClass: 'border-accent/50 bg-accent/15 text-accent',
     titleKey: 'legal.doesTitle',
     subtitleKey: 'legal.doesSubtitle',
@@ -47,7 +48,7 @@ const termCards: TermCard[] = [
   },
   {
     icon: ShieldIcon,
-    cardClass: 'app-card-gradient',
+    cardClass: 'legal-tint-violet',
     chipClass: 'border-neon-b/50 bg-neon-b/15 text-neon-b',
     titleKey: 'legal.doesntTitle',
     subtitleKey: 'legal.doesntSubtitle',
@@ -90,15 +91,17 @@ export function LegalPage() {
         style={{ backgroundColor: 'var(--neon-a)' }}
       />
       <div className="relative">
-        <div className="flex justify-end">
-          <Link to="/" className={backLinkClass}>
-            {t('legal.back')}
-          </Link>
-        </div>
-        <h1 id="legal-title" className="mt-2 text-3xl font-bold leading-tight md:text-4xl">
+        <div className="legal-banner rounded-2xl border border-accent/40 p-4 md:p-5">
+          <div className="flex justify-end">
+            <Link to="/" className={backLinkClass}>
+              {t('legal.back')}
+            </Link>
+          </div>
+          <h1 id="legal-title" className="mt-2 text-3xl font-bold leading-tight md:text-4xl">
           <span className="block">{t('legal.taglineLine1')}</span>
-          <span className="block text-accent">{t('legal.taglineLine2')}</span>
-        </h1>
+            <span className="block text-accent">{t('legal.taglineLine2')}</span>
+          </h1>
+        </div>
 
         <h2 className="mt-6 text-2xl font-bold">{t('legal.featuresTitle')}</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -107,7 +110,7 @@ export function LegalPage() {
             return (
               <article
                 key={feature.titleKey}
-                className="app-card-gradient rounded-2xl border border-line p-4 shadow-sm"
+                className={`rounded-2xl border border-line p-4 shadow-sm ${feature.cardClass}`}
               >
                 <div className="flex items-start gap-3">
                   <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-neon-a">
@@ -177,7 +180,7 @@ export function LegalPage() {
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
             <a
               href={`mailto:${email}`}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-accent-bg px-5 py-2 text-sm font-bold text-on-accent shadow-sm transition motion-safe:hover:-translate-y-px motion-safe:active:scale-95"
+              className="legal-deep-gradient inline-flex min-h-11 items-center justify-center rounded-xl px-5 py-2 text-sm font-bold text-white shadow-sm transition motion-safe:hover:-translate-y-px motion-safe:active:scale-95"
             >
               {t('legal.contactUs')}
             </a>

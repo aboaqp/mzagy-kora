@@ -130,6 +130,7 @@ describe('Legal page pilot (In Plain Terms)', () => {
 
     const mailto = main.getByRole('link', { name: 'Contact us' });
     expect(mailto).toHaveAttribute('href', `mailto:${contactEmail}`);
+    expect(mailto).toHaveClass('legal-deep-gradient', 'text-white');
 
     const official = main.getByRole('link', { name: 'Official FPL site' });
     expect(official).toHaveAttribute(
@@ -244,6 +245,11 @@ describe('Legal page pilot (In Plain Terms)', () => {
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     const heading = screen.getByRole('heading', { level: 1 });
+    expect(heading.parentElement).toHaveClass(
+      'legal-banner',
+      'border-accent/40',
+      'rounded-2xl',
+    );
     expect(
       backLink.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();

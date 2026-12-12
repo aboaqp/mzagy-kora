@@ -152,6 +152,42 @@ describe('Theme contrast (WCAG 2.2 AA)', () => {
       if (!fg) throw new Error(`Missing dark token ${foreground}`);
       expect(contrast(fg, APP_CARD_TINT_STOP), `dark ${foreground} on tint stop`).toBeGreaterThanOrEqual(3);
     }
+  });
+
+  it('keeps muted/ink text readable on the intensified tint stops (worst solid mixes)', () => {
+    const tokens = themes.dark;
+    const muted = tokens.get('muted');
+    const ink = tokens.get('ink');
+    const accent = tokens.get('accent');
+    if (!muted || !ink || !accent) {
+      throw new Error('Missing dark ink/muted/accent tokens');
+    }
+    // Solid mixes of each tint over surface at full strength — the
+    // worst-case stops behind card/banner text (see ACCESSIBILITY.md).
+    const stops: readonly string[] = [
+      '#1a4046', // accent 18% over surface (legal accent-tint cards)
+      '#312f6d', // neon-b 26% over surface (legal violet-tint card + banner family)
+      '#253b65', // neon-a 22% over surface (legal cyan-tint card)
+      '#22365d', // neon-a 18% over surface (.app-card-gradient single-tint worst)
+      '#242856', // neon-b 14% over surface (.app-card-gradient other tint)
+      '#333071', // neon-b 28% over surface (legal banner top-start stop)
+    ];
+    for (const stop of stops) {
+      expect(contrast(muted, stop), `muted on ${stop}`).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(ink, stop), `ink on ${stop}`).toBeGreaterThanOrEqual(4.5);
+    }
+    // Accent tagline text on the banner's neon-b stop.
+    expect(contrast(accent, '#333071'), 'accent on banner neon-b stop').toBeGreaterThanOrEqual(4.5);
+    // Primary mailto deep gradient: white bold text at both stops.
+    for (const deep of ['neon-a-deep', 'neon-b-deep'] as const) {
+      const bg = tokens.get(deep);
+      if (!bg) throw new Error(`Missing dark token ${deep}`);
+      expect(contrast('#ffffff', bg), `white on ${deep}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('keeps focus at the stricter benchmark on every dark surface', () => {
+    const tokens = themes.dark;
     // Focus stays at the stricter benchmark on every dark surface.
     for (const background of ['canvas', 'surface', 'surface-2'] as const) {
       const bg = tokens.get(background);

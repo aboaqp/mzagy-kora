@@ -119,6 +119,38 @@ essential boundaries or focus. No muted adjustment was needed: the
 mockup muted `#9AA6C7` passes at every measured stop (minimum 5.25:1 on
 the card tint stop).
 
+### Intensified lighting stops (2026-12-12)
+
+The neon intensification round strengthened gradients without changing
+token values (body glow mixes neon-b 24% / neon-a 18% / accent 12%;
+`.app-card-gradient` dual radials neon-a 18% + neon-b 14%; legal banner
+neon-b 28% + accent 18%; legal per-card tints). Worst-case solid-mix
+stops behind text, measured from the remapped tokens (asserted in
+`src/theme/contrast.test.ts`):
+
+| Stop | muted | ink | accent |
+|---|---:|---:|---:|
+| accent 18% over surface `#1A4046` (accent-tint cards) | 4.64:1 | 10.07:1 | 5.90:1 |
+| neon-b 26% over surface `#312F6D` (violet-tint card) | 4.92:1 | 10.68:1 | 6.26:1 |
+| neon-a 22% over surface `#253B65` (cyan-tint card) | 4.57:1 | 9.93:1 | 5.82:1 |
+| neon-a 18% over surface `#22365D` (app-card single-tint worst) | 4.93:1 | 10.71:1 | — |
+| neon-b 14% over surface `#242856` (app-card other tint) | 5.72:1 | 12.41:1 | — |
+| neon-b 28% over surface `#333071` (legal banner stop) | 4.80:1 | 10.42:1 | 6.11:1 |
+
+Notes: (1) The accent tint is capped at 18%, below the nominal 22–28%
+band, because 20% already drops muted to 4.41:1 — recorded deviation,
+no text was moved onto solid patches. (2) `.app-card-gradient`'s two
+radials sit at opposite ends (18% 0% / 88% 0%, ~60% stops), so no point
+receives both full strengths; the worst real stops are the single-tint
+rows above, and muted text lower on the card sits over the plain
+surface→surface-2 ramp (≥ 6.17:1). (3) Body-glow tints over canvas keep
+muted ≥ 5.96:1. (4) Primary mailto button adopted the deep gradient
+(neon-b-deep → neon-a-deep): white bold text measures 8.98:1 on
+neon-b-deep and 6.70:1 on neon-a-deep (worst pair), both ≥ 4.5:1, so the
+gradient branch of the gate passed and the solid accent-bg fallback was
+not needed. Tinted card rims (inset `box-shadow` at 40% tint) are
+decorative; the essential card edge remains solid `border-line`.
+
 ## Other M0 accessibility properties
 
 - Default theme follows `prefers-color-scheme`; an explicit toggle is stored
