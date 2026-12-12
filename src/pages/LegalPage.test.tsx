@@ -54,6 +54,38 @@ describe('Legal page pilot (In Plain Terms)', () => {
     expect(main.getAllByText('Coming soon')).toHaveLength(2);
   });
 
+  it('en: card icons sit beside titles (h-11 tiles, badge in title row, terms list full-width below)', () => {
+    renderApp('/legal', 'en');
+    const main = mainScope();
+
+    // Feature card: icon tile first, badge at the end of the title row.
+    const featureTitle = main.getByRole('heading', {
+      name: 'All your teams on one screen',
+    });
+    const featureCard = featureTitle.closest('article');
+    expect(featureCard).not.toBeNull();
+    const featureRow = featureTitle.parentElement;
+    expect(featureRow).toHaveClass('flex', 'justify-between');
+    expect(within(featureRow as HTMLElement).getByText('Coming soon')).toBeInTheDocument();
+    expect(featureRow?.parentElement).toHaveClass('min-w-0', 'flex-1');
+    const featureTile = featureCard?.querySelector('svg')?.parentElement;
+    expect(featureTile).toHaveClass('h-11', 'w-11');
+    expect(featureTile).not.toHaveClass('h-12');
+
+    // Terms card: chip beside title/subtitle block, items list below header.
+    const termTitle = main.getByRole('heading', { name: "What we don't do" });
+    const termCard = termTitle.closest('article');
+    expect(termCard).not.toBeNull();
+    expect(termTitle.parentElement).toHaveClass('min-w-0');
+    const chip = termCard?.querySelector('svg')?.parentElement;
+    expect(chip).toHaveClass('h-11', 'w-11');
+    expect(chip).not.toHaveClass('h-12');
+    const list = termCard?.querySelector('ul');
+    expect(list).not.toBeNull();
+    expect(list).toHaveClass('mt-3');
+    expect(termTitle.closest('ul')).toBeNull();
+  });
+
   it('ar: feature titles present with both Coming soon badges', () => {
     renderApp('/legal', 'ar');
     const main = mainScope();

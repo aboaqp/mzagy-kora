@@ -109,18 +109,22 @@ export function LegalPage() {
                 key={feature.titleKey}
                 className="app-card-gradient rounded-2xl border border-line p-4 shadow-sm"
               >
-                <div className="flex items-start justify-between gap-3">
-                  <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-neon-a">
+                <div className="flex items-start gap-3">
+                  <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-neon-a">
                     <FeatureIcon className="h-6 w-6" duotone />
                   </span>
-                  <span className={featureBadgeClass}>{t('legal.badgeSoon')}</span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-3">
+                      <h3 className="text-xl font-bold leading-snug">
+                        {t(feature.titleKey)}
+                      </h3>
+                      <span className={featureBadgeClass}>{t('legal.badgeSoon')}</span>
+                    </div>
+                    <p className="mt-1 leading-relaxed text-muted">
+                      {t(feature.bodyKey)}
+                    </p>
+                  </div>
                 </div>
-                <h3 className="mt-4 text-xl font-bold leading-snug">
-                  {t(feature.titleKey)}
-                </h3>
-                <p className="mt-2 leading-relaxed text-muted">
-                  {t(feature.bodyKey)}
-                </p>
               </article>
             );
           })}
@@ -135,17 +139,21 @@ export function LegalPage() {
                 key={card.titleKey}
                 className={`rounded-2xl border border-line p-4 shadow-sm ${card.cardClass}`}
               >
-                <span
-                  className={`inline-flex h-12 w-12 items-center justify-center rounded-xl border ${card.chipClass}`}
-                >
-                  <TermIcon className="h-6 w-6" />
-                </span>
-                <h3 className="mt-4 text-lg font-bold leading-snug">
-                  {t(card.titleKey)}
-                </h3>
-                <p className="mt-1 text-sm font-semibold text-muted">
-                  {t(card.subtitleKey)}
-                </p>
+                <div className="flex items-start gap-3">
+                  <span
+                    className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${card.chipClass}`}
+                  >
+                    <TermIcon className="h-6 w-6" />
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="text-lg font-bold leading-snug">
+                      {t(card.titleKey)}
+                    </h3>
+                    <p className="mt-1 text-sm font-semibold text-muted">
+                      {t(card.subtitleKey)}
+                    </p>
+                  </div>
+                </div>
                 <ul className="mt-3 flex flex-col gap-2">
                   {card.itemKeys.map((itemKey) => (
                     <li key={itemKey} className="flex gap-2 leading-relaxed">
