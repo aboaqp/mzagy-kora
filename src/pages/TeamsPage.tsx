@@ -191,7 +191,7 @@ export function TeamsPage({
   return (
     <section
       aria-labelledby="teams-title"
-      className="relative overflow-hidden rounded-2xl border border-line bg-surface p-6 shadow-sm md:p-8"
+      className="app-card-gradient relative overflow-hidden rounded-2xl border border-line p-6 shadow-sm md:p-8"
     >
       <div
         aria-hidden="true"
@@ -385,7 +385,7 @@ export function TeamsPage({
               return (
                 <li
                   key={team.teamId}
-                  className="rounded-2xl border border-line bg-canvas p-5"
+                  className="app-card-gradient rounded-2xl border border-line p-5"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">

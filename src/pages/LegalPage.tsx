@@ -121,7 +121,7 @@ export function LegalPage() {
             return (
               <article
                 key={feature.titleKey}
-                className="rounded-2xl border border-line bg-canvas p-5 shadow-sm"
+                className="app-card-gradient rounded-2xl border border-line p-5 shadow-sm"
               >
                 <div className="flex items-start justify-between gap-3">
                   <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-neon-a">
@@ -176,7 +176,7 @@ export function LegalPage() {
           })}
         </div>
 
-        <div className="mt-10 rounded-2xl border border-line bg-canvas p-6 text-center shadow-sm">
+        <div className="app-card-gradient mt-10 rounded-2xl border border-line p-6 text-center shadow-sm">
           <h2 className="text-xl font-bold leading-relaxed">
             {t('legal.decisionTitle')}
           </h2>

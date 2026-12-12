@@ -7,7 +7,7 @@ export function PlaceholderPage({ page }: { page: NavDestinationId }) {
   return (
     <section
       aria-labelledby="page-title"
-      className="relative overflow-hidden rounded-2xl border border-line bg-surface p-6 shadow-sm md:p-8"
+      className="app-card-gradient relative overflow-hidden rounded-2xl border border-line p-6 shadow-sm md:p-8"
     >
       <div
         aria-hidden="true"

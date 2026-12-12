@@ -11,7 +11,7 @@ export function UpdatePrompt({ onReload, onDismiss }: UpdatePromptProps) {
   return (
     <section
       aria-label={t('update.title')}
-      className="fixed inset-x-4 bottom-24 z-50 mx-auto w-auto max-w-md rounded-xl border border-line bg-surface p-4 text-ink shadow-2xl md:bottom-6 md:start-6 md:end-auto md:ms-0"
+      className="app-card-gradient fixed inset-x-4 bottom-24 z-50 mx-auto w-auto max-w-md rounded-xl border border-line p-4 text-ink shadow-2xl md:bottom-6 md:start-6 md:end-auto md:ms-0"
     >
       <h2 className="text-base font-bold">{t('update.title')}</h2>
       <p className="mt-1 text-sm text-muted">{t('update.body')}</p>

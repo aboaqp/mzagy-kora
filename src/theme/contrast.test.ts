@@ -27,7 +27,7 @@ function blockFor(css: string, selector: string): string {
 
 function tokensIn(block: string): TokenMap {
   const tokens: TokenMap = new Map();
-  const pattern = /--([a-z-]+):\s*(#[0-9a-fA-F]{6})\b/g;
+  const pattern = /--([a-z0-9-]+):\s*(#[0-9a-fA-F]{6})\b/g;
   for (const match of block.matchAll(pattern)) {
     const name = match[1];
     const value = match[2];
@@ -60,6 +60,9 @@ const themes = {
   light: tokensIn(blockFor(css, ':root[data-theme="light"]')),
 } as const;
 
+// Text pairs asserted in both themes. neon-b is NOT a text colour in the
+// shipped UI (decorative icon strokes/glows only; the aria-hidden 404
+// numeral), so with the remapped violet it is asserted as non-text below.
 const textPairs: readonly (readonly [string, string])[] = [
   ['ink', 'canvas'],
   ['ink', 'surface'],
@@ -70,8 +73,14 @@ const textPairs: readonly (readonly [string, string])[] = [
   ['on-accent', 'accent-bg'],
   ['neon-a', 'canvas'],
   ['neon-a', 'surface'],
-  ['neon-b', 'canvas'],
-  ['neon-b', 'surface'],
+];
+
+// Dark-only surface-2 (worst stop of the .app-card-gradient linear ramp).
+const darkTextPairs: readonly (readonly [string, string])[] = [
+  ['ink', 'surface-2'],
+  ['muted', 'surface-2'],
+  ['accent', 'surface-2'],
+  ['neon-a', 'surface-2'],
 ];
 
 const nonTextPairs: readonly (readonly [string, string])[] = [
@@ -81,14 +90,75 @@ const nonTextPairs: readonly (readonly [string, string])[] = [
   ['focus', 'surface'],
   ['neon-a-deep', 'accent-bg'],
   ['neon-b-deep', 'accent-bg'],
+  ['neon-b', 'canvas'],
+  ['neon-b', 'surface'],
 ];
+
+const darkNonTextPairs: readonly (readonly [string, string])[] = [
+  ['line', 'surface-2'],
+  ['focus', 'surface-2'],
+  ['neon-b', 'surface-2'],
+];
+
+// Worst (lightest) stop of .app-card-gradient: surface-2 mixed with 10%
+// neon-a from its radial tint, computed from the remapped tokens.
+const APP_CARD_TINT_STOP = '#213159';
 
 describe('Theme contrast (WCAG 2.2 AA)', () => {
   it('keeps the starting palette anchors', () => {
-    expect(themes.dark.get('canvas')).toBe('#0b1220');
-    expect(themes.dark.get('accent-bg')).toBe('#b8f34a');
+    expect(themes.dark.get('canvas')).toBe('#0b1020');
+    expect(themes.dark.get('accent-bg')).toBe('#2bd67b');
+    expect(themes.dark.get('surface-2')).toBe('#1b2547');
+    expect(themes.dark.get('line-soft')).toBe('#26325a');
+    // Essential-boundary token intentionally unchanged by the remap.
+    expect(themes.dark.get('line')).toBe('#7a8aa0');
     expect(themes.light.get('canvas')).toBe('#f5f7f2');
     expect(themes.light.get('on-accent')).toBe('#0b1220');
+  });
+
+  it('dark surface-2 text pairs reach at least 4.5:1', () => {
+    const tokens = themes.dark;
+    for (const [foreground, background] of darkTextPairs) {
+      const fg = tokens.get(foreground);
+      const bg = tokens.get(background);
+      if (!fg || !bg) {
+        throw new Error(`Missing dark tokens ${foreground}/${background}`);
+      }
+      expect(contrast(fg, bg), `dark ${foreground} on ${background}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('dark surface-2 border/focus/decorative pairs reach at least 3:1', () => {
+    const tokens = themes.dark;
+    for (const [foreground, background] of darkNonTextPairs) {
+      const fg = tokens.get(foreground);
+      const bg = tokens.get(background);
+      if (!fg || !bg) {
+        throw new Error(`Missing dark tokens ${foreground}/${background}`);
+      }
+      expect(contrast(fg, bg), `dark ${foreground} on ${background}`).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it('keeps text readable on the .app-card-gradient tint stop (worst stop)', () => {
+    const tokens = themes.dark;
+    for (const foreground of ['ink', 'muted', 'accent'] as const) {
+      const fg = tokens.get(foreground);
+      if (!fg) throw new Error(`Missing dark token ${foreground}`);
+      expect(contrast(fg, APP_CARD_TINT_STOP), `dark ${foreground} on tint stop`).toBeGreaterThanOrEqual(4.5);
+    }
+    for (const foreground of ['line', 'focus'] as const) {
+      const fg = tokens.get(foreground);
+      if (!fg) throw new Error(`Missing dark token ${foreground}`);
+      expect(contrast(fg, APP_CARD_TINT_STOP), `dark ${foreground} on tint stop`).toBeGreaterThanOrEqual(3);
+    }
+    // Focus stays at the stricter benchmark on every dark surface.
+    for (const background of ['canvas', 'surface', 'surface-2'] as const) {
+      const bg = tokens.get(background);
+      const fg = tokens.get('focus');
+      if (!fg || !bg) throw new Error(`Missing dark focus/${background}`);
+      expect(contrast(fg, bg), `dark focus on ${background}`).toBeGreaterThanOrEqual(4.69);
+    }
   });
 
   for (const themeName of ['dark', 'light'] as const) {
