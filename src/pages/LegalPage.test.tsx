@@ -1,56 +1,181 @@
-import { cleanup, screen } from '@testing-library/react';
+import { cleanup, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { ar, en } from '../i18n/translations';
 import { renderApp } from '../test/render-app';
 
 const forbidden = /\b(account|login|password)\b/i;
+const contactEmail = '167242025+Mlesh7l@users.noreply.github.com';
 
-describe('Legal page', () => {
-  it('states unofficial status, non-affiliation, read-only access, and the D-25b contact in English', () => {
+function mainScope() {
+  return within(screen.getByRole('main'));
+}
+
+describe('Legal page pilot (In Plain Terms)', () => {
+  it('en: tagline h1 in two lines, eyebrow screen name, and last-updated line', () => {
     renderApp('/legal', 'en');
+    const main = mainScope();
 
+    const heading = main.getByRole('heading', { level: 1 });
+    expect(heading.textContent).toContain('Lower expectations...');
+    expect(heading.textContent).toContain('Smarter management.');
+    // Eyebrow pill (a span; the footer nav link carries the same label).
+    expect(
+      main.getAllByText('In Plain Terms').some((el) => el.tagName === 'SPAN'),
+    ).toBe(true);
+    expect(document.body.textContent ?? '').toContain('Last updated:');
+    expect(document.body.textContent ?? '').toContain('12 Dec 2026');
+  });
+
+  it('ar: tagline h1 in two lines and eyebrow screen name', () => {
+    renderApp('/legal', 'ar');
+    const main = mainScope();
+
+    const heading = main.getByRole('heading', { level: 1 });
+    expect(heading.textContent).toContain('توقعات أقل');
+    expect(heading.textContent).toContain('إدارة أذكى');
+    expect(
+      main.getAllByText('بكل وضوح').some((el) => el.tagName === 'SPAN'),
+    ).toBe(true);
+    expect(document.body.textContent ?? '').toContain('آخر تحديث:');
+  });
+
+  it('en: feature cards with Coming soon badges and teams (never accounts) copy', () => {
+    renderApp('/legal', 'en');
+    const main = mainScope();
+
+    expect(main.getByText('App features')).toBeInTheDocument();
+    expect(main.getByText('All your teams on one screen')).toBeInTheDocument();
+    expect(
+      main.getByText(
+        'Add more than one FPL team by Team ID and follow them side by side without switching between your teams every time.',
+      ),
+    ).toBeInTheDocument();
+    expect(main.getByText('Your draft for the coming gameweeks')).toBeInTheDocument();
+    expect(main.getAllByText('Coming soon')).toHaveLength(2);
+  });
+
+  it('ar: feature titles present with both Coming soon badges', () => {
+    renderApp('/legal', 'ar');
+    const main = mainScope();
+
+    expect(main.getByText('مميزات التطبيق')).toBeInTheDocument();
+    expect(main.getByText('كل فرقك في شاشة واحدة')).toBeInTheDocument();
+    expect(main.getByText('مسوّدة فريقك للجولات الجاية')).toBeInTheDocument();
+    expect(main.getAllByText('قريباً')).toHaveLength(2);
+  });
+
+  it('en: terms-in-brief cards, decision card, and external official button', () => {
+    renderApp('/legal', 'en');
+    const main = mainScope();
     const text = document.body.textContent ?? '';
-    expect(screen.getByRole('heading', { name: 'Legal notice' })).toBeInTheDocument();
-    expect(text).toContain('independent and unofficial');
-    expect(text).toContain(
-      'not affiliated with Fantasy Premier League or the Premier League',
-    );
-    expect(text).toContain('Read-only with respect to FPL');
-    expect(text).toContain('167242025+Mlesh7l@users.noreply.github.com');
-    expect(text).toContain('stay on this device');
-    expect(text).not.toMatch(forbidden);
 
-    const emailLink = screen.getByRole('link', {
-      name: '167242025+Mlesh7l@users.noreply.github.com',
-    });
-    expect(emailLink).toHaveAttribute(
+    expect(main.getByText('Terms in brief')).toBeInTheDocument();
+    expect(main.getByText('What we do')).toBeInTheDocument();
+    expect(main.getByText('The useful part')).toBeInTheDocument();
+    expect(main.getByText('We analyze it with you before you make a decision.')).toBeInTheDocument();
+    expect(main.getByText("What we don't do")).toBeInTheDocument();
+    expect(main.getByText('Your team stays safe')).toBeInTheDocument();
+    expect(
+      main.getByText('We never edit, transfer, or change anything in your team.'),
+    ).toBeInTheDocument();
+    expect(main.getByText('What to know')).toBeInTheDocument();
+    expect(
+      main.getByText(
+        'In the end: the decision is yours, and we are here to help you think.',
+      ),
+    ).toBeInTheDocument();
+
+    const mailto = main.getByRole('link', { name: 'Contact us' });
+    expect(mailto).toHaveAttribute('href', `mailto:${contactEmail}`);
+
+    const official = main.getByRole('link', { name: 'Official FPL site' });
+    expect(official).toHaveAttribute(
       'href',
-      'mailto:167242025+Mlesh7l@users.noreply.github.com',
+      'https://fantasy.premierleague.com/',
     );
+    expect(official).toHaveAttribute('target', '_blank');
+    expect(official).toHaveAttribute('rel', 'noopener noreferrer');
 
+    expect(text).not.toMatch(forbidden);
+    expect(text).not.toMatch(/sync/i);
+    expect(text).not.toContain('logos');
+  });
+
+  it('ar: terms cards include the exact analysis phrase and omit sync/logos sentences', () => {
+    renderApp('/legal', 'ar');
+    const main = mainScope();
+    const text = document.body.textContent ?? '';
+
+    expect(main.getByText('الشروط باختصار')).toBeInTheDocument();
+    expect(main.getByText('إحنا بنعمل إيه')).toBeInTheDocument();
+    expect(text).toContain('بنحللها معاك');
+    expect(main.getByText('بنحللها معاك قبل ما تاخد قرار.')).toBeInTheDocument();
+    expect(main.getByText('إحنا مش بنعمله')).toBeInTheDocument();
+    expect(main.getByText('فريقك بأمان')).toBeInTheDocument();
+    expect(main.getByText('محتاج تعرف')).toBeInTheDocument();
+    expect(main.getByText('بياناتك محفوظة على جهازك.')).toBeInTheDocument();
+    expect(
+      main.getByText('في الآخر: القرار قرارك، وإحنا هنا نساعدك تفكر.'),
+    ).toBeInTheDocument();
+
+    const mailto = main.getByRole('link', { name: 'كلّمنا' });
+    expect(mailto).toHaveAttribute('href', `mailto:${contactEmail}`);
+    const official = main.getByRole('link', { name: 'موقع FPL الرسمي' });
+    expect(official).toHaveAttribute('target', '_blank');
+
+    // Owner-omitted sentences stay absent in both languages.
+    expect(text).not.toMatch(/تزامن|مزامنة|مزامنه/);
+    expect(text).not.toContain('شعارات');
+    expect(text).not.toMatch(forbidden);
+  });
+
+  it('en: full-terms anchor scrolls to the preserved full legal text with contact', () => {
+    renderApp('/legal', 'en');
+    const main = mainScope();
+    const text = document.body.textContent ?? '';
+
+    const fullTermsLink = main.getByRole('link', { name: 'Full terms' });
+    expect(fullTermsLink).toHaveAttribute('href', '#full-terms');
+    const section = document.querySelector('#full-terms');
+    expect(section).not.toBeNull();
+    expect(section).toHaveClass('scroll-mt-24');
+
+    // All four existing legal bodies preserved byte-identical in content.
+    expect(text).toContain(en.legal.independentBody);
+    expect(text).toContain(en.legal.readonlyBody);
+    expect(text).toContain(en.legal.dataBody);
+    expect(main.getByText(en.legal.independentTitle)).toBeInTheDocument();
+    expect(main.getByText(en.legal.readonlyTitle)).toBeInTheDocument();
+    expect(main.getByText(en.legal.dataTitle)).toBeInTheDocument();
+    expect(main.getByText(en.legal.contactTitle)).toBeInTheDocument();
+
+    const emailLink = main.getByRole('link', { name: contactEmail });
+    expect(emailLink).toHaveAttribute('href', `mailto:${contactEmail}`);
+    expect(text).not.toMatch(forbidden);
+  });
+
+  it('ar: full legal bodies and contact preserved', () => {
+    renderApp('/legal', 'ar');
+    const text = document.body.textContent ?? '';
+    expect(text).toContain(ar.legal.independentBody);
+    expect(text).toContain(ar.legal.readonlyBody);
+    expect(text).toContain(ar.legal.dataBody);
+    expect(text).toContain('Fantasy Premier League');
+    expect(text).toContain(contactEmail);
+  });
+
+  it('en: back link unchanged (first, to /) before the h1', () => {
+    renderApp('/legal', 'en');
     const backLink = screen.getByRole('link', { name: 'Back to Dashboard' });
     expect(backLink).toHaveAttribute('href', '/');
     expect(backLink).toHaveClass('min-h-11');
-    const heading = screen.getByRole('heading', { name: 'Legal notice' });
+    const heading = screen.getByRole('heading', { level: 1 });
     expect(
       backLink.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
 
-  it('shows the same legal content in Arabic with the contact address', () => {
-    renderApp('/legal', 'ar');
-
-    const text = document.body.textContent ?? '';
-    expect(screen.getByRole('heading', { name: 'النص القانوني' })).toBeInTheDocument();
-    expect(text).toContain('مستقل وغير رسمي');
-    expect(text).toContain('Fantasy Premier League');
-    expect(text).toContain('167242025+Mlesh7l@users.noreply.github.com');
-    expect(screen.getByRole('link', { name: 'العودة إلى لوحة التحكم' })).toHaveAttribute(
-      'href',
-      '/',
-    );
-  });
-
-  it('contains no forbidden wording on any English placeholder page', () => {
+  it('contains no forbidden wording on any English page', () => {
     for (const path of ['/', '/teams', '/planner', '/compare', '/explore', '/legal']) {
       window.localStorage.clear();
       const { unmount } = renderApp(path, 'en');

@@ -1,8 +1,13 @@
+export { CheckIcon } from './CheckIcon';
 export { CompareIcon } from './CompareIcon';
 export { DashboardIcon } from './DashboardIcon';
 export { ExploreIcon } from './ExploreIcon';
+export { ExternalLinkIcon } from './ExternalLinkIcon';
+export { InfoIcon } from './InfoIcon';
 export { MoonIcon } from './MoonIcon';
 export { NavIcon, type NavDestinationId } from './NavIcon';
 export { PlannerIcon } from './PlannerIcon';
+export { ShieldIcon } from './ShieldIcon';
 export { SunIcon } from './SunIcon';
 export { TeamsIcon } from './TeamsIcon';
+export type { IconComponentProps } from './IconSvg';

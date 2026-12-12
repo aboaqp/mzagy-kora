@@ -152,6 +152,39 @@ body {
   animation: page-in 200ms ease-out both;
 }
 
+/* Legal pilot (page-local and decorative only; text stays on solid tokens,
+   essential boundaries/focus keep the global line/focus tokens). */
+.legal-glow {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(48px);
+  pointer-events: none;
+}
+
+.legal-card-accent {
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--accent) 16%, var(--surface)) 0%,
+    var(--surface) 62%
+  );
+}
+
+.legal-card-violet {
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--neon-b) 16%, var(--surface)) 0%,
+    var(--surface) 62%
+  );
+}
+
+.legal-card-cyan {
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--neon-a) 16%, var(--surface)) 0%,
+    var(--surface) 62%
+  );
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

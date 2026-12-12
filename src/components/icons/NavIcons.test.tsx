@@ -1,7 +1,11 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { CheckIcon } from './CheckIcon';
+import { ExternalLinkIcon } from './ExternalLinkIcon';
+import { InfoIcon } from './InfoIcon';
 import { MoonIcon } from './MoonIcon';
 import { NavIcon, type NavDestinationId } from './NavIcon';
+import { ShieldIcon } from './ShieldIcon';
 import { SunIcon } from './SunIcon';
 
 const destinations: readonly NavDestinationId[] = [
@@ -63,6 +67,10 @@ describe('Nav icons', () => {
   for (const [name, Icon] of [
     ['sun', SunIcon],
     ['moon', MoonIcon],
+    ['check', CheckIcon],
+    ['shield', ShieldIcon],
+    ['info', InfoIcon],
+    ['external-link', ExternalLinkIcon],
   ] as const) {
     it(`${name} renders a decorative currentColor SVG on the shared 24px grid`, () => {
       const { container } = render(<Icon />);
