@@ -1,9 +1,11 @@
 // D-34 probe — owner-run only (agents never run this script).
 // Usage: npx tsx scripts/probe-league.ts <leagueId>
 // Probes leagues-classic standings STRUCTURE only (pages 1..5, the D-34
-// cap): status, content-type, sorted top-level key names, standings
-// array length, entry key names with JSON types, and pagination scalars.
-// Entry names, ranks, points, and all per-entry values are never printed.
+// cap): status, content-type, sorted key names with JSON types for the
+// league/standings objects, results/entry key unions, new_entries form,
+// and pagination scalars (read from standings first, else pagination).
+// Entry names, ranks, points, league name, and all other per-entry or
+// per-league values are never printed — types and lengths only.
 // Error responses report status only.
 
 const BASE_URL = 'https://fantasy.premierleague.com/api/';
@@ -52,14 +54,46 @@ function scalarField(
   return typeof value === expected ? String(value) : jsonType(value);
 }
 
+const DEGRADED_LINES: readonly string[] = [
+  'top-level-keys: none',
+  'league-keys: absent',
+  'standings:',
+  '  standings-keys: absent',
+  '  results: not-array',
+  '  entry-keys: none',
+  'new_entries: absent',
+  'pagination: page=absent has_next=absent total_pages=absent',
+];
+
+function keyTypeList(obj: Record<string, unknown>): string {
+  const keys = Object.keys(obj).sort();
+  if (keys.length === 0) return 'none';
+  return keys.map((key) => `${key}:${jsonType(obj[key])}`).join(', ');
+}
+
+function entryKeysValue(entries: readonly unknown[]): string {
+  const entryTypes = new Map<string, Set<string>>();
+  for (const entry of entries) {
+    if (!isRecord(entry)) continue;
+    for (const [key, value] of Object.entries(entry)) {
+      let types = entryTypes.get(key);
+      if (!types) {
+        types = new Set<string>();
+        entryTypes.set(key, types);
+      }
+      types.add(jsonType(value));
+    }
+  }
+  const entryKeys = [...entryTypes.keys()].sort();
+  if (entryKeys.length === 0) return 'none';
+  return entryKeys
+    .map((key) => `${key}:${[...(entryTypes.get(key) ?? [])].sort().join('|')}`)
+    .join(', ');
+}
+
 function structureLines(body: unknown): string[] {
   if (!isRecord(body)) {
-    return [
-      'top-level-keys: none',
-      'standings: not-array',
-      'entry-keys: none',
-      'pagination: page=absent has_next=absent total_pages=absent',
-    ];
+    return [...DEGRADED_LINES];
   }
 
   const topLevelKeys = Object.keys(body).sort();
@@ -68,37 +102,58 @@ function structureLines(body: unknown): string[] {
       ? `top-level-keys: ${topLevelKeys.join(', ')}`
       : 'top-level-keys: none';
 
-  const standings = body['standings'];
-  const standingsLine = Array.isArray(standings)
-    ? `standings: array length=${standings.length}`
-    : 'standings: not-array';
+  const league = body['league'];
+  const leagueLine = !('league' in body)
+    ? 'league-keys: absent'
+    : isRecord(league)
+      ? `league-keys: ${keyTypeList(league)}`
+      : `league-keys: ${jsonType(league)}`;
 
-  const entryTypes = new Map<string, Set<string>>();
-  if (Array.isArray(standings)) {
-    for (const entry of standings) {
-      if (!isRecord(entry)) continue;
-      for (const [key, value] of Object.entries(entry)) {
-        let types = entryTypes.get(key);
-        if (!types) {
-          types = new Set<string>();
-          entryTypes.set(key, types);
-        }
-        types.add(jsonType(value));
-      }
-    }
-  }
-  const entryKeys = [...entryTypes.keys()].sort();
-  const entryKeysLine =
-    entryKeys.length > 0
-      ? `entry-keys: ${entryKeys
-          .map((key) => `${key}:${[...(entryTypes.get(key) ?? [])].sort().join('|')}`)
-          .join(', ')}`
-      : 'entry-keys: none';
+  const standingsRaw = body['standings'];
+  const standingsObj = isRecord(standingsRaw) ? standingsRaw : null;
+  const standingsKeysLine = !('standings' in body)
+    ? '  standings-keys: absent'
+    : standingsObj
+      ? `  standings-keys: ${keyTypeList(standingsObj)}`
+      : `  standings-keys: ${jsonType(standingsRaw)}`;
 
-  const pagination = isRecord(body['pagination']) ? body['pagination'] : null;
-  const paginationLine = `pagination: page=${scalarField(pagination, 'page', 'number')} has_next=${scalarField(pagination, 'has_next', 'boolean')} total_pages=${scalarField(pagination, 'total_pages', 'number')}`;
+  const resultsRaw = standingsObj ? standingsObj['results'] : standingsRaw;
+  const results = Array.isArray(resultsRaw) ? resultsRaw : null;
+  const resultsLine = results
+    ? `  results: array length=${results.length}`
+    : '  results: not-array';
+  const entryKeysLine = `  entry-keys: ${entryKeysValue(results ?? [])}`;
 
-  return [topLevelLine, standingsLine, entryKeysLine, paginationLine];
+  const newEntries = body['new_entries'];
+  const newEntriesLine = !('new_entries' in body)
+    ? 'new_entries: absent'
+    : Array.isArray(newEntries)
+      ? `new_entries: array length=${newEntries.length}`
+      : isRecord(newEntries)
+        ? `new_entries: object keys=${keyTypeList(newEntries)}`
+        : `new_entries: ${jsonType(newEntries)}`;
+
+  const paginationObj = isRecord(body['pagination']) ? body['pagination'] : null;
+  const paginationField = (
+    key: string,
+    expected: 'number' | 'boolean',
+  ): string => {
+    const source =
+      standingsObj && key in standingsObj ? standingsObj : paginationObj;
+    return scalarField(source, key, expected);
+  };
+  const paginationLine = `pagination: page=${paginationField('page', 'number')} has_next=${paginationField('has_next', 'boolean')} total_pages=${paginationField('total_pages', 'number')}`;
+
+  return [
+    topLevelLine,
+    leagueLine,
+    'standings:',
+    standingsKeysLine,
+    resultsLine,
+    entryKeysLine,
+    newEntriesLine,
+    paginationLine,
+  ];
 }
 
 async function probePage(leagueId: number, page: number): Promise<void> {
@@ -143,14 +198,7 @@ async function probePage(leagueId: number, page: number): Promise<void> {
   }
 
   console.log(`GET ${path} -> status=${status} content-type=${contentType}`);
-  const lines = hasBody
-    ? structureLines(body)
-    : [
-        'top-level-keys: none',
-        'standings: not-array',
-        'entry-keys: none',
-        'pagination: page=absent has_next=absent total_pages=absent',
-      ];
+  const lines = hasBody ? structureLines(body) : [...DEGRADED_LINES];
   for (const line of lines) {
     console.log(line);
   }
