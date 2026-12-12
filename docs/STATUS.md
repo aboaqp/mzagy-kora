@@ -1,13 +1,13 @@
 # STATUS
 
-Last updated: 2026-12-12 by: agent (M1 closure docs round)
+Last updated: 2026-12-12 by: agent (alignment round)
 
 ## Current state
 - Active phase: none
 - Phases complete: 4 / 11
 - Probe P0: RUN 2026-12-11 (owner-run, completed GW14) — all 8 endpoints status=200 content-type=application/json. Bodies/shapes NOT captured (by design); response shapes and fields remain UNVERIFIED. See "P0 probe evidence" below.
 - Project stage: M1 DONE (closed 2026-12-12, builder + fix + closure rounds; ensure fixer verification of closure docs). M1 delivered behind mocks/provisional schemas only — Teams screen (real/demo), same-origin proxy, Dexie v1; all FPL response shapes UNVERIFIED, no live data path, no UI beyond team ID + nickname.
-- Precache budget: 1108.23 KiB / 15 entries at M1 (dexie + zod + react-query added); >500 kB chunk warning accepted for M1; code-splitting decision by M8.
+- Precache budget: 1121.47 KiB / 15 entries final (identity rollout + legal pilot + green logo icons; was 1120.65 KiB pre-recolor, 1108.23 KiB at M1 close); >500 kB chunk warning accepted; code-splitting decision by M8.
 - Next action: owner preview smoke for proxy edge behaviours (Cache API / CF-Connecting-IP / per-isolate limits — see Blockers), then M2 gated on D-34 shape verification.
 
 ## P0 probe evidence
@@ -97,21 +97,23 @@ Open owner decision:
 ## Last agent report
 
 ```
-Phase: M1 closure docs round (docs-only; after builder e0f5a88 + fix round 53cab79)
-Gate check: PASS (M0 DONE; both owner criteria amendments verified present in REQUIREMENTS.md before any flip; formatting cleanup verified by git diff to touch only the two amended criteria lines vs HEAD; no live calls, no deploy)
+Phase: Alignment round — logo unified to identity green + STATUS refresh (after identity commits 0f88701 + a73d6db and legal pilot c16b5fa)
+Gate check: PASS (owner decision: logo unified to new green accent; geometry unchanged; no owner visual approval recorded in this round — none confirmed separately to the agent, approval still pending owner mobile check of all tabs)
 Commands (2026-12-12):
   verify-rules: PASS (node scripts/verify-rules.ts, offline: 9 snapshots hash-verified, 17 rule fields structurally valid, 15 required fields present)
   typecheck: PASS (tsc --noEmit, 0 errors)
   lint:      PASS (eslint ., 0 problems)
-  test:      PASS (vitest run, 17 files, 170 passed / 0 failed)
-  build:     PASS (vite build; PWA generateSW precache 15 entries, 1108.23 KiB; chunk-size warning only)
+  test:      PASS (vitest run, 17 files, 184 passed / 0 failed; icon/manifest subsets re-run after icon regeneration)
+  build:     PASS (vite build; PWA generateSW precache 15 entries, 1121.47 KiB final with green logo; chunk-size warning only)
 Requirements:
-  REQ-013: DONE (owner-amended criteria verified: contains "data-mode preference stored in Dexie", no longer "preferences moved from localStorage"; evidence: Dexie v1 teams+preferences with createdAt/updatedAt, CRUD/schema tests on real fake-indexeddb, data-mode preference stored in Dexie)
-  REQ-017: DONE (owner-amended criteria verified: starts "Dark theme meets WCAG 2.2 AA"; evidence: dark-theme contrast recorded in ACCESSIBILITY.md + contrast tests in src/theme/contrast.test.ts; light theme retired per owner decision 2026-12-12)
-  REQ-012: NOT VERIFIED (unchanged: M1 part DONE; combined carried to M8 per owner exception (M0 precedent) — M1 row DONE under that exception, per M0 precedent)
-  All other REQs unchanged (REQ-001..011, REQ-014, REQ-015/016/019/020, REQ-048/049 DONE; REQ-018 NOT VERIFIED deferred M8; REQ-032/034/035 BLOCKED on M5; rest TODO per phase)
-Files changed (docs only):
-  docs/REQUIREMENTS.md (owner editor formatting restored: table pipe spacing on all rows, REQ-032 not_found unescaped, trailing blank lines stripped to single final newline; status cells REQ-013/REQ-017 -> DONE; criteria text otherwise byte-identical to HEAD except the two owner amendments)
-  docs/STATUS.md (byline, active phase none, phases complete 4/11, project-stage line, next action = owner preview smoke then M2 gated on D-34, REQ-013/REQ-017 pending items ticked [x] dated 2026-12-12, M1 row DONE completed 2026-12-12, this report)
-Stopped at: none (owner preview smoke for proxy edge behaviours remains pending — see Blockers; M2 gated on D-34 shape verification).
+  REQ-020: DONE (unchanged; logo recoloured only — original Formation M geometry identical, icons regenerated at 192/512/maskable-512/apple-touch-180 verified from PNG IHDR)
+  REQ-012: NOT VERIFIED (unchanged: M1 part DONE; combined carried to M8 per owner exception (M0 precedent))
+  REQ-013/REQ-017: DONE (unchanged from M1 closure 7d6aa11)
+  Identity rollout (0f88701 tokens+lighting, a73d6db legal alignment): styling-only, zero functional diffs; contrast gate recorded in ACCESSIBILITY.md (neon-b decorative-only and line-on-surface deviations noted there)
+Files changed:
+  public/logo.svg (#B8F34A -> #2BD67B x6, geometry untouched)
+  scripts/build-icons.ts (LIME [184,243,74] -> GREEN [43,214,123]; comment updated; NAVY tile constant unchanged per scope)
+  public/icons/{icon-192,icon-512,maskable-512,apple-touch-icon}.png (regenerated via npm run icons; dimensions verified 192/512/512/180)
+  docs/STATUS.md (byline, precache budget final 1121.47 KiB / 15 entries, this report)
+Stopped at: none (owner visual approval of identity across all tabs still pending — not recorded here; owner preview smoke for proxy edge behaviours also still pending, see Blockers).
 ```

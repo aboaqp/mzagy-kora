@@ -4,11 +4,11 @@ import { fileURLToPath } from 'node:url';
 import { deflateSync } from 'node:zlib';
 
 // Generates PWA PNG icons from the same geometry as public/logo.svg
-// (navy tile, lime Formation M polyline and dots) using only Node.js built-ins.
+// (navy tile, green Formation M polyline and dots) using only Node.js built-ins.
 // No rasteriser dependency is approved in DECISIONS.md, so none is added.
 
 const NAVY: readonly [number, number, number] = [11, 18, 32];
-const LIME: readonly [number, number, number] = [184, 243, 74];
+const GREEN: readonly [number, number, number] = [43, 214, 123];
 
 const CRC_TABLE: Uint32Array = (() => {
   const table = new Uint32Array(256);
@@ -103,14 +103,14 @@ function encodePng(size: number): Buffer {
       let pixel: [number, number, number] = [...NAVY];
       for (const dot of DOTS) {
         const dotDistance = Math.hypot(point.x - dot.x, point.y - dot.y);
-        pixel = blend(pixel, LIME, coverage(dotDistance, dotRadius, feather));
+        pixel = blend(pixel, GREEN, coverage(dotDistance, dotRadius, feather));
       }
 
       const strokeDistance = Math.min(
         ...STROKES.map(([a, b]) => distanceToSegment(point, a, b)),
       );
       const strokeCoverage = coverage(strokeDistance, strokeHalfWidth, feather);
-      pixel = blend(pixel, LIME, strokeCoverage);
+      pixel = blend(pixel, GREEN, strokeCoverage);
 
       raw[offset] = pixel[0];
       raw[offset + 1] = pixel[1];
