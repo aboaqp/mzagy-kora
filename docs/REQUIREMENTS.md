@@ -27,12 +27,12 @@ Status values: TODO | DONE | BLOCKED (reason) | NOT VERIFIED (reason). Only the 
 | REQ-021 | Groups many-to-many; deleting a group never deletes teams | M2 | DONE |
 | REQ-022 | Dashboard filter by all teams or one group; aggregate labelled "not an FPL league"; partial aggregates shown as partial | M2 | DONE |
 | REQ-023 | Public FPL leagues in a separate section, shown "not enabled" until D-34 is verified | M2 | DONE (D-34 verified 2026-12-12, owner-run probe v2 league 83 pages 1-5; separate labelled section built in M2 with proxy route TTL 900 and verified zod schema) |
-| REQ-024 | "Live, provisional" only when round state is confirmed live (D-20, D-21) | M2, M3 | NOT VERIFIED (M2 part DONE: verified bootstrap round-state flags wired in M2 completion — live only from validated is_current&&!finished, error/absent keeps "Round state unavailable" and never shows live; M3 part carried to M3 per M0/M1 precedent, overall REQ spans M2+M3) |
-| REQ-025 | Gameweek view in list and pitch, from one model; goalkeeper at bottom in both directions; pitch not mirrored | M3 | TODO |
-| REQ-026 | Captain multiplier counted once (×2 or ×3, shown as text); gross, transfer cost, and net labelled | M3 | TODO |
-| REQ-027 | Auto-substitution tests with hand-calculated expected values | M3 | TODO |
-| REQ-028 | Warning when computed total and official total disagree, showing both values | M3 | TODO |
-| REQ-029 | "Final" shown only when the round is confirmed finished and checked | M3 | TODO |
+| REQ-024 | "Live, provisional" only when round state is confirmed live (D-20, D-21) | M2, M3 | DONE (M2+M3: live only from validated is_current&&!finished — dashboard resolver and gameweek selection/state in M3; bootstrap error/absent keeps "Round state unavailable" and never shows live, tested in both phases) |
+| REQ-025 | Gameweek view in list and pitch, from one model; goalkeeper at bottom in both directions; pitch not mirrored | M3 | DONE |
+| REQ-026 | Captain multiplier counted once (×2 or ×3, shown as text); gross, transfer cost, and net labelled | M3 | DONE |
+| REQ-027 | Auto-substitution tests with hand-calculated expected values | M3 | DONE |
+| REQ-028 | Warning when computed total and official total disagree, showing both values | M3 | DONE |
+| REQ-029 | "Final" shown only when the round is confirmed finished and checked | M3 | DONE |
 | REQ-030 | History chart with 5 (default), 10, and full-season ranges; live gameweek excluded | M4 | TODO |
 | REQ-031 | History chart has a table alternative and keyboard-accessible tooltips | M4 | TODO |
 | REQ-032 | Rules engine reads only rules/2026-27.json; not_found and conflict produce warnings, never errors | M5 | BLOCKED (M5 implementation pending; phase R delivered rules/2026-27.json 2026-12-12 — all required fields verified, added chips.firstHalfDeadline is conflict) |

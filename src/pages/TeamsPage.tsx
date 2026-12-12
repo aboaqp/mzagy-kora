@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { TeamsIcon } from '../components/icons';
 import type { ProxyErrorCode } from '../data/client';
 import {
@@ -483,6 +484,12 @@ export function TeamsPage({
                     </div>
                   ) : (
                     <div className="mt-4 flex flex-wrap gap-2">
+                      <Link
+                        to={`/gameweek?team=${team.teamId}`}
+                        className={secondaryButtonClass}
+                      >
+                        {t('gameweek.viewForTeam')}
+                      </Link>
                       <button
                         type="button"
                         onClick={() => startEdit(team.teamId, team.nickname)}

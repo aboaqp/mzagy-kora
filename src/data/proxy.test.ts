@@ -341,6 +341,47 @@ describe('proxy leagues-classic standings route (D-34, TTL 900)', () => {
   });
 });
 
+describe('proxy gameweek routes (M3 TTLs)', () => {
+  it.each([
+    ['entry/123/event/14/picks/', 900],
+    ['event/14/live/', 60],
+    ['entry/123/history/', 900],
+  ])('%s uses TTL %s seconds', async (path, ttl) => {
+    const { calls, fetchImpl } = recordingFetch(() => jsonResponse({ ok: true }));
+    const handler = createProxyHandler({ fetchImpl, cache: null, sleep: noSleep });
+
+    const response = await handler(fakeRequest(`${BASE}/api/${path}`));
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Cache-Control')).toBe(
+      `public, s-maxage=${ttl}`,
+    );
+    expect(calls[0]?.url).toBe(
+      `https://fantasy.premierleague.com/api/${path}`,
+    );
+  });
+
+  it.each([
+    `${BASE}/api/entry/123/event/14/picks/extra/`,
+    `${BASE}/api/entry/123/event/39/picks/`,
+    `${BASE}/api/event/0/live/`,
+    `${BASE}/api/event/14/live/extra/`,
+    `${BASE}/api/entry/123/history/../event/14/picks/`,
+    `${BASE}/api/entry/%2e%2e/event/14/picks/`,
+    `${BASE}/api//event/14/live/`,
+    `${BASE}/api/event\\14\\live\\`,
+  ])('returns 404 not_found with no upstream request for %s', async (url) => {
+    const { calls, fetchImpl } = recordingFetch(() => jsonResponse({ ok: true }));
+    const handler = createProxyHandler({ fetchImpl, cache: null, sleep: noSleep });
+
+    const response = await handler(fakeRequest(url));
+
+    expect(response.status).toBe(404);
+    await expect(response.json()).resolves.toEqual({ error: 'not_found' });
+    expect(calls).toHaveLength(0);
+  });
+});
+
 describe('proxy method handling', () => {
   it.each(['POST', 'PUT', 'PATCH', 'DELETE', 'HEAD'])(
     'returns 405 method_not_allowed for %s',

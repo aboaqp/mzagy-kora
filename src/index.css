@@ -220,6 +220,42 @@ body {
   pointer-events: none;
 }
 
+/* Gameweek pitch (M3, page-local): striped surface from the existing
+   surface tokens. The stripes are decorative background only — all
+   slot text sits on the solid position chips below, whose
+   foreground/background pairs are measured at AA in
+   ACCESSIBILITY.md and src/theme/contrast.test.ts (dark theme; the
+   app is dark-only since 2026-12-12). */
+.gameweek-pitch {
+  background: repeating-linear-gradient(
+    0deg,
+    var(--surface-2) 0,
+    var(--surface-2) 3.5rem,
+    var(--surface) 3.5rem,
+    var(--surface) 7rem
+  );
+}
+
+.gameweek-chip-gk {
+  background: var(--accent-bg);
+  color: var(--on-accent);
+}
+
+.gameweek-chip-def {
+  background: var(--neon-a-deep);
+  color: var(--ink);
+}
+
+.gameweek-chip-mid {
+  background: var(--neon-b-deep);
+  color: var(--ink);
+}
+
+.gameweek-chip-fwd {
+  background: var(--neon-a);
+  color: var(--on-accent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

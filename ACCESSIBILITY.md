@@ -151,6 +151,28 @@ gradient branch of the gate passed and the solid accent-bg fallback was
 not needed. Tinted card rims (inset `box-shadow` at 40% tint) are
 decorative; the essential card edge remains solid `border-line`.
 
+### Gameweek pitch chips (M3, 2026-12-12)
+
+The M3 pitch slots use solid position chips (`.gameweek-chip-*` in
+`src/index.css`) over the striped `.gameweek-pitch` surface (surface /
+surface-2 stripes; decorative only, text never sits directly on the
+stripes). Chip text pairs, dark theme, asserted in
+`src/theme/contrast.test.ts`:
+
+| Chip | Pair | Ratio |
+|---|---|---:|
+| GK | on-accent on accent-bg | 9.92:1 |
+| DEF | ink on neon-a-deep | 5.99:1 |
+| MID | ink on neon-b-deep | 8.03:1 |
+| FWD | on-accent on neon-a | 6.95:1 |
+
+All position chips also carry the position as text (never colour
+alone), every slot is focusable with an accessible name including
+position, name and points, and the list view is the equivalent
+screen-reader rendering of the pitch. The pitch container is pinned
+`dir="ltr"` (goalkeeper line at the bottom in both locales); only
+slot text follows the locale.
+
 ## Other M0 accessibility properties
 
 - Default theme follows `prefers-color-scheme`; an explicit toggle is stored

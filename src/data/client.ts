@@ -1,11 +1,17 @@
 import type { z } from 'zod';
 import {
   bootstrapStaticSchema,
+  entryHistorySchema,
+  entryPicksSchema,
   entrySchema,
   leagueStandingsSchema,
+  liveSchema,
   type BootstrapStatic,
   type Entry,
+  type EntryHistory,
+  type EntryPicks,
   type LeagueStandings,
+  type Live,
 } from './schemas';
 
 export type ProxyErrorCode =
@@ -138,6 +144,40 @@ export function fetchBootstrapStatic(
   fetchImpl: typeof fetch = fetch,
 ): Promise<BootstrapStatic> {
   return fetchValidated('/api/bootstrap-static/', bootstrapStaticSchema, fetchImpl);
+}
+
+// Gameweek view reads (M3, verified shapes): picks TTL 900, live TTL 60
+// and history TTL 900 are enforced by the proxy. Every response is
+// zod-validated here; a validation failure surfaces as
+// unavailable_source carrying route+status only (never the body).
+export function fetchEntryPicks(
+  teamId: number,
+  gameweek: number,
+  fetchImpl: typeof fetch = fetch,
+): Promise<EntryPicks> {
+  return fetchValidated(
+    `/api/entry/${teamId}/event/${gameweek}/picks/`,
+    entryPicksSchema,
+    fetchImpl,
+  );
+}
+
+export function fetchLive(
+  gameweek: number,
+  fetchImpl: typeof fetch = fetch,
+): Promise<Live> {
+  return fetchValidated(`/api/event/${gameweek}/live/`, liveSchema, fetchImpl);
+}
+
+export function fetchEntryHistory(
+  teamId: number,
+  fetchImpl: typeof fetch = fetch,
+): Promise<EntryHistory> {
+  return fetchValidated(
+    `/api/entry/${teamId}/history/`,
+    entryHistorySchema,
+    fetchImpl,
+  );
 }
 
 // Public league standings (D-34, verified shape). page_standings is the

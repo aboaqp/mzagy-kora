@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router';
 import { ComparePage } from './pages/ComparePage';
 import { DashboardPage } from './pages/DashboardPage';
 import { ExplorePage } from './pages/ExplorePage';
+import { GameweekPage } from './pages/GameweekPage';
 import { LegalPage } from './pages/LegalPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { PlannerPage } from './pages/PlannerPage';
@@ -12,6 +13,7 @@ export function AppRoutes() {
     <Routes>
       <Route path="/" element={<DashboardPage />} />
       <Route path="/teams" element={<TeamsPage />} />
+      <Route path="/gameweek" element={<GameweekPage />} />
       <Route path="/planner" element={<PlannerPage />} />
       <Route path="/compare" element={<ComparePage />} />
       <Route path="/explore" element={<ExplorePage />} />

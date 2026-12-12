@@ -81,6 +81,12 @@ const darkTextPairs: readonly (readonly [string, string])[] = [
   ['muted', 'surface-2'],
   ['accent', 'surface-2'],
   ['neon-a', 'surface-2'],
+  // M3 gameweek pitch position chips (.gameweek-chip-* in index.css):
+  // GK on-accent/accent-bg is already in textPairs above; these are
+  // the DEF/MID/FWD chip pairs (measured in ACCESSIBILITY.md).
+  ['ink', 'neon-a-deep'],
+  ['ink', 'neon-b-deep'],
+  ['on-accent', 'neon-a'],
 ];
 
 const nonTextPairs: readonly (readonly [string, string])[] = [

@@ -1,4 +1,4 @@
-# DATA_CONTRACT — MZAGY KORA (M1 + M2)
+# DATA_CONTRACT — MZAGY KORA (M1 + M2 + M3)
 
 Same-origin proxy: Cloudflare Pages Functions catch-all under `functions/api/`
 (`functions/api/[[path]].ts`), mounted at `/api/*`. Upstream base:
@@ -27,8 +27,9 @@ all other bootstrap fields stay tolerated/unverified); (4)
 finished GW14, all 200 `application/json`, 2026-12-12 — see "Verified
 shapes (owner probe-gameweek, 2026-12-12)" below; teamId is recorded
 only as `<teamId>`, entry/league VALUES were never recorded anywhere,
-and the picks/live/history zod schemas remain provisional until M3
-tightens them). Everything else keeps the M1 provisional-schema
+and the picks/live/history zod schemas were tightened to these
+VERIFIED fields in M3 — see "Verified shapes (owner probe-gameweek)"
+below for the exact required/tolerated split). Everything else keeps the M1 provisional-schema
 regime: mocks only in tests, no live FPL calls by agents, no UI on
 unverified fields.
 
@@ -65,10 +66,10 @@ is passed through. Non-2xx responses are never cached.
 |---|---|---|---|---|
 | `bootstrap-static/` | none; any query string → 404 | 3600 s | `bootstrapStaticSchema` (+ `bootstrapEventSchema`: per-event `id` + five round-state booleans required, rest tolerated) | Round-state fields VERIFIED (owner probe-shapes 2026-12-12; observed pattern below) — all other fields UNVERIFIED |
 | `entry/{id}/` | `id` digits only, integer 1..2147483647 (leading zeros normalised); invalid → 404 | 900 s | `entrySchema` (`id` + `summary_overall_points` finite number required; rest tolerated, `name` never rendered) | `summary_overall_points` VERIFIED (owner probe-shapes 2026-12-12) — all other fields UNVERIFIED |
-| `entry/{id}/history/` | `id` as above | 900 s | `entryHistorySchema` (provisional until M3 tightens it) | VERIFIED structure (owner probe-gameweek, finished GW14, 2026-12-12; see "Verified shapes (owner probe-gameweek)" below) |
-| `entry/{id}/event/{gw}/picks/` | `id` as above; `gw` integer 1..38 | 900 s | `entryPicksSchema` (provisional until M3 tightens it) | VERIFIED structure (owner probe-gameweek, finished GW14, 2026-12-12; see "Verified shapes (owner probe-gameweek)" below) |
+| `entry/{id}/history/` | `id` as above | 900 s | `entryHistorySchema` (+ `entryHistoryEntrySchema`: `current[]` requires `event` + `total_points` + `event_transfers_cost` numbers; `past`/`chips` tolerated) — VERIFIED fields tightened in M3 | VERIFIED structure (owner probe-gameweek, finished GW14, 2026-12-12; see "Verified shapes (owner probe-gameweek)" below) |
+| `entry/{id}/event/{gw}/picks/` | `id` as above; `gw` integer 1..38 | 900 s | `entryPicksSchema` (`picks[]` requires `element`/`element_type`/`position` numbers, `is_captain`/`is_vice_captain` booleans, `multiplier` number; `entry_history` requires `event`/`total_points`/`event_transfers_cost`; `active_chip` tolerated unknown and never interpreted; `automatic_subs` array of unknown, tolerated and IGNORED) — VERIFIED fields tightened in M3 | VERIFIED structure (owner probe-gameweek, finished GW14, 2026-12-12; see "Verified shapes (owner probe-gameweek)" below) |
 | `entry/{id}/transfers/` | `id` as above | 900 s | `entryTransfersSchema` (provisional) | UNVERIFIED (P0: 200 application/json, body not captured) |
-| `event/{gw}/live/` | `gw` integer 1..38 | 60 s | `liveSchema` (provisional until M3 tightens it) | VERIFIED structure (owner probe-gameweek, finished GW14, 2026-12-12; see "Verified shapes (owner probe-gameweek)" below) |
+| `event/{gw}/live/` | `gw` integer 1..38 | 60 s | `liveSchema` (`elements[]` requires `id` number + `stats` object with `total_points` number, `played` boolean, `minutes` number; `yellow_cards`/`red_cards` tolerated numbers; rest tolerated) — VERIFIED fields tightened in M3 | VERIFIED structure (owner probe-gameweek, finished GW14, 2026-12-12; see "Verified shapes (owner probe-gameweek)" below) |
 | `fixtures/` and `fixtures/?event={gw}` | optional single `event` param, integer 1..38; any other/duplicated param → 404. Approved for M1 by D-40; **no fixtures UI in M1** | 3600 s | `fixturesSchema` (provisional) | UNVERIFIED (P0: 200 application/json for both forms, body not captured) |
 | `leagues-classic/{leagueId}/standings/` | `leagueId` digits only, integer 1..2147483647 (leading zeros normalised); optional `page_standings` integer 1..5 — outside 1..5 (0, 6, non-integer) → 404 `not_found` with no upstream request; any extra query parameter is DROPPED before upstream (M2 choice); repeated `page_standings` uses the first value, the rest are dropped; absent `page_standings` uses the upstream default page. Added in M2 per D-34 | 900 s | `leagueStandingsSchema` (+ `leagueSchema`, `leagueStandingsEntrySchema`) — VERIFIED shape, see below | VERIFIED shape (owner-run probe v2, league 83, pages 1–5, all 200 application/json, 2026-12-12; D-34 recording in the section below) |
 
@@ -180,9 +181,38 @@ output, finished GW14, all three endpoints 200 `application/json`,
 names, JSON types, array lengths; the teamId is recorded here only as
 `<teamId>` and entry/league VALUES were never recorded anywhere).
 The zod schemas for these routes (`entryPicksSchema`, `liveSchema`,
-`entryHistorySchema`) remain provisional until M3 tightens them;
-nothing in this section authorizes UI on fields beyond what M3
-verifies and builds.
+`entryHistorySchema`) were tightened in M3 to the VERIFIED fields
+recorded here (`src/data/schemas.ts`, locked by
+`src/data/schemas.test.ts`):
+
+- `entryPicksSchema`: `picks[]` requires `element:number`,
+  `element_type:number`, `position:number`,
+  `is_captain`/`is_vice_captain:boolean`, `multiplier:number`;
+  `entry_history` requires `event:number`, `total_points:number`,
+  `event_transfers_cost:number` (rest tolerated). `active_chip` is
+  tolerated as unknown (null in the sample; string/object also
+  accepted) and is NEVER interpreted. `automatic_subs` is an array
+  of unknown (empty in the sample, item shape unprobed), tolerated
+  and IGNORED for computation — the gameweek view computes
+  substitutions itself from the verified rules. `picks[].multiplier`
+  is validated but NOT used for computation (cross-check only in
+  tests proving it is ignored).
+- `liveSchema`: `elements[]` requires `id:number` and a `stats`
+  object with `total_points:number`, `played:boolean`,
+  `minutes:number`; `yellow_cards`/`red_cards` are tolerated numbers
+  used by the did-not-play definition; all other stats fields are
+  tolerated and unused in M3.
+- `entryHistorySchema`: `current[]` requires `event:number`,
+  `total_points:number`, `event_transfers_cost:number` (rest
+  tolerated); `past`/`chips` are tolerated arrays.
+- `bootstrapStaticSchema` events already required `id` + the five
+  round-state booleans (M2, unchanged). M3 additionally tolerates
+  `elements[]` (`id`, `web_name`, `element_type`) and
+  `element_types[]` (`id`, `singular_name`) for the name/position
+  lookup (element id -> `web_name`, element id's type ->
+  singular name); absent names fall back to the element id.
+
+Nothing beyond these verified fields is rendered in M3.
 
 `entry/<teamId>/event/<gw>/picks/`:
 
@@ -283,6 +313,20 @@ URL keeps the allowlist authoritative either way.)
   `entrySchema`. Every response is zod-validated before UI use; a failed
   validation maps to `unavailable_source` and saves nothing (route and
   status only are kept on the error, never the body).
+- Gameweek reads (M3): `fetchEntryPicks` → `entryPicksSchema` (TTL
+  900), `fetchLive` → `liveSchema` (TTL 60), `fetchEntryHistory` →
+  `entryHistorySchema` (TTL 900), plus `fetchBootstrapStatic` for
+  round states and the element name/type lookup. Pure computation
+  (`src/gameweek/computeGameweek.ts`, rules read only from
+  `rules/2026-27.json` via `src/gameweek/rules.ts`) derives
+  did-not-play, automatic substitutions, the single captain
+  multiplier, gross/transfer-cost/net and the official-total check;
+  `src/gameweek/selection.ts` derives started/selectable gameweeks
+  from the verified flags only. A picks/live validation failure
+  surfaces `unavailable_source` (route+status only, never a body);
+  a history failure or a missing history entry for the selected
+  gameweek degrades to the labelled transfer-cost/official
+  unavailable fallbacks. Demo-range team IDs are never fetched.
 - Dashboard reads (M2 completion): per selected non-demo team,
   `fetchEntry` → only `summary_overall_points` is extracted and
   aggregated (demo-range IDs are never fetched and count as missing;
@@ -349,6 +393,19 @@ Verified fields now rendered (owner probe-shapes 2026-12-12, above):
 - Public-league standings ARE verified (D-34) and are rendered from
   `leagueStandingsSchema`, except `club_badge_src`, which the schema
   tolerates but M2 does not render (no badge images this phase).
+- Gameweek view (M3): rendered from the VERIFIED fields above only —
+  picks lineup/order/captaincy flags, live `total_points`/`minutes`/
+  card counts, history `total_points` + `event_transfers_cost` for
+  the selected gameweek, bootstrap round-state flags, and bootstrap
+  `web_name`/`singular_name` for player display names/positions
+  (element-id fallback when a name is absent). `active_chip`,
+  `automatic_subs`, `picks[].multiplier` and all other tolerated
+  fields are never rendered or interpreted. "Final" appears only
+  when the round is `finished`+`data_checked`, the official total
+  is present, and it equals the calculated gross; "Live" appears
+  only from the resolver's verified live state (`is_current` and
+  not finished). Both list and pitch views render the same computed
+  figures (display-only switch).
 
 All other upstream fields remain UNVERIFIED and unrendered; no field
 name is guessed anywhere.

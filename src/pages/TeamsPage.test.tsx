@@ -2,6 +2,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactElement } from 'react';
+import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { createAppQueryClient } from '../data/queryClient';
 import type { TeamRecord } from '../db/database';
@@ -73,10 +74,12 @@ function renderPage(options: {
   const ui: ReactElement = (
     <LocaleProvider>
       <QueryClientProvider client={createAppQueryClient()}>
-        <TeamsPage
-          repository={options.repository}
-          fetchImpl={options.fetchImpl}
-        />
+        <MemoryRouter>
+          <TeamsPage
+            repository={options.repository}
+            fetchImpl={options.fetchImpl}
+          />
+        </MemoryRouter>
       </QueryClientProvider>
     </LocaleProvider>
   );
@@ -383,6 +386,28 @@ describe('TeamsPage demo mode', () => {
     expect(screen.queryByText('Demo')).toBeNull();
     expect(screen.queryByText('Demo data. Not from FPL.')).toBeNull();
   });
+});
+
+describe('TeamsPage gameweek link (M3)', () => {
+  it.each(['en', 'ar'] as const)(
+    'each saved team row links to its gameweek view (%s)',
+    async (locale) => {
+      cleanup();
+      const repository = new MemoryRepository();
+      repository.records.set(77, {
+        teamId: 77,
+        nickname: 'Before',
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+      });
+      renderPage({ repository, locale });
+
+      const link = await screen.findByRole('link', {
+        name: (locale === 'ar' ? ar : en).gameweek.viewForTeam,
+      });
+      expect(link).toHaveAttribute('href', '/gameweek?team=77');
+    },
+  );
 });
 
 describe('REQ-049 wording on new Teams strings', () => {

@@ -1,9 +1,10 @@
 import { z } from 'zod';
 
 // Schemas. Most routes stay provisional (M1 unverified-data regime: P0
-// captured only status codes and content types, never bodies), but two
-// fields are VERIFIED by the owner-run probe-shapes output 2026-12-12
-// (recorded in docs/DATA_CONTRACT.md):
+// captured only status codes and content types, never bodies), but the
+// fields recorded below are VERIFIED by owner-run probes 2026-12-12
+// (probe-shapes, and probe-gameweek for picks/live/history — see
+// docs/DATA_CONTRACT.md "Verified shapes (owner probe-gameweek)"):
 // - entry/{id}/ summary_overall_points (number, top-level) — required
 //   below; every other entry field stays tolerated and unused, and the
 //   official entry name is still never rendered (M1 regime).
@@ -22,8 +23,27 @@ export type BootstrapEvent = z.infer<typeof bootstrapEventSchema>;
 
 export const bootstrapStaticSchema = z.looseObject({
   events: z.array(bootstrapEventSchema).optional(),
+  // M3 name/position lookup only (owner instruction for this phase):
+  // element id -> web_name and element_types singular names. Fields stay
+  // optional/tolerated so a bootstrap body without elements (the M2
+  // round-state use) still validates; the gameweek view falls back to
+  // the element id for display when a name is absent.
   elements: z
-    .array(z.looseObject({ id: z.number().optional() }))
+    .array(
+      z.looseObject({
+        id: z.number().optional(),
+        web_name: z.string().optional(),
+        element_type: z.number().optional(),
+      }),
+    )
+    .optional(),
+  element_types: z
+    .array(
+      z.looseObject({
+        id: z.number().optional(),
+        singular_name: z.string().optional(),
+      }),
+    )
     .optional(),
   game_settings: z.looseObject({}).optional(),
 });
@@ -36,22 +56,50 @@ export const entrySchema = z.looseObject({
 });
 export type Entry = z.infer<typeof entrySchema>;
 
+// entry/{id}/history/ and picks entry_history — VERIFIED fields (owner
+// probe-gameweek, finished GW14, 2026-12-12; see DATA_CONTRACT
+// "Verified shapes (owner probe-gameweek)"). current[] items require
+// event + total_points + event_transfers_cost as finite numbers; every
+// other recorded key (bank, points, rank, ...) stays tolerated and
+// unused in M3. past/chips stay tolerated arrays.
+export const entryHistoryEntrySchema = z.looseObject({
+  event: z.number().finite(),
+  total_points: z.number().finite(),
+  event_transfers_cost: z.number().finite(),
+});
+export type EntryHistoryEntry = z.infer<typeof entryHistoryEntrySchema>;
+
 export const entryHistorySchema = z.looseObject({
-  current: z
-    .array(
-      z.looseObject({
-        event: z.number().optional(),
-        total_points: z.number().optional(),
-        rank: z.number().optional(),
-      }),
-    )
-    .optional(),
+  current: z.array(entryHistoryEntrySchema),
+  past: z.array(z.looseObject({})).optional(),
+  chips: z.array(z.looseObject({})).optional(),
 });
 export type EntryHistory = z.infer<typeof entryHistorySchema>;
 
+// entry/{id}/event/{gw}/picks/ — VERIFIED structure (same probe).
+// picks[] items require element/element_type/position numbers,
+// is_captain/is_vice_captain booleans and multiplier number. The
+// multiplier field is validated and tolerated only: M3 computation
+// never uses it (the rules-file captain.multiplier is applied once).
+// active_chip was null in the sample (type unprobed): it is tolerated
+// as unknown (null|string|object|...) and NEVER interpreted.
+// automatic_subs was empty in the sample (item shape unprobed): an
+// array of unknown is tolerated and IGNORED for computation — the
+// auto-substitutions are computed locally from the verified rule.
 export const entryPicksSchema = z.looseObject({
-  picks: z.array(z.looseObject({})).optional(),
-  entry_history: z.looseObject({}).optional(),
+  picks: z.array(
+    z.looseObject({
+      element: z.number().finite(),
+      element_type: z.number().finite(),
+      position: z.number().finite(),
+      is_captain: z.boolean(),
+      is_vice_captain: z.boolean(),
+      multiplier: z.number().finite(),
+    }),
+  ),
+  entry_history: entryHistoryEntrySchema,
+  active_chip: z.unknown().optional(),
+  automatic_subs: z.array(z.unknown()).optional(),
 });
 export type EntryPicks = z.infer<typeof entryPicksSchema>;
 
@@ -64,15 +112,25 @@ export const entryTransfersSchema = z.array(
 );
 export type EntryTransfers = z.infer<typeof entryTransfersSchema>;
 
+// event/{gw}/live/ — VERIFIED structure (owner probe-gameweek,
+// finished GW14, 2026-12-12). elements[] items require id:number and a
+// stats object with total_points:number, played:boolean and
+// minutes:number; yellow_cards/red_cards are tolerated numbers (present
+// in the recorded stats union) used by the did-not-play definition.
+// Every other stats field stays tolerated and unused in M3.
 export const liveSchema = z.looseObject({
-  elements: z
-    .array(
-      z.looseObject({
-        id: z.number().optional(),
-        stats: z.looseObject({}).optional(),
+  elements: z.array(
+    z.looseObject({
+      id: z.number().finite(),
+      stats: z.looseObject({
+        total_points: z.number().finite(),
+        played: z.boolean(),
+        minutes: z.number().finite(),
+        yellow_cards: z.number().finite().optional(),
+        red_cards: z.number().finite().optional(),
       }),
-    )
-    .optional(),
+    }),
+  ),
 });
 export type Live = z.infer<typeof liveSchema>;
 
