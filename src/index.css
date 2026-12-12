@@ -256,6 +256,18 @@ body {
   color: var(--on-accent);
 }
 
+/* History chart points (M4): the focusable transparent hit circle gets
+   a visible focus ring in the global focus token (already measured
+   >= 3:1 on canvas/surface/surface-2 in contrast.test.ts). The chart
+   itself has no draw-in animation in any motion setting, so the
+   prefers-reduced-motion block below has nothing to disable there. */
+.history-point:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  stroke: var(--focus);
+  stroke-width: 2;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

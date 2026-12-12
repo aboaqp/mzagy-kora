@@ -33,8 +33,8 @@ Status values: TODO | DONE | BLOCKED (reason) | NOT VERIFIED (reason). Only the 
 | REQ-027 | Auto-substitution tests with hand-calculated expected values | M3 | DONE |
 | REQ-028 | Warning when computed total and official total disagree, showing both values | M3 | DONE |
 | REQ-029 | "Final" shown only when the round is confirmed finished and checked | M3 | DONE |
-| REQ-030 | History chart with 5 (default), 10, and full-season ranges; live gameweek excluded | M4 | TODO |
-| REQ-031 | History chart has a table alternative and keyboard-accessible tooltips | M4 | TODO |
+| REQ-030 | History chart with 5 (default), 10, and full-season ranges; live gameweek excluded | M4 | DONE (custom SVG at /history from history current[].points; ranges last5/last10/full with hand-calculated sets incl. 12-completed default 8-12; live and finished_points_pending excluded from SVG and table in tests; partial labelled) |
+| REQ-031 | History chart has a table alternative and keyboard-accessible tooltips | M4 | DONE (chart/table toggle persisted as ?view= with identical values from one data object; caption + Gameweek/Points headers; one focus stop per point with arrow-key movement, hover/focus tooltip equal to the accessible name, Escape dismisses; SVG role=img computed summary) |
 | REQ-032 | Rules engine reads only rules/2026-27.json; not_found and conflict produce warnings, never errors | M5 | BLOCKED (M5 implementation pending; phase R delivered rules/2026-27.json 2026-12-12 — all required fields verified, added chips.firstHalfDeadline is conflict) |
 | REQ-033 | Drafts are local; a static test confirms no FPL write path | M5 | TODO |
 | REQ-034 | Free Hit baseline excludes temporary Free Hit transfers; Wildcard transfers kept; mismatch and missing data fall back to labelled manual baseline | M5 | BLOCKED (transfers event field UNVERIFIED — M1/M5 API verification pending; Free Hit chip verified in phase R chips.list) |

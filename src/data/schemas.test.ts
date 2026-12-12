@@ -159,4 +159,36 @@ describe('entryHistorySchema (VERIFIED history shape)', () => {
       ).toBe(false);
     },
   );
+
+  // M4: the chart metric is current[].points, a recorded number key in
+  // the probe-gameweek entry_history set. The pre-M4 schema tolerated
+  // its absence (unlisted loose key), so M4 requires it on current[]
+  // items only.
+  it('requires current[].points for the M4 chart metric', () => {
+    const broken = { ...verifiedEntryHistory } as Record<string, unknown>;
+    delete broken.points;
+    expect(
+      entryHistorySchema.safeParse({ current: [broken] }).success,
+    ).toBe(false);
+    expect(
+      entryHistorySchema.safeParse({
+        current: [{ ...verifiedEntryHistory, points: '64' }],
+      }).success,
+    ).toBe(false);
+  });
+
+  it('does not require points on picks entry_history (M3 set unchanged)', () => {
+    const withoutPoints = { ...verifiedEntryHistory } as Record<
+      string,
+      unknown
+    >;
+    delete withoutPoints.points;
+    const parsed = entryPicksSchema.safeParse({
+      active_chip: null,
+      automatic_subs: [],
+      entry_history: withoutPoints,
+      picks: [verifiedPick],
+    });
+    expect(parsed.success).toBe(true);
+  });
 });

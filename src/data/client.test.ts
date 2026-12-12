@@ -241,7 +241,12 @@ describe('gameweek fetchers (M3 verified shapes)', () => {
     const fetchImpl = vi.fn(async () =>
       jsonResponse({
         current: [
-          { event: 14, total_points: 60, event_transfers_cost: 4 },
+          {
+            event: 14,
+            total_points: 60,
+            event_transfers_cost: 4,
+            points: 64,
+          },
         ],
         past: [],
         chips: [],
@@ -253,6 +258,7 @@ describe('gameweek fetchers (M3 verified shapes)', () => {
       expect.objectContaining({ method: 'GET' }),
     );
     expect(result.current[0]?.total_points).toBe(60);
+    expect(result.current[0]?.points).toBe(64);
   });
 
   it('passes through proxy error codes on the gameweek routes', async () => {

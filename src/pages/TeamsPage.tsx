@@ -490,6 +490,12 @@ export function TeamsPage({
                       >
                         {t('gameweek.viewForTeam')}
                       </Link>
+                      <Link
+                        to={`/history?team=${team.teamId}`}
+                        className={secondaryButtonClass}
+                      >
+                        {t('history.viewForTeam')}
+                      </Link>
                       <button
                         type="button"
                         onClick={() => startEdit(team.teamId, team.nickname)}

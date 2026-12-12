@@ -62,6 +62,14 @@ export type Entry = z.infer<typeof entrySchema>;
 // event + total_points + event_transfers_cost as finite numbers; every
 // other recorded key (bank, points, rank, ...) stays tolerated and
 // unused in M3. past/chips stay tolerated arrays.
+//
+// M4: the history chart metric is current[].points (recorded in the
+// same probe-gameweek key set as a number). The pre-M4 schema above
+// tolerated the absence of `points` on current[] items (it was an
+// unlisted loose key), so M4 tightens ONLY the history current[]
+// schema with `points` required; the picks entry_history schema keeps
+// the M3 required set unchanged (proving picks bodies without points
+// still validate exactly as in M3).
 export const entryHistoryEntrySchema = z.looseObject({
   event: z.number().finite(),
   total_points: z.number().finite(),
@@ -69,8 +77,18 @@ export const entryHistoryEntrySchema = z.looseObject({
 });
 export type EntryHistoryEntry = z.infer<typeof entryHistoryEntrySchema>;
 
+export const entryHistoryCurrentEntrySchema = z.looseObject({
+  event: z.number().finite(),
+  total_points: z.number().finite(),
+  event_transfers_cost: z.number().finite(),
+  points: z.number().finite(),
+});
+export type EntryHistoryCurrentEntry = z.infer<
+  typeof entryHistoryCurrentEntrySchema
+>;
+
 export const entryHistorySchema = z.looseObject({
-  current: z.array(entryHistoryEntrySchema),
+  current: z.array(entryHistoryCurrentEntrySchema),
   past: z.array(z.looseObject({})).optional(),
   chips: z.array(z.looseObject({})).optional(),
 });

@@ -108,6 +108,9 @@ function historyBody(gameweeks: number[]): unknown {
       // Hand net (E-26 basis): gross 59 - cost 4 = 55 == official.
       total_points: 55,
       event_transfers_cost: 4,
+      // M4 tightened current[] to require points (recorded number key);
+      // the gameweek view does not read it, any finite value validates.
+      points: 59,
     })),
     past: [],
     chips: [],

@@ -50,6 +50,10 @@ export const ar = {
       title: 'عرض الجولة',
       description: 'نقاط فريقك في جولة واحدة.',
     },
+    history: {
+      title: 'رسم سجل النقاط',
+      description: 'نقاط فريقك في كل جولة مكتملة.',
+    },
   },
   teams: {
     demoLabel: 'بيانات تجريبية. ليست من FPL.',
@@ -232,6 +236,35 @@ export const ar = {
     noTeamsBody: 'أضف فريقًا من صفحة الفرق أولًا، ثم عد لعرض جولته هنا.',
     loading: 'جارٍ تحميل الجولة…',
   },
+  history: {
+    title: 'رسم سجل النقاط',
+    description:
+      'النقاط لكل جولة مكتملة لفريق واحد. الجولة الجارية لا تظهر في الرسم أبدًا.',
+    viewForTeam: 'عرض السجل',
+    selectTeam: 'الفريق',
+    selectRange: 'النطاق',
+    rangeLast5: 'آخر 5 جولات مكتملة',
+    rangeLast10: 'آخر 10 جولات مكتملة',
+    rangeFull: 'الموسم الكامل',
+    viewModeLabel: 'طريقة العرض',
+    chartView: 'رسم بياني',
+    tableView: 'جدول',
+    seriesLabel: 'النقاط لكل جولة',
+    points: 'النقاط',
+    gameweek: 'الجولة',
+    tableCaption: 'النقاط لكل جولة',
+    pointLabel: 'الجولة {gameweek}: {points} نقاط',
+    summary:
+      'النقاط لكل جولة. الجولات من {from} إلى {to}. {count} جولة. الأعلى: {highestPoints} نقاط في الجولة {highestGameweek}. الأدنى: {lowestPoints} نقاط في الجولة {lowestGameweek}.',
+    partialLabel: 'جزئي: {count} من {total} جولة',
+    loading: 'جارٍ تحميل السجل…',
+    emptyTitle: 'لا توجد جولات مكتملة بعد',
+    emptyBody:
+      'ستظهر الجولات المكتملة هنا عند توفر بيانات الجولات. لم يُرسم شيء بعد.',
+    roundStateUnavailable: 'حالة الجولة غير متاحة',
+    noTeamsTitle: 'لا فرق بعد',
+    noTeamsBody: 'أضف فريقًا من صفحة الفرق أولًا، ثم عد لعرض سجله هنا.',
+  },
   legal: {
     title: 'بكل وضوح',
     taglineLine1: 'توقعات أقل',
@@ -336,6 +369,10 @@ export const en: Messages = {
     gameweek: {
       title: 'Gameweek view',
       description: 'Your team points in one gameweek.',
+    },
+    history: {
+      title: 'History chart',
+      description: 'Your team points in each completed gameweek.',
     },
   },
   teams: {
@@ -518,6 +555,36 @@ export const en: Messages = {
     noTeamsTitle: 'No teams yet',
     noTeamsBody: 'Add a team from the Teams page first, then come back to view its gameweek here.',
     loading: 'Loading gameweek…',
+  },
+  history: {
+    title: 'History chart',
+    description:
+      'Points per completed gameweek for one team. The live gameweek is never plotted.',
+    viewForTeam: 'View history',
+    selectTeam: 'Team',
+    selectRange: 'Range',
+    rangeLast5: 'Last 5 completed gameweeks',
+    rangeLast10: 'Last 10 completed gameweeks',
+    rangeFull: 'Full season',
+    viewModeLabel: 'View',
+    chartView: 'Chart',
+    tableView: 'Table',
+    seriesLabel: 'Points per gameweek',
+    points: 'Points',
+    gameweek: 'Gameweek',
+    tableCaption: 'Points per gameweek',
+    pointLabel: 'Gameweek {gameweek}: {points} Points',
+    summary:
+      'Points per gameweek. Gameweeks {from} to {to}. {count} gameweeks. Highest: {highestPoints} Points in gameweek {highestGameweek}. Lowest: {lowestPoints} Points in gameweek {lowestGameweek}.',
+    partialLabel: 'Partial: {count} of {total} gameweeks',
+    loading: 'Loading history…',
+    emptyTitle: 'No completed gameweeks yet',
+    emptyBody:
+      'Completed gameweeks will appear here once round data is available. Nothing is plotted yet.',
+    roundStateUnavailable: 'Round state unavailable',
+    noTeamsTitle: 'No teams yet',
+    noTeamsBody:
+      'Add a team from the Teams page first, then come back to view its history here.',
   },
   legal: {
     title: 'In Plain Terms',

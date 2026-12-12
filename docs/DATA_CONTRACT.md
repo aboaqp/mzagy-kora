@@ -1,4 +1,4 @@
-# DATA_CONTRACT — MZAGY KORA (M1 + M2 + M3)
+# DATA_CONTRACT — MZAGY KORA (M1 + M2 + M3 + M4)
 
 Same-origin proxy: Cloudflare Pages Functions catch-all under `functions/api/`
 (`functions/api/[[path]].ts`), mounted at `/api/*`. Upstream base:
@@ -66,7 +66,7 @@ is passed through. Non-2xx responses are never cached.
 |---|---|---|---|---|
 | `bootstrap-static/` | none; any query string → 404 | 3600 s | `bootstrapStaticSchema` (+ `bootstrapEventSchema`: per-event `id` + five round-state booleans required, rest tolerated) | Round-state fields VERIFIED (owner probe-shapes 2026-12-12; observed pattern below) — all other fields UNVERIFIED |
 | `entry/{id}/` | `id` digits only, integer 1..2147483647 (leading zeros normalised); invalid → 404 | 900 s | `entrySchema` (`id` + `summary_overall_points` finite number required; rest tolerated, `name` never rendered) | `summary_overall_points` VERIFIED (owner probe-shapes 2026-12-12) — all other fields UNVERIFIED |
-| `entry/{id}/history/` | `id` as above | 900 s | `entryHistorySchema` (+ `entryHistoryEntrySchema`: `current[]` requires `event` + `total_points` + `event_transfers_cost` numbers; `past`/`chips` tolerated) — VERIFIED fields tightened in M3 | VERIFIED structure (owner probe-gameweek, finished GW14, 2026-12-12; see "Verified shapes (owner probe-gameweek)" below) |
+| `entry/{id}/history/` | `id` as above | 900 s | `entryHistorySchema` (+ `entryHistoryCurrentEntrySchema`: `current[]` requires `event` + `points` + `total_points` + `event_transfers_cost` numbers — `points` required added in M4 on current[] only; the picks `entry_history` schema `entryHistoryEntrySchema` keeps the M3 set without `points`; `past`/`chips` tolerated) — VERIFIED fields tightened in M3, `points` tightened in M4 | VERIFIED structure (owner probe-gameweek, finished GW14, 2026-12-12; see "Verified shapes (owner probe-gameweek)" below). M4 chart fields recorded in "History chart (M4)" below |
 | `entry/{id}/event/{gw}/picks/` | `id` as above; `gw` integer 1..38 | 900 s | `entryPicksSchema` (`picks[]` requires `element`/`element_type`/`position` numbers, `is_captain`/`is_vice_captain` booleans, `multiplier` number; `entry_history` requires `event`/`total_points`/`event_transfers_cost`; `active_chip` tolerated unknown and never interpreted; `automatic_subs` array of unknown, tolerated and IGNORED) — VERIFIED fields tightened in M3 | VERIFIED structure (owner probe-gameweek, finished GW14, 2026-12-12; see "Verified shapes (owner probe-gameweek)" below) |
 | `entry/{id}/transfers/` | `id` as above | 900 s | `entryTransfersSchema` (provisional) | UNVERIFIED (P0: 200 application/json, body not captured) |
 | `event/{gw}/live/` | `gw` integer 1..38 | 60 s | `liveSchema` (`elements[]` requires `id` number + `stats` object with `total_points` number, `played` boolean, `minutes` number; `yellow_cards`/`red_cards` tolerated numbers; rest tolerated) — VERIFIED fields tightened in M3 | VERIFIED structure (owner probe-gameweek, finished GW14, 2026-12-12; see "Verified shapes (owner probe-gameweek)" below) |
@@ -204,7 +204,10 @@ recorded here (`src/data/schemas.ts`, locked by
   tolerated and unused in M3.
 - `entryHistorySchema`: `current[]` requires `event:number`,
   `total_points:number`, `event_transfers_cost:number` (rest
-  tolerated); `past`/`chips` are tolerated arrays.
+  tolerated); `past`/`chips` are tolerated arrays. M4 tightens
+  `current[]` only: `points:number` (recorded in the same number key
+  set) is also required by `entryHistoryCurrentEntrySchema`; picks
+  `entry_history` keeps the M3 required set above.
 - `bootstrapStaticSchema` events already required `id` + the five
   round-state booleans (M2, unchanged). M3 additionally tolerates
   `elements[]` (`id`, `web_name`, `element_type`) and
@@ -260,6 +263,40 @@ entry/league VALUES never recorded anywhere (structure only, by
 probe design). Sample lengths (15 picks, 679 live elements, 4 chips,
 15 current, 1 past) describe this finished-GW14 sample only and are
 not schema constraints.
+
+## History chart (M4)
+
+- Route: `entry/{id}/history/` via the existing same-origin proxy only,
+  TTL 900 s (row above; the route itself is unchanged since M1/M3 and
+  its proxy TTL/404 behaviour stays covered by the proxy tests).
+- Schema: `entryHistorySchema` with `entryHistoryCurrentEntrySchema`
+  for `current[]` items (`src/data/schemas.ts`, tightened in M4 to add
+  `points` — the pre-M4 schema tolerated its absence as an unlisted
+  loose key, so the tightening is current[]-only and the picks
+  `entry_history` required set is unchanged).
+- Fields used by the M4 chart, all VERIFIED (owner-run probe-gameweek,
+  finished GW14, all 200 `application/json`, 2026-12-12; `current[]`
+  items carry the same recorded `entry_history` key set as picks):
+  `current[].event` (number, the gameweek) and `current[].points`
+  (number, the plotted metric — "Points per gameweek"). The schema
+  also requires `total_points` and `event_transfers_cost` numbers on
+  each item (M3 validation; the M4 chart does not plot them).
+  `past`/`chips` stay tolerated and unused in M4.
+- Completed determination: bootstrap-static `events[]` `id` +
+  `finished` + `data_checked` booleans (VERIFIED, owner-run
+  probe-shapes 2026-12-12, see "Verified fields" above), mapped per
+  the M2 resolver: only `finished && data_checked` is completed;
+  `finished_points_pending` and live (`is_current && !finished`) are
+  excluded even when history already carries their points. Bootstrap
+  error/absent gives "Round state unavailable" and nothing is plotted;
+  completion is never derived from dates.
+- Cumulative line: NOT built. `total_points` is recorded only as a
+  number key in the probe-gameweek key set, and the M3 evidence treats
+  history `current[].total_points` as the per-gameweek official total
+  for that event (compared against the calculated net for the selected
+  gameweek) — no recorded evidence in this contract justifies reading
+  it as a cumulative season total, so no cumulative semantics were
+  guessed.
 
 ## Method handling
 
@@ -327,6 +364,17 @@ URL keeps the allowlist authoritative either way.)
   a history failure or a missing history entry for the selected
   gameweek degrades to the labelled transfer-cost/official
   unavailable fallbacks. Demo-range team IDs are never fetched.
+- History chart reads (M4): `fetchBootstrapStatic` (gated first — error
+  or absent events keep "Round state unavailable" and the history
+  route is not fetched) plus `fetchEntryHistory` →
+  `entryHistorySchema` (TTL 900) for the selected non-demo team only.
+  Pure model (`src/history/historyModel.ts`) keeps only
+  finished+data_checked gameweeks and applies the 5/10/full ranges to
+  `current[].points`; pure geometry (`src/history/chart.ts`) derives
+  domain/ticks/coordinates. Chart and table render the same points
+  array (`src/history/HistoryView.tsx`); a history validation failure
+  surfaces `unavailable_source` (route+status only, never a body).
+  Demo-range team IDs are never fetched.
 - Dashboard reads (M2 completion): per selected non-demo team,
   `fetchEntry` → only `summary_overall_points` is extracted and
   aggregated (demo-range IDs are never fetched and count as missing;
@@ -408,6 +456,11 @@ Verified fields now rendered (owner probe-shapes 2026-12-12, above):
   only from the resolver's verified live state (`is_current` and
   not finished). Both list and pitch views render the same computed
   figures (display-only switch).
+- History chart (M4): rendered from `current[].points` (one team,
+  completed gameweeks only per the finished+data_checked mapping
+  above) as a custom SVG with a table alternative over the same
+  points array; live and points-pending gameweeks are excluded from
+  both. No cumulative series is rendered (see "History chart (M4)").
 
 All other upstream fields remain UNVERIFIED and unrendered; no field
 name is guessed anywhere.
