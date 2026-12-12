@@ -80,7 +80,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   {({ isActive }) => (
                     <>
                       <NavIcon id={destination.id} className="h-6 w-6 shrink-0" duotone={isActive} />
-                      <span className="sr-only min-[420px]:not-sr-only">
+                      <span className="text-center text-[10px] font-semibold leading-tight min-[420px]:text-xs md:text-sm [overflow-wrap:anywhere]">
                         {t(`nav.${destination.id}`)}
                       </span>
                     </>

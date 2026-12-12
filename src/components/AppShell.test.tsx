@@ -30,8 +30,13 @@ describe('AppShell navigation', () => {
     const dashboard = within(navigation).getByRole('link', { name: /لوحة التحكم/ });
     const teams = within(navigation).getByRole('link', { name: /الفرق/ });
     const dashboardLabel = within(dashboard).getByText('لوحة التحكم');
-    expect(dashboardLabel).toHaveClass('sr-only');
-    expect(dashboardLabel.className).toContain('min-[420px]:not-sr-only');
+    expect(dashboardLabel).not.toHaveClass('sr-only');
+    expect(dashboardLabel).toHaveClass(
+      'text-center',
+      'text-[10px]',
+      'min-[420px]:text-xs',
+      'md:text-sm',
+    );
     expect(dashboard).toHaveAttribute('aria-current', 'page');
     expect(teams).not.toHaveAttribute('aria-current');
 
