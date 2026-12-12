@@ -15,6 +15,16 @@ M1 therefore ships provisional zod schemas (see "Schema" column), builds
 and tests the proxy and add flow against mocks only, makes no live FPL
 calls, and shows no UI field beyond team ID + nickname.
 
+Update (owner preview smoke, after demo-range fix `60a6bd5`): the deployed
+Pages Function and the real-mode entry add-flow were live-verified by the
+owner on the preview deployment (`main.mzagy-kora.pages.dev`) —
+owner-reported success end-to-end with no response bodies recorded; the
+saved team renders only the local fallback, numeric ID, and local date,
+as the unverified regime requires. Cache API behaviour,
+`CF-Connecting-IP` keying, and limiter observations were NOT supplied and
+remain pending smoke items — no cache HIT is claimed. All shapes above
+stay UNVERIFIED.
+
 ## Routes
 
 Error codes on every route: `not_found` (upstream 404, also invalid
@@ -84,7 +94,8 @@ URL keeps the allowlist authoritative either way.)
 - Cache: Cache API where available (`caches.default`), keyed by the
   canonical upstream URL, honouring `s-maxage` from the stored response;
   a no-op (skip) when the Cache API is unavailable. Only 200 JSON
-  responses are stored.
+  responses are stored. (Edge observation of Cache API behaviour on the
+  preview is still pending — see Verification status.)
 
 ## Client side (src/data)
 
