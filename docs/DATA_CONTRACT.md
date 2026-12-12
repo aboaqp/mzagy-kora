@@ -95,7 +95,9 @@ URL keeps the allowlist authoritative either way.)
   status only are kept on the error, never the body).
 - Providers: `real` (default; calls `/api/entry/{id}/` through the proxy)
   and `demo` (local synthetic entry; label `Demo data. Not from FPL.`).
-  Demo team IDs use the reserved range **900001 and above** (M1 choice):
+  Demo team IDs use the reserved range **2000000000 and above** (near the
+  parser ceiling 2147483647; real sequential IDs in the millions cannot
+  reach it):
   demo IDs are never sent to the real proxy, and real-mode adds of demo
   IDs are refused. Demo data contains no real team names, player names,
   or real IDs.

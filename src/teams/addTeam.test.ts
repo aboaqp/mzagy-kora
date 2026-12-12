@@ -164,7 +164,7 @@ describe('addTeam validation-before-save flow', () => {
     expect(repository.records.size).toBe(0);
   });
 
-  it('in demo mode accepts only reserved IDs >= 900001 and never calls fetch', async () => {
+  it('in demo mode accepts only reserved IDs >= 2000000000 and never calls fetch', async () => {
     const repository = new MemoryRepository();
     const fetchSpy = vi.fn(async () => {
       throw new Error('fetch must not be called in demo mode');
@@ -179,7 +179,7 @@ describe('addTeam validation-before-save flow', () => {
     expect(wrongRange).toEqual({ outcome: 'demo_id_required' });
     expect(repository.records.size).toBe(0);
 
-    const demo = await addTeam('900001', 'Demo one', {
+    const demo = await addTeam('2000000001', 'Demo one', {
       repository,
       mode: 'demo',
       validateEntry: createEntryValidator('demo', fetchSpy),
@@ -194,7 +194,7 @@ describe('addTeam validation-before-save flow', () => {
     const fetchSpy = vi.fn(async () => {
       throw new Error('fetch must not be called for demo-range IDs');
     }) as unknown as typeof fetch;
-    const result = await addTeam('900001', '', {
+    const result = await addTeam('2000000001', '', {
       repository,
       mode: 'real',
       validateEntry: createEntryValidator('real', fetchSpy),

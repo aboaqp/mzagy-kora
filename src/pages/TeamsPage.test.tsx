@@ -354,7 +354,7 @@ describe('TeamsPage demo mode', () => {
     expect(await screen.findByText('Demo data. Not from FPL.')).toBeInTheDocument();
     expect(repository.preferences.get('dataMode')).toBe('demo');
 
-    await user.type(screen.getByLabelText('Team ID'), '900001');
+    await user.type(screen.getByLabelText('Team ID'), '2000000001');
     await user.type(screen.getByLabelText('Nickname (optional)'), 'Demo squad');
     await user.click(screen.getByRole('button', { name: 'Add team' }));
 

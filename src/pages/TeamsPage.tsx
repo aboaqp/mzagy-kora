@@ -4,6 +4,7 @@ import { TeamsIcon } from '../components/icons';
 import type { ProxyErrorCode } from '../data/client';
 import {
   createEntryValidator,
+  DEMO_MIN_TEAM_ID,
   isDemoTeamId,
   type DataMode,
 } from '../data/provider';
@@ -57,7 +58,7 @@ function toErrorView(result: AddTeamResult): AddErrorView | null {
   }
 }
 
-const DEMO_QUICK_ADD_IDS = [900001, 900002];
+const DEMO_QUICK_ADD_IDS = [DEMO_MIN_TEAM_ID + 1, DEMO_MIN_TEAM_ID + 2];
 
 const inputClass =
   'w-full min-h-11 rounded-xl border border-line bg-canvas px-3.5 py-2 text-base text-ink placeholder:text-muted';
