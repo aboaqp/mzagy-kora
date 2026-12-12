@@ -40,7 +40,7 @@ interface TermCard {
 const termCards: TermCard[] = [
   {
     icon: CheckIcon,
-    cardClass: 'legal-card-accent',
+    cardClass: 'app-card-gradient',
     chipClass: 'border-accent/50 bg-accent/15 text-accent',
     titleKey: 'legal.doesTitle',
     subtitleKey: 'legal.doesSubtitle',
@@ -48,7 +48,7 @@ const termCards: TermCard[] = [
   },
   {
     icon: ShieldIcon,
-    cardClass: 'legal-card-violet',
+    cardClass: 'app-card-gradient',
     chipClass: 'border-neon-b/50 bg-neon-b/15 text-neon-b',
     titleKey: 'legal.doesntTitle',
     subtitleKey: 'legal.doesntSubtitle',
@@ -61,7 +61,7 @@ const termCards: TermCard[] = [
   },
   {
     icon: InfoIcon,
-    cardClass: 'legal-card-cyan',
+    cardClass: 'app-card-gradient',
     chipClass: 'border-neon-a/50 bg-neon-a/15 text-neon-a',
     titleKey: 'legal.knowTitle',
     subtitleKey: 'legal.knowSubtitle',

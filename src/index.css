@@ -180,30 +180,6 @@ body {
   pointer-events: none;
 }
 
-.legal-card-accent {
-  background: linear-gradient(
-    165deg,
-    color-mix(in srgb, var(--accent) 16%, var(--surface)) 0%,
-    var(--surface) 62%
-  );
-}
-
-.legal-card-violet {
-  background: linear-gradient(
-    165deg,
-    color-mix(in srgb, var(--neon-b) 16%, var(--surface)) 0%,
-    var(--surface) 62%
-  );
-}
-
-.legal-card-cyan {
-  background: linear-gradient(
-    165deg,
-    color-mix(in srgb, var(--neon-a) 16%, var(--surface)) 0%,
-    var(--surface) 62%
-  );
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

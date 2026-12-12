@@ -84,9 +84,9 @@ neon-b (violet) is decorative-only in the shipped UI (icon strokes, glows,
 gradient bars, and the aria-hidden 404 numeral — never text glyphs), so it
 is measured as non-text below: dark 4.36:1 on canvas, 3.74:1 on surface,
 3.45:1 on surface-2 (all ≥ 3:1; it would not meet 4.5:1 as text, which is
-why no text uses it). Legal term-card gradient mixes (16% tint over
-surface) also pass for text: worst measured is muted 4.89:1 on the
-accent-tinted mix.
+why no text uses it). All legal cards (features, terms-in-brief,
+decision) use `.app-card-gradient`, covered by the surface-2/tint-stop
+rows above.
 
 Non-text pairs (WCAG 1.4.11 requires at least 3:1 for UI component boundaries
 and focus indicators):
