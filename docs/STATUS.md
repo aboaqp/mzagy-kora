@@ -1,12 +1,12 @@
 # STATUS
 
-Last updated: 2026-12-11 by: agent (M0 polish side task)
+Last updated: 2026-12-12 by: agent (M0 polish final round)
 
 ## Current state
 - Active phase: none
 - Phases complete: 2 / 11
 - Probe P0: RUN 2026-12-11 (owner-run, completed GW14) — all 8 endpoints status=200 content-type=application/json. Bodies/shapes NOT captured (by design); response shapes and fields remain UNVERIFIED. See "P0 probe evidence" below.
-- Project stage: M0 foundation shell built (bilingual ar RTL default / en LTR, themes, 5 placeholder pages, legal page, PWA shell). No FPL data, no proxy, no Dexie in M0.
+- Project stage: M0 foundation shell built (bilingual ar RTL default / en LTR, dark-only theme, 5 placeholder pages, legal page, PWA shell, Formation M logo). No FPL data, no proxy, no Dexie in M0.
 - Next action: start R and M1 in separate sessions (M1 mocks/provisional only; shapes still UNVERIFIED — no live data path or UI beyond team ID + nickname until verified).
 
 ## P0 probe evidence
@@ -31,7 +31,7 @@ Allowed values: NOT STARTED | IN PROGRESS | DONE | BLOCKED
 |---|---|---|---|---|
 | P0 probe | DONE | none | 2026-12-11 | Owner-run probe received: 8/8 endpoints 200 application/json (completed GW14). Shapes/fields NOT verified (bodies not captured). |
 | R rules 2026-27 | NOT STARTED | none (start in parallel with M1) | | Official 2026/27 sources only |
-| M0 foundation | DONE | none | 2026-12-11 | Breakpoint md (768px). typecheck/lint/test/build all pass (30 tests at M0 completion; 37 passed / 11 files after polish 3315a34). REQ-012 M1 part pending. |
+| M0 foundation | DONE | none | 2026-12-11 | Breakpoint md (768px). typecheck/lint/test/build all pass (30 tests at M0 completion; 37 passed / 11 files after polish 3315a34; 45 passed / 11 files at 6c17e99). REQ-012 M1 part pending. |
 | M1 FPL teams and data path | NOT STARTED | M0 done | | Probe preferred, not required. fixtures route per D-40 (approved, built here). |
 | M2 groups and dashboard | NOT STARTED | M1 done and D-34 shape verified | | Dexie v2 |
 | M3 gameweek view | NOT STARTED | M2 done and picks and live fields verified; rules/2026-27.json has autoSubs.rule and captain.multiplier with status verified | | |
@@ -44,6 +44,8 @@ Allowed values: NOT STARTED | IN PROGRESS | DONE | BLOCKED
 ## Owner decisions pending
 
 - [x] P0: probe output received 2026-12-11 (owner-run, completed GW14): 8/8 endpoints status=200 content-type=application/json (status codes, content types, paths only; no bodies). Response shapes/fields still UNVERIFIED.
+
+- [ ] REQ-017 acceptance-text amendment: proposed wording "Dark theme meets WCAG 2.2 AA; contrast recorded in ACCESSIBILITY.md" — pending owner to record (dark-only per owner decision 2026-12-12; light theme retired; current criteria text still says "Dark and light themes meet WCAG 2.2 AA; contrast recorded in ACCESSIBILITY.md").
 
 - [x] D-40: fixtures placement FINAL (2026-12-10). Built in M1. Shape still UNVERIFIED.
   - Decision: approved (choice delegated by owner; recommendation adopted)
@@ -88,32 +90,27 @@ None recorded for technical work. Open owner decision:
 ## Last agent report
 
 ```
-Phase: M0 polish round 2 (Neon Stadium flair)
-Gate check: PASS (automated + owner visual layout check; aesthetic flair iteration in this round, final visual acceptance on owner recheck)
+Phase: M0 polish final round (A3 logo + visible nav labels + dark-only theme)
+Gate check: PASS (owner decisions applied; final visual acceptance pending owner recheck)
 Commands:
   typecheck: PASS (tsc --noEmit, 0 errors)
   lint:      PASS (eslint ., 0 problems)
-  test:      PASS (vitest run, 11 files, 43 passed / 0 failed)
-  build:     PASS (vite build; PWA generateSW precache 15 entries, 870.25 KiB)
+  test:      PASS (vitest run, 11 files, 45 passed / 0 failed)
+  build:     PASS (vite build; PWA generateSW precache 15 entries, 876.78 KiB)
 Requirements:
   REQ-012: NOT VERIFIED (unchanged; saved-teams part still M1)
-  REQ-015: DONE (unchanged; logical utilities only, no new strings)
-  REQ-016: DONE (unchanged; ar/en key parity untouched)
-  REQ-017: DONE (neon pairs measured in ACCESSIBILITY.md; min text 4.97:1, min non-text 4.69:1)
+  REQ-015: DONE (logical utilities only; no new strings in final rounds)
+  REQ-016: DONE (ar/en key parity untouched)
+  REQ-017: NOT VERIFIED (dark-only per owner decision 2026-12-12; light theme retired; acceptance-text amendment pending - see Owner decisions pending)
   REQ-018: NOT VERIFIED (unchanged; real-browser install/offline deferred to M8)
-  REQ-019: DONE (unchanged; legal visuals only, text preserved)
-  REQ-020: DONE (unchanged; PWA PNG icons untouched)
-  REQ-048: DONE (no dead buttons added)
-  REQ-049: DONE (unchanged; no login/account wording added)
+  REQ-019: DONE (legal page incl. localized back link; text preserved)
+  REQ-020: DONE (Formation M logo A3 installed: public/logo.svg + regenerated PNGs, ad18082)
+  REQ-048: DONE (header has only the working language button; no dead buttons)
+  REQ-049: DONE (no login/account wording added)
 Files changed:
-  src/index.css (neon tokens, page-enter keyframes, reduced-motion off switch)
-  src/components/AppShell.tsx (glow layer, duotone active nav, page-enter wrapper, press/lift)
-  src/components/icons/ (duotone secondary strokes + NavIcons.test.tsx duotone cases)
-  src/pages/PlaceholderPage.tsx, LegalPage.tsx, NotFoundPage.tsx (card top accents, pitch motif, motion)
-  src/theme/contrast.test.ts (neon text/non-text pairs)
-  ACCESSIBILITY.md (neon palette hexes + measured ratios + icons/flair section)
-  docs/STATUS.md (E-09 metadata, E-10 gate record, this report)
+  Cumulative 655ad33..6c17e99: polish round 3, owner-feedback fixes, A3 logo installs, visible nav labels, dark-only theme (see git log)
+  This hygiene fix: docs/STATUS.md only (this report + metadata; no code change)
 Stopped at: none.
 Owner visual check (pre-flair, recorded verbatim): "site opens correctly, text/layout correct, nothing misaligned."
-Design: Neon Stadium controlled vibrancy - navy+lime kept; neon-a #22D3EE/#0E7490, neon-b #F472B6/#BE185D, deep #155E75/#9D174D (see ACCESSIBILITY.md). Pitch motif decorative only, M3 pitch not built.
+Carried notes: dark-only mins - text 6.23:1, non-text 4.69:1 (ACCESSIBILITY.md); proposed FACTS.md update for owner to record: probe result received 2026-12-11 (8/8 200 application/json, GW14), shapes/fields still UNVERIFIED.
 ```
