@@ -49,7 +49,14 @@ export function createDexieTeamsRepository(
     },
     async removeTeam(teamId: number): Promise<void> {
       // Local-only delete: this repository never performs network requests.
-      await db.teams.delete(teamId);
+      // M2 choice (reported, not in DECISIONS.md): removing a team also
+      // removes its group memberships in the same transaction, so no
+      // group ever references a team that is no longer saved. Groups
+      // themselves and other teams' memberships are untouched.
+      await db.transaction('rw', db.teams, db.groupTeams, async () => {
+        await db.teams.delete(teamId);
+        await db.groupTeams.where('teamId').equals(teamId).delete();
+      });
     },
     async getPreference(key: string): Promise<string | undefined> {
       const record = await db.preferences.get(key);

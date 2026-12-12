@@ -20,20 +20,23 @@ afterEach(async () => {
   }
 });
 
-describe('Dexie v1 schema', () => {
-  it('opens a fresh database named mzagy-kora at version 1 (version 1 has no earlier version to upgrade from)', async () => {
+describe('Dexie v2 schema (M2, D-29)', () => {
+  it('opens a fresh database named mzagy-kora at version 2', async () => {
     const db = freshDb('mzagy-kora');
     await db.open();
-    expect(db.verno).toBe(1);
+    expect(db.verno).toBe(2);
     expect(db.name).toBe('mzagy-kora');
   });
 
-  it('has a teams table keyed by teamId with an updatedAt index and a preferences table keyed by key', async () => {
+  it('keeps the v1 teams/preferences stores and adds groups, groupTeams and publicLeagues', async () => {
     const db = freshDb('mzagy-kora-schema');
     await db.open();
 
     expect(db.tables.map((table) => table.name).sort()).toEqual([
+      'groupTeams',
+      'groups',
       'preferences',
+      'publicLeagues',
       'teams',
     ]);
 
@@ -46,10 +49,28 @@ describe('Dexie v1 schema', () => {
 
     const preferencesSchema = db.preferences.schema;
     expect(preferencesSchema.primKey.keyPath).toBe('key');
+
+    const groupsSchema = db.groups.schema;
+    expect(groupsSchema.primKey.keyPath).toBe('id');
+    expect(groupsSchema.primKey.auto).toBe(true);
+    expect(
+      groupsSchema.indexes.map((index) => index.keyPath),
+    ).toContain('name');
+
+    const groupTeamsSchema = db.groupTeams.schema;
+    expect(groupTeamsSchema.primKey.keyPath).toEqual(['groupId', 'teamId']);
+    expect(groupTeamsSchema.primKey.auto).toBe(false);
+    expect(
+      groupTeamsSchema.indexes.map((index) => index.keyPath),
+    ).toEqual(expect.arrayContaining(['teamId']));
+
+    const publicLeaguesSchema = db.publicLeagues.schema;
+    expect(publicLeaguesSchema.primKey.keyPath).toBe('leagueId');
+    expect(publicLeaguesSchema.primKey.auto).toBe(false);
   });
 });
 
-describe('teams repository CRUD against Dexie v1', () => {
+describe('teams repository CRUD (v1 teams store unchanged in v2)', () => {
   it('creates, reads, renames, lists and deletes teams keeping createdAt/updatedAt', async () => {
     const db = freshDb('mzagy-kora-crud');
     const repository = createDexieTeamsRepository(db);

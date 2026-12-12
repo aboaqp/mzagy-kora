@@ -1,4 +1,4 @@
-# DATA_CONTRACT — MZAGY KORA (M1)
+# DATA_CONTRACT — MZAGY KORA (M1 + M2 leagues route)
 
 Same-origin proxy: Cloudflare Pages Functions catch-all under `functions/api/`
 (`functions/api/[[path]].ts`), mounted at `/api/*`. Upstream base:
@@ -7,13 +7,17 @@ client path upstream: it rebuilds the upstream URL from validated segments.
 
 ## Verification status
 
-Every route below is **UNVERIFIED**. Source: P0 probe, owner-run
-2026-12-11 (completed gameweek 14) — all 8 probed endpoints returned
-status 200 with content-type `application/json`. No response bodies or
-shapes were captured (by design), so no field of any response is verified.
+Every route below except `leagues-classic/{leagueId}/standings/` is
+**UNVERIFIED**. Source: P0 probe, owner-run 2026-12-11 (completed
+gameweek 14) — all 8 probed endpoints returned status 200 with
+content-type `application/json`. No response bodies or shapes were
+captured (by design), so no field of those responses is verified.
 M1 therefore ships provisional zod schemas (see "Schema" column), builds
 and tests the proxy and add flow against mocks only, makes no live FPL
-calls, and shows no UI field beyond team ID + nickname.
+calls, and shows no UI field beyond team ID + nickname. The M2 leagues
+route is the exception: its shape is VERIFIED (D-34, owner-run probe v2,
+league 83, pages 1–5, 2026-12-12 — see "leagues-classic standings"
+below), so its zod schema is built from that recorded structure.
 
 Update (owner preview smoke, after demo-range fix `60a6bd5`): the deployed
 Pages Function and the real-mode entry add-flow were live-verified by the
@@ -53,11 +57,12 @@ is passed through. Non-2xx responses are never cached.
 | `entry/{id}/transfers/` | `id` as above | 900 s | `entryTransfersSchema` (provisional) | UNVERIFIED (P0: 200 application/json, body not captured) |
 | `event/{gw}/live/` | `gw` integer 1..38 | 60 s | `liveSchema` (provisional) | UNVERIFIED (P0: 200 application/json, body not captured) |
 | `fixtures/` and `fixtures/?event={gw}` | optional single `event` param, integer 1..38; any other/duplicated param → 404. Approved for M1 by D-40; **no fixtures UI in M1** | 3600 s | `fixturesSchema` (provisional) | UNVERIFIED (P0: 200 application/json for both forms, body not captured) |
+| `leagues-classic/{leagueId}/standings/` | `leagueId` digits only, integer 1..2147483647 (leading zeros normalised); optional `page_standings` integer 1..5 — outside 1..5 (0, 6, non-integer) → 404 `not_found` with no upstream request; any extra query parameter is DROPPED before upstream (M2 choice); repeated `page_standings` uses the first value, the rest are dropped; absent `page_standings` uses the upstream default page. Added in M2 per D-34 | 900 s | `leagueStandingsSchema` (+ `leagueSchema`, `leagueStandingsEntrySchema`) — VERIFIED shape, see below | VERIFIED shape (owner-run probe v2, league 83, pages 1–5, all 200 application/json, 2026-12-12; D-34 recording in the section below) |
 
-Not allowed in M1 (return 404, no upstream request): `leagues-classic/`
-(M2, D-34) and `dream-team/` (M7, D-35), and every other path.
+Not allowed (return 404, no upstream request): `dream-team/`
+(M7, D-35), and every other path.
 
-## leagues-classic standings — verified structure (D-34 source recorded; not yet routable)
+## leagues-classic standings — verified structure and M2 route (D-34)
 
 Verification source: owner-run probe v2 (`scripts/probe-league.ts`, never
 agent-run), league 83, pages 1–5, all 200 `application/json`, 2026-12-12.
@@ -86,10 +91,35 @@ Caveats: league fields observed `null` in this sample (`admin_entry`,
 `cup_league`, `max_entries`, `rank`; `club_badge_src` null|string across
 entries) may be non-null in other leagues — types above are this probe's
 observations, not guarantees. `last_updated_data` type/shape was not
-probed (top-level presence only). This records the shape for M2 only: the
-route is NOT YET ROUTABLE — `leagues-classic/` remains outside the M1
-proxy allowlist (404); the allowlist entry, TTL 900, and zod schema land
-in M2.
+probed (top-level presence only). `new_entries` entry internals were
+unprobed (only its `{has_next, page, results}` object keys observed).
+
+Route (implemented in M2):
+
+- Path: `leagues-classic/{leagueId}/standings/` under `/api/`, rebuilt
+  from validated segments like every other route (D-34).
+- Validation: `leagueId` digits only, integer 1..2147483647 (leading
+  zeros normalised); `page_standings` optional, integer 1..5. A page
+  outside 1..5 returns 404 `not_found` with no upstream request.
+- Query handling: `page_standings` is the ONLY query parameter sent
+  upstream. Any extra query parameter is dropped before the upstream
+  call (never forwarded, never an error). A repeated `page_standings`
+  uses the first value and drops the rest (M2 choice). Absent
+  `page_standings` requests the upstream default page.
+- TTL: 900 s (`Cache-Control: public, s-maxage=900` on success).
+- Zod schema: `leagueStandingsSchema` in `src/data/schemas.ts`
+  (with `leagueSchema` and `leagueStandingsEntrySchema`). Entry is the
+  observed 9-key union with `club_badge_src` null|string (tolerated,
+  not rendered in M2); league `admin_entry` / `cup_league` /
+  `max_entries` / `rank` are nullable-optional as sampled;
+  `total_pages` is absent and never expected — paging uses
+  `standings.has_next` with the D-34 cap of 5.
+- Error codes: the general list above (`not_found`,
+  `private_or_unavailable`, `rate_limited`, `unavailable_source`,
+  `method_not_allowed`).
+- Verification source: owner-run probe v2 (`scripts/probe-league.ts`,
+  never agent-run), league 83, pages 1–5, all 200 `application/json`,
+  2026-12-12 (D-34 recording). `dream-team/` stays out (M7, D-35).
 
 ## Method handling
 
@@ -158,11 +188,47 @@ URL keeps the allowlist authoritative either way.)
   and normalised** (`000123` → 123; `000` → out_of_range) — M1 choice,
   tested in `src/teams/parseTeamId.test.ts`.
 - Nickname: optional, trimmed, max 40 code points; blank → null.
+- Groups (M2, local only): Dexie v2 `groups` (auto `id`, `name`,
+  timestamps, index `name`) and `groupTeams` (compound primary key
+  `[groupId+teamId]`, `createdAt`, index `teamId`). Creating, renaming,
+  deleting groups and assigning/unassigning teams are local IndexedDB
+  writes only — no FPL request is ever made for a group (D-18/D-19).
+  Group names: trimmed, 1–40 code points, unique on a comparison key of
+  the trimmed name lowercased with `toLowerCase()` (Latin letters
+  case-insensitive; Arabic compares exactly — rule stated in
+  `src/groups/groupName.ts`). Deleting a group removes the group and
+  its memberships only; removing a team also removes its memberships
+  (M2 choice, transactional in the teams repository).
+- Public leagues (M2, D-34): Dexie v2 `publicLeagues` (`leagueId` PK,
+  optional cached `name` from `league.name` when standings are fetched,
+  timestamps). Add flow is validate-before-save like teams: parse with
+  the M1 numeric parser (no demo-range logic — league IDs are not team
+  IDs), reject local duplicates, fetch standings page 1 via
+  `fetchLeagueStandings`, then save. Standings pages themselves are
+  not stored locally; they are fetched through the proxy and validated
+  with `leagueStandingsSchema` before use.
 
 ## UI fields depending on UNVERIFIED data
 
-None. M1 UI shows only the numeric team ID and the local nickname (plus
-locally generated `createdAt`), exactly because every upstream field —
-including the official team `name` in `entry/{id}/` — is UNVERIFIED. The
-provisional `entrySchema` accepts an optional `name`, but no screen
-renders it; official team names stay hidden until the shape is verified.
+M1 regime unchanged for teams: the Teams UI shows only the numeric team
+ID and the local nickname (plus locally generated `createdAt`), exactly
+because every upstream field — including the official team `name` in
+`entry/{id}/` — is UNVERIFIED. The provisional `entrySchema` accepts an
+optional `name`, but no screen renders it; official team names stay
+hidden until the shape is verified.
+
+M2 fallbacks for UNVERIFIED fields (fields are never guessed):
+
+- Dashboard overall-points aggregate: the overall-points field in
+  `entry/{id}/` is UNVERIFIED, so the aggregate shows "Not available
+  yet" and no sum is computed in the DOM. The pure aggregation
+  (`src/dashboard/aggregate.ts`) is unit-tested with hand-calculated
+  fixtures behind this gate and is not wired to any production field.
+- Dashboard round state: round-state fields in `bootstrap-static/` are
+  UNVERIFIED, so the dashboard shows "Round state unavailable" and
+  never derives a state from dates. "Live" can appear only from an
+  explicitly verified source flag (`src/dashboard/roundState.ts`);
+  production passes no such source.
+- Public-league standings ARE verified (D-34) and are rendered from
+  `leagueStandingsSchema`, except `club_badge_src`, which the schema
+  tolerates but M2 does not render (no badge images this phase).

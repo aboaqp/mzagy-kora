@@ -24,10 +24,10 @@ Status values: TODO | DONE | BLOCKED (reason) | NOT VERIFIED (reason). Only the 
 | REQ-018 | PWA installable; service worker caches the shell only; prompt to reload on update | M0 | NOT VERIFIED (M0 evidence done: manifest tests, shell-only precache, update-prompt tests, preview HTTP 200; real-browser install/offline-reload deferred to M8) |
 | REQ-019 | Bilingual disclaimer and privacy text; contact via mailto button (address not displayed as page text) | M0 | DONE |
 | REQ-020 | Original logo and icons (192, 512, maskable 512, apple-touch 180); no FPL, club, or player assets | M0 | DONE |
-| REQ-021 | Groups many-to-many; deleting a group never deletes teams | M2 | TODO |
-| REQ-022 | Dashboard filter by all teams or one group; aggregate labelled "not an FPL league"; partial aggregates shown as partial | M2 | TODO |
-| REQ-023 | Public FPL leagues in a separate section, shown "not enabled" until D-34 is verified | M2 | TODO |
-| REQ-024 | "Live, provisional" only when round state is confirmed live (D-20, D-21) | M2, M3 | TODO |
+| REQ-021 | Groups many-to-many; deleting a group never deletes teams | M2 | DONE |
+| REQ-022 | Dashboard filter by all teams or one group; aggregate labelled "not an FPL league"; partial aggregates shown as partial | M2 | NOT VERIFIED (filter via URL search params and aggregate label DONE in M2; overall-points field in entry/{id}/ remains UNVERIFIED so the production aggregate shows "Not available yet" with no sum and no production partial totals — partial logic is unit-tested with hand-calculated fixtures behind the gate) |
+| REQ-023 | Public FPL leagues in a separate section, shown "not enabled" until D-34 is verified | M2 | DONE (D-34 verified 2026-12-12, owner-run probe v2 league 83 pages 1-5; separate labelled section built in M2 with proxy route TTL 900 and verified zod schema) |
+| REQ-024 | "Live, provisional" only when round state is confirmed live (D-20, D-21) | M2, M3 | NOT VERIFIED (round-state fields in bootstrap-static/ remain UNVERIFIED; M2 UI shows "Round state unavailable" and never shows live — confirmed-live display remains unverified until a verified source flag exists) |
 | REQ-025 | Gameweek view in list and pitch, from one model; goalkeeper at bottom in both directions; pitch not mirrored | M3 | TODO |
 | REQ-026 | Captain multiplier counted once (×2 or ×3, shown as text); gross, transfer cost, and net labelled | M3 | TODO |
 | REQ-027 | Auto-substitution tests with hand-calculated expected values | M3 | TODO |
@@ -39,7 +39,7 @@ Status values: TODO | DONE | BLOCKED (reason) | NOT VERIFIED (reason). Only the 
 | REQ-033 | Drafts are local; a static test confirms no FPL write path | M5 | TODO |
 | REQ-034 | Free Hit baseline excludes temporary Free Hit transfers; Wildcard transfers kept; mismatch and missing data fall back to labelled manual baseline | M5 | BLOCKED (transfers event field UNVERIFIED — M1/M5 API verification pending; Free Hit chip verified in phase R chips.list) |
 | REQ-035 | Selling price from the verified rule, or manual entry labelled "manual" | M5 | BLOCKED (M5 implementation pending; sellingPrice.rule verified in phase R) |
-| REQ-036 | Dexie v2 and v3 upgrades keep existing data, with tests | M2, M5 | TODO |
+| REQ-036 | Dexie v2 and v3 upgrades keep existing data, with tests | M2, M5 | NOT VERIFIED (M2 part DONE: seeded-v1 -> v2 upgrade keeps teams/preferences unchanged with new tables present, tested on real fake-indexeddb; v3 part pending M5) |
 | REQ-037 | Backup export with schemaVersion, checksum, and local data only | M6 | TODO |
 | REQ-038 | Backup import: 5 MB limit, zod validation, checksum check, preview, merge or atomic replace | M6 | TODO |
 | REQ-039 | Comparison shows only metrics with verified definitions and labelled freshness | M6 | TODO |

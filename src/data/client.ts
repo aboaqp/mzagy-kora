@@ -1,5 +1,10 @@
 import type { z } from 'zod';
-import { entrySchema, type Entry } from './schemas';
+import {
+  entrySchema,
+  leagueStandingsSchema,
+  type Entry,
+  type LeagueStandings,
+} from './schemas';
 
 export type ProxyErrorCode =
   | 'not_found'
@@ -122,4 +127,19 @@ export function fetchEntry(
   fetchImpl: typeof fetch = fetch,
 ): Promise<Entry> {
   return fetchValidated(`/api/entry/${teamId}/`, entrySchema, fetchImpl);
+}
+
+// Public league standings (D-34, verified shape). page_standings is the
+// only query parameter ever sent; the proxy enforces the 1..5 cap and
+// returns 404 not_found outside it.
+export function fetchLeagueStandings(
+  leagueId: number,
+  page: number,
+  fetchImpl: typeof fetch = fetch,
+): Promise<LeagueStandings> {
+  return fetchValidated(
+    `/api/leagues-classic/${leagueId}/standings/?page_standings=${page}`,
+    leagueStandingsSchema,
+    fetchImpl,
+  );
 }

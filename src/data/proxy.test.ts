@@ -98,6 +98,12 @@ describe('proxy allowlist', () => {
     ['event/14/live/', 'event/14/live/', 60],
     ['fixtures/', 'fixtures/', 3600],
     ['fixtures/?event=14', 'fixtures/?event=14', 3600],
+    ['leagues-classic/83/standings/', 'leagues-classic/83/standings/', 900],
+    [
+      'leagues-classic/83/standings/?page_standings=3',
+      'leagues-classic/83/standings/?page_standings=3',
+      900,
+    ],
   ])('reaches the mocked upstream for %s', async (path, upstream, ttl) => {
     const { calls, fetchImpl } = recordingFetch(() => jsonResponse({ ok: true }));
     const handler = createProxyHandler({ fetchImpl, cache: null, sleep: noSleep });
@@ -117,7 +123,6 @@ describe('proxy allowlist', () => {
   });
 
   it.each([
-    'leagues-classic/1/standings/',
     'dream-team/14/',
     'entry/abc/',
     'entry/0/',
@@ -167,6 +172,163 @@ describe('proxy allowlist', () => {
     `${BASE}/api/entry\\123\\`,
     `${BASE}/api/entry/%31%32%33/`,
     `${BASE}/api/entry/123/%2e%2e/`,
+  ])('rejects traversal variant %s before matching', async (url) => {
+    const { calls, fetchImpl } = recordingFetch(() => jsonResponse({ ok: true }));
+    const handler = createProxyHandler({ fetchImpl, cache: null, sleep: noSleep });
+
+    const response = await handler(fakeRequest(url));
+
+    expect(response.status).toBe(404);
+    await expect(response.json()).resolves.toEqual({ error: 'not_found' });
+    expect(calls).toHaveLength(0);
+  });
+});
+
+describe('proxy leagues-classic standings route (D-34, TTL 900)', () => {
+  it.each([1, 2, 3, 4, 5])(
+    'forwards page_standings=%s upstream with TTL 900',
+    async (page) => {
+      const { calls, fetchImpl } = recordingFetch(() =>
+        jsonResponse({ ok: true }),
+      );
+      const handler = createProxyHandler({
+        fetchImpl,
+        cache: null,
+        sleep: noSleep,
+      });
+
+      const response = await handler(
+        fakeRequest(
+          `${BASE}/api/leagues-classic/83/standings/?page_standings=${page}`,
+        ),
+      );
+
+      expect(response.status).toBe(200);
+      expect(response.headers.get('Cache-Control')).toBe('public, s-maxage=900');
+      expect(calls).toHaveLength(1);
+      expect(calls[0]?.url).toBe(
+        `https://fantasy.premierleague.com/api/leagues-classic/83/standings/?page_standings=${page}`,
+      );
+    },
+  );
+
+  it.each(['0', '6', '39', 'abc', '1.5', '-1', '', '2147483648'])(
+    'returns 404 not_found for out-of-range page_standings=%s with no upstream request',
+    async (page) => {
+      const { calls, fetchImpl } = recordingFetch(() =>
+        jsonResponse({ ok: true }),
+      );
+      const handler = createProxyHandler({
+        fetchImpl,
+        cache: null,
+        sleep: noSleep,
+      });
+
+      const response = await handler(
+        fakeRequest(
+          `${BASE}/api/leagues-classic/83/standings/?page_standings=${page}`,
+        ),
+      );
+
+      expect(response.status).toBe(404);
+      await expect(response.json()).resolves.toEqual({ error: 'not_found' });
+      expect(calls).toHaveLength(0);
+    },
+  );
+
+  it('returns 404 for page 0 and page 6 explicitly (D-34 cap 1..5)', async () => {
+    const { calls, fetchImpl } = recordingFetch(() => jsonResponse({ ok: true }));
+    const handler = createProxyHandler({ fetchImpl, cache: null, sleep: noSleep });
+    for (const page of [0, 6]) {
+      const response = await handler(
+        fakeRequest(
+          `${BASE}/api/leagues-classic/83/standings/?page_standings=${page}`,
+        ),
+      );
+      expect(response.status).toBe(404);
+    }
+    expect(calls).toHaveLength(0);
+  });
+
+  it('drops every extra query parameter before the upstream call', async () => {
+    const { calls, fetchImpl } = recordingFetch(() => jsonResponse({ ok: true }));
+    const handler = createProxyHandler({ fetchImpl, cache: null, sleep: noSleep });
+
+    const withExtras = await handler(
+      fakeRequest(
+        `${BASE}/api/leagues-classic/83/standings/?page_standings=2&foo=bar&event=3&league=9`,
+      ),
+    );
+    expect(withExtras.status).toBe(200);
+    expect(calls[0]?.url).toBe(
+      'https://fantasy.premierleague.com/api/leagues-classic/83/standings/?page_standings=2',
+    );
+
+    const onlyExtras = await handler(
+      fakeRequest(`${BASE}/api/leagues-classic/83/standings/?foo=bar`),
+    );
+    expect(onlyExtras.status).toBe(200);
+    expect(calls[1]?.url).toBe(
+      'https://fantasy.premierleague.com/api/leagues-classic/83/standings/',
+    );
+  });
+
+  it('uses the first page_standings value when the parameter is repeated', async () => {
+    const { calls, fetchImpl } = recordingFetch(() => jsonResponse({ ok: true }));
+    const handler = createProxyHandler({ fetchImpl, cache: null, sleep: noSleep });
+
+    const response = await handler(
+      fakeRequest(
+        `${BASE}/api/leagues-classic/83/standings/?page_standings=2&page_standings=5`,
+      ),
+    );
+
+    expect(response.status).toBe(200);
+    expect(calls[0]?.url).toBe(
+      'https://fantasy.premierleague.com/api/leagues-classic/83/standings/?page_standings=2',
+    );
+  });
+
+  it('normalises a leading-zero page and league id like other id segments', async () => {
+    const { calls, fetchImpl } = recordingFetch(() => jsonResponse({ ok: true }));
+    const handler = createProxyHandler({ fetchImpl, cache: null, sleep: noSleep });
+
+    const response = await handler(
+      fakeRequest(
+        `${BASE}/api/leagues-classic/0083/standings/?page_standings=01`,
+      ),
+    );
+
+    expect(response.status).toBe(200);
+    expect(calls[0]?.url).toBe(
+      'https://fantasy.premierleague.com/api/leagues-classic/83/standings/?page_standings=1',
+    );
+  });
+
+  it.each([
+    'leagues-classic/0/standings/',
+    'leagues-classic/abc/standings/',
+    'leagues-classic/2147483648/standings/',
+    'leagues-classic/83/',
+    'leagues-classic/83/standings/extra/',
+    'leagues-classic/83/other/',
+  ])('returns 404 with no upstream request for %s', async (path) => {
+    const { calls, fetchImpl } = recordingFetch(() => jsonResponse({ ok: true }));
+    const handler = createProxyHandler({ fetchImpl, cache: null, sleep: noSleep });
+
+    const response = await handler(fakeRequest(`${BASE}/api/${path}`));
+
+    expect(response.status).toBe(404);
+    await expect(response.json()).resolves.toEqual({ error: 'not_found' });
+    expect(calls).toHaveLength(0);
+  });
+
+  it.each([
+    `${BASE}/api/leagues-classic/../entry/1/`,
+    `${BASE}/api/leagues-classic/%2e%2e/entry/1/`,
+    `${BASE}/api//leagues-classic/83/standings/`,
+    `${BASE}/api/leagues-classic/83/%2e%2e/standings/`,
+    `${BASE}/api/leagues-classic\\83\\standings\\`,
   ])('rejects traversal variant %s before matching', async (url) => {
     const { calls, fetchImpl } = recordingFetch(() => jsonResponse({ ok: true }));
     const handler = createProxyHandler({ fetchImpl, cache: null, sleep: noSleep });

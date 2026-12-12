@@ -4,8 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { stubSystemPreference } from '../test/match-media';
 import { renderApp } from '../test/render-app';
 
+// M2 builds the dashboard (/), so it is no longer a placeholder. The
+// remaining placeholder pages are planner, compare and explore.
 const placeholderCases = [
-  { path: '/', title: 'لوحة التحكم', placeholder: 'هذه الميزة لم تُبنَ بعد.' },
   { path: '/planner', title: 'المخطط', placeholder: 'هذه الميزة لم تُبنَ بعد.' },
   { path: '/compare', title: 'المقارنة', placeholder: 'هذه الميزة لم تُبنَ بعد.' },
   { path: '/explore', title: 'استكشاف', placeholder: 'هذه الميزة لم تُبنَ بعد.' },
@@ -95,7 +96,9 @@ describe('AppShell navigation', () => {
   it('has no theme button and stays dark', () => {
     window.localStorage.setItem('mzagy-theme', 'light');
     stubSystemPreference(true);
-    renderApp('/');
+    // Shell-only assertion on a placeholder page (the dashboard now
+    // legitimately contains its own form buttons).
+    renderApp('/planner');
 
     expect(document.documentElement.dataset.theme).toBe('dark');
     expect(
@@ -124,7 +127,7 @@ describe('AppShell navigation', () => {
 });
 
 describe('Placeholder pages', () => {
-  it('renders the title and not-built line on each placeholder page (M1 builds /teams, the rest stay placeholders)', () => {
+  it('renders the title and not-built line on each placeholder page (M1 built /teams, M2 built /, the rest stay placeholders)', () => {
     for (const { path, title, placeholder } of placeholderCases) {
       window.localStorage.clear();
       const { unmount } = renderApp(path);
@@ -137,7 +140,7 @@ describe('Placeholder pages', () => {
   });
 
   it('renders the decorative corner motif', () => {
-    renderApp('/');
+    renderApp('/planner');
     const motif = document.querySelector('svg[viewBox="0 0 200 200"]');
 
     expect(motif).not.toBeNull();
@@ -148,7 +151,7 @@ describe('Placeholder pages', () => {
   it('has no button without a handler on the shell', async () => {
     const user = userEvent.setup();
     stubSystemPreference(false);
-    renderApp('/');
+    renderApp('/planner');
 
     const buttons = screen.getAllByRole('button');
     expect(buttons).toHaveLength(1);

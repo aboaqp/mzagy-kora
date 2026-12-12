@@ -119,9 +119,49 @@ function parseGameweekSegment(segment: string): number | null {
   return value;
 }
 
+// D-34 page cap for leagues-classic standings (mirrors the client-side
+// constant in src/leagues/leagueStandings.ts; Pages Functions stay
+// dependency-free, so the value is duplicated deliberately).
+export const LEAGUE_STANDINGS_MAX_PAGE = 5;
+
+function parseLeaguePage(raw: string): number | null {
+  if (!/^[0-9]+$/.test(raw)) return null;
+  const value = Number(raw);
+  if (!Number.isSafeInteger(value) || value < 1 || value > LEAGUE_STANDINGS_MAX_PAGE) {
+    return null;
+  }
+  return value;
+}
+
 function matchRoute(rest: string, query: string): RouteMatch | null {
   const params = new URLSearchParams(query);
   const hasQuery = query.length > 0;
+
+  // leagues-classic/{leagueId}/standings/ (D-34, TTL 900): the only
+  // query parameter forwarded upstream is page_standings (integer
+  // 1..5; outside that range the route does not match and the handler
+  // returns 404 not_found). Any extra query parameter is DROPPED
+  // before the upstream call — never forwarded, never an error. When
+  // page_standings is repeated, the first value wins and the rest are
+  // dropped. With no page_standings the upstream default page is used.
+  const leagueMatch = /^leagues-classic\/([0-9]+)\/standings\/$/.exec(rest);
+  if (leagueMatch) {
+    const leagueId = parseIdSegment(leagueMatch[1] ?? '');
+    if (leagueId === null) return null;
+    const pageValues = params.getAll('page_standings');
+    if (pageValues.length === 0) {
+      return {
+        upstreamPath: `leagues-classic/${leagueId}/standings/`,
+        ttlSeconds: 900,
+      };
+    }
+    const page = parseLeaguePage(pageValues[0] ?? '');
+    if (page === null) return null;
+    return {
+      upstreamPath: `leagues-classic/${leagueId}/standings/?page_standings=${page}`,
+      ttlSeconds: 900,
+    };
+  }
 
   if (rest === 'fixtures/') {
     const eventValues = params.getAll('event');
