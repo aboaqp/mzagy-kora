@@ -21,9 +21,16 @@ and the official entry `name` is still never rendered); (3)
 `bootstrap-static/` events round-state booleans (`is_current`,
 `is_next`, `is_previous`, `finished`, `data_checked`) VERIFIED (same
 probe-shapes run, with the observed season pattern recorded below;
-all other bootstrap fields stay tolerated/unverified). Everything
-else keeps the M1 provisional-schema regime: mocks only in tests, no
-live FPL calls by agents, no UI on unverified fields.
+all other bootstrap fields stay tolerated/unverified); (4)
+`entry/<teamId>/event/<gw>/picks/`, `event/<gw>/live/` and
+`entry/<teamId>/history/` shapes VERIFIED (owner-run probe-gameweek,
+finished GW14, all 200 `application/json`, 2026-12-12 — see "Verified
+shapes (owner probe-gameweek, 2026-12-12)" below; teamId is recorded
+only as `<teamId>`, entry/league VALUES were never recorded anywhere,
+and the picks/live/history zod schemas remain provisional until M3
+tightens them). Everything else keeps the M1 provisional-schema
+regime: mocks only in tests, no live FPL calls by agents, no UI on
+unverified fields.
 
 Update (owner preview smoke, after demo-range fix `60a6bd5`): the deployed
 Pages Function and the real-mode entry add-flow were live-verified by the
@@ -58,10 +65,10 @@ is passed through. Non-2xx responses are never cached.
 |---|---|---|---|---|
 | `bootstrap-static/` | none; any query string → 404 | 3600 s | `bootstrapStaticSchema` (+ `bootstrapEventSchema`: per-event `id` + five round-state booleans required, rest tolerated) | Round-state fields VERIFIED (owner probe-shapes 2026-12-12; observed pattern below) — all other fields UNVERIFIED |
 | `entry/{id}/` | `id` digits only, integer 1..2147483647 (leading zeros normalised); invalid → 404 | 900 s | `entrySchema` (`id` + `summary_overall_points` finite number required; rest tolerated, `name` never rendered) | `summary_overall_points` VERIFIED (owner probe-shapes 2026-12-12) — all other fields UNVERIFIED |
-| `entry/{id}/history/` | `id` as above | 900 s | `entryHistorySchema` (provisional) | UNVERIFIED (P0: 200 application/json, body not captured) |
-| `entry/{id}/event/{gw}/picks/` | `id` as above; `gw` integer 1..38 | 900 s | `entryPicksSchema` (provisional) | UNVERIFIED (P0: 200 application/json, body not captured) |
+| `entry/{id}/history/` | `id` as above | 900 s | `entryHistorySchema` (provisional until M3 tightens it) | VERIFIED structure (owner probe-gameweek, finished GW14, 2026-12-12; see "Verified shapes (owner probe-gameweek)" below) |
+| `entry/{id}/event/{gw}/picks/` | `id` as above; `gw` integer 1..38 | 900 s | `entryPicksSchema` (provisional until M3 tightens it) | VERIFIED structure (owner probe-gameweek, finished GW14, 2026-12-12; see "Verified shapes (owner probe-gameweek)" below) |
 | `entry/{id}/transfers/` | `id` as above | 900 s | `entryTransfersSchema` (provisional) | UNVERIFIED (P0: 200 application/json, body not captured) |
-| `event/{gw}/live/` | `gw` integer 1..38 | 60 s | `liveSchema` (provisional) | UNVERIFIED (P0: 200 application/json, body not captured) |
+| `event/{gw}/live/` | `gw` integer 1..38 | 60 s | `liveSchema` (provisional until M3 tightens it) | VERIFIED structure (owner probe-gameweek, finished GW14, 2026-12-12; see "Verified shapes (owner probe-gameweek)" below) |
 | `fixtures/` and `fixtures/?event={gw}` | optional single `event` param, integer 1..38; any other/duplicated param → 404. Approved for M1 by D-40; **no fixtures UI in M1** | 3600 s | `fixturesSchema` (provisional) | UNVERIFIED (P0: 200 application/json for both forms, body not captured) |
 | `leagues-classic/{leagueId}/standings/` | `leagueId` digits only, integer 1..2147483647 (leading zeros normalised); optional `page_standings` integer 1..5 — outside 1..5 (0, 6, non-integer) → 404 `not_found` with no upstream request; any extra query parameter is DROPPED before upstream (M2 choice); repeated `page_standings` uses the first value, the rest are dropped; absent `page_standings` uses the upstream default page. Added in M2 per D-34 | 900 s | `leagueStandingsSchema` (+ `leagueSchema`, `leagueStandingsEntrySchema`) — VERIFIED shape, see below | VERIFIED shape (owner-run probe v2, league 83, pages 1–5, all 200 application/json, 2026-12-12; D-34 recording in the section below) |
 
@@ -164,6 +171,65 @@ beyond the event ids/flags the probe is designed to print.
   unavailable. On bootstrap query error or schema failure the
   dashboard keeps "Round state unavailable" and never shows "live"
   (D-21: live only from the validated `is_current` flag).
+
+## Verified shapes (owner probe-gameweek, 2026-12-12)
+
+Source: owner-run `scripts/probe-gameweek.ts <teamId> <gameweek>`
+output, finished GW14, all three endpoints 200 `application/json`,
+2026-12-12 (agents never run probe scripts; structure only — key
+names, JSON types, array lengths; the teamId is recorded here only as
+`<teamId>` and entry/league VALUES were never recorded anywhere).
+The zod schemas for these routes (`entryPicksSchema`, `liveSchema`,
+`entryHistorySchema`) remain provisional until M3 tightens them;
+nothing in this section authorizes UI on fields beyond what M3
+verifies and builds.
+
+`entry/<teamId>/event/<gw>/picks/`:
+
+- Top-level keys: `active_chip`, `automatic_subs`, `entry_history`,
+  `picks`.
+- `picks` array length 15 in the sample; item keys (types):
+  `element`: number, `element_type`: number, `position`: number,
+  `is_captain`: boolean, `is_vice_captain`: boolean,
+  `multiplier`: number.
+- `entry_history` object keys (numbers unless noted): `bank`, `event`,
+  `event_transfers`, `event_transfers_cost`, `overall_rank`,
+  `overall_rank_percentage`: string, `percentile_rank`, `points`,
+  `points_on_bench`, `rank`, `rank_sort`, `total_points`, `value`.
+
+`event/<gw>/live/`:
+
+- Top-level key: `elements` only.
+- `elements` array length 679 in the sample; item keys: `id`: number,
+  `modified`: boolean, `explain`: array, `stats`: object.
+- `stats` union (across elements) includes: `total_points`: number,
+  `played`: boolean, `minutes`: number, `goals_scored`, `assists`,
+  `bonus`, `bps`, `clean_sheets`, `goals_conceded`, `own_goals`,
+  `penalties_missed`, `penalties_saved`, `red_cards`, `yellow_cards`,
+  defence contribution stats, `can_auto_sub_in`: boolean,
+  `can_auto_sub_out`: boolean, `in_dreamteam`: boolean, and
+  string-typed `creativity`/`influence`/`threat`/`expected_*` fields.
+  (Key names/types exactly as reported by the probe output; the
+  `defence contribution` and `expected_*` groups are recorded as
+  reported groups, not expanded into invented key names.)
+
+`entry/<teamId>/history/`:
+
+- Top-level keys: `chips`, `current`, `past`.
+- `chips` array length 4 in the sample; item keys: `event`, `name`,
+  `time`.
+- `current` array length 15 in the sample; items carry the same
+  `entry_history` key set as picks above, except
+  `overall_rank_percentage` is null|string there.
+- `past` array length 1 in the sample; item keys: `rank`,
+  `rank_percentage`, `season_name`, `total_points`.
+
+Caveats: `active_chip` type unprobed (null in this sample only);
+`automatic_subs` item shape unprobed (empty array in this sample);
+entry/league VALUES never recorded anywhere (structure only, by
+probe design). Sample lengths (15 picks, 679 live elements, 4 chips,
+15 current, 1 past) describe this finished-GW14 sample only and are
+not schema constraints.
 
 ## Method handling
 
