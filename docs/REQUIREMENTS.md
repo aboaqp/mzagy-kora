@@ -4,20 +4,20 @@ Status values: TODO | DONE | BLOCKED (reason) | NOT VERIFIED (reason). Only the 
 
 | ID | Requirement | Phase | Status |
 |---|---|---|---|
-| REQ-001 | Add an FPL team by Team ID, validated through the proxy before saving | M1 | TODO |
-| REQ-002 | Duplicate team ID is an explicit error state, never a silent merge | M1 | TODO |
-| REQ-003 | Trim input and normalize Arabic-Indic digits to Western digits | M1 | TODO |
-| REQ-004 | Nickname optional, max 40 characters | M1 | TODO |
-| REQ-005 | Remove team deletes only the local record and makes no FPL call | M1 | TODO |
-| REQ-006 | Distinct states: invalid ID, not found, private, rate limited, network error, unavailable source, loading | M1 | TODO |
-| REQ-007 | Proxy allowlist: non-allowlisted paths (including traversal forms) return 404 with no upstream request | M1 | TODO |
-| REQ-008 | Proxy validates id and gw; non-GET returns 405 | M1 | TODO |
-| REQ-009 | Proxy Cache-Control matches route TTL; non-2xx responses are not cached | M1 | TODO |
-| REQ-010 | Proxy rate limit 60 per minute per IP, concurrency cap 4, retries per D-31 | M1 | TODO |
-| REQ-011 | Proxy never forwards cookies, auth headers, or client IP; never sends CORS headers; never returns upstream bodies | M1 | TODO |
-| REQ-012 | Offline: shell and saved teams work; cached data is never labelled live | M0, M1 | NOT VERIFIED (M0 shell part done; saved-teams part is M1) |
-| REQ-013 | Dexie v1 with createdAt and updatedAt on records; preferences moved from localStorage | M1 | TODO |
-| REQ-014 | Real data and DEMO data are never silently mixed; DEMO badge only in demo mode | M1 | TODO |
+| REQ-001 | Add an FPL team by Team ID, validated through the proxy before saving | M1 | DONE |
+| REQ-002 | Duplicate team ID is an explicit error state, never a silent merge | M1 | DONE |
+| REQ-003 | Trim input and normalize Arabic-Indic digits to Western digits | M1 | DONE |
+| REQ-004 | Nickname optional, max 40 characters | M1 | DONE |
+| REQ-005 | Remove team deletes only the local record and makes no FPL call | M1 | DONE |
+| REQ-006 | Distinct states: invalid ID, not found, private, rate limited, network error, unavailable source, loading | M1 | DONE |
+| REQ-007 | Proxy allowlist: non-allowlisted paths (including traversal forms) return 404 with no upstream request | M1 | DONE |
+| REQ-008 | Proxy validates id and gw; non-GET returns 405 | M1 | DONE |
+| REQ-009 | Proxy Cache-Control matches route TTL; non-2xx responses are not cached | M1 | DONE |
+| REQ-010 | Proxy rate limit 60 per minute per IP, concurrency cap 4, retries per D-31 | M1 | DONE |
+| REQ-011 | Proxy never forwards cookies, auth headers, or client IP; never sends CORS headers; never returns upstream bodies | M1 | DONE |
+| REQ-012 | Offline: shell and saved teams work; cached data is never labelled live | M0, M1 | NOT VERIFIED (M1 part done and tested: saved teams render from Dexie with zero network calls and no live label exists in M1 UI; real-browser offline evidence deferred to M8) |
+| REQ-013 | Dexie v1 with createdAt and updatedAt on records; preferences moved from localStorage | M1 | NOT VERIFIED (Dexie v1 teams+preferences with createdAt/updatedAt done and tested; data-mode preference stored in Dexie; locale preference still in localStorage — migration not done in M1) |
+| REQ-014 | Real data and DEMO data are never silently mixed; DEMO badge only in demo mode | M1 | DONE |
 | REQ-015 | RTL (Arabic) and LTR (English) on shell, nav order, and technical values | M0 | DONE |
 | REQ-016 | i18n key parity between ar and en; no hard-coded UI strings | M0 | DONE |
 | REQ-017 | Dark and light themes meet WCAG 2.2 AA; contrast recorded in ACCESSIBILITY.md | M0 | NOT VERIFIED (dark-only per owner decision 2026-12-12; light theme retired; acceptance-text amendment pending) |

@@ -1,13 +1,13 @@
 # STATUS
 
-Last updated: 2026-12-12 by: agent (Phase R session)
+Last updated: 2026-12-12 by: agent (Phase M1 builder session)
 
 ## Current state
-- Active phase: none
+- Active phase: M1 (builder implementation complete, awaiting fixer verification)
 - Phases complete: 3 / 11
 - Probe P0: RUN 2026-12-11 (owner-run, completed GW14) — all 8 endpoints status=200 content-type=application/json. Bodies/shapes NOT captured (by design); response shapes and fields remain UNVERIFIED. See "P0 probe evidence" below.
 - Project stage: M0 foundation shell built (bilingual ar RTL default / en LTR, dark-only theme, 5 placeholder pages, legal page, PWA shell, Formation M logo). No FPL data, no proxy, no Dexie in M0.
-- Next action: start M1 in a separate session (mocks/provisional only; shapes still UNVERIFIED — no live data path or UI beyond team ID + nickname until verified).
+- Next action: fixer verification of M1 (builder round complete, mocks/provisional only; shapes still UNVERIFIED — no live data path or UI beyond team ID + nickname until verified).
 
 ## P0 probe evidence
 
@@ -32,7 +32,7 @@ Allowed values: NOT STARTED | IN PROGRESS | DONE | BLOCKED
 | P0 probe | DONE | none | 2026-12-11 | Owner-run probe received: 8/8 endpoints 200 application/json (completed GW14). Shapes/fields NOT verified (bodies not captured). |
 | R rules 2026-27 | DONE | none (start in parallel with M1) | 2026-12-12 | Delivered `rules/2026-27.json` + 9 snapshots (all HTTP 200, sha256 in `rules/snapshots/index.json`) + `rules/README.md` + offline `scripts/verify-rules.ts` (PASS). All 15 required fields verified. Added: `transfers.maxPerGameweekWithoutChip` verified (20); `chips.firstHalfDeadline` conflict (FPL Rules GW19 Fri 1 Jan 20:30 vs premierleague.com Sat 2 Jan 13:30 GMT — no value chosen, does not affect chips.list). REQ-032/034/035 remain BLOCKED on M5 (see REQUIREMENTS). |
 | M0 foundation | DONE | none | 2026-12-11 | Breakpoint md (768px). typecheck/lint/test/build all pass (30 tests at M0 completion; 37 passed / 11 files after polish 3315a34; 45 passed / 11 files at 6c17e99). REQ-012 M1 part pending. |
-| M1 FPL teams and data path | NOT STARTED | M0 done | | Probe preferred, not required. fixtures route per D-40 (approved, built here). |
+| M1 FPL teams and data path | IN PROGRESS | M0 done | | Builder round complete (mocks/provisional only, shapes UNVERIFIED): team-ID parser, validate-before-save add flow, nickname, local remove/rename, bilingual states, same-origin proxy (allowlist incl. fixtures per D-40, TTL cache, rate limit/concurrency/retries), real/demo providers, Dexie v1, TanStack Query reads, zod validation, docs/DATA_CONTRACT.md. typecheck/lint pass, 170 tests pass, build pass, verify-rules PASS. IN PROGRESS not DONE because REQ-012/REQ-013 remain NOT VERIFIED (see REQUIREMENTS); awaiting fixer. |
 | M2 groups and dashboard | NOT STARTED | M1 done and D-34 shape verified | | Dexie v2 |
 | M3 gameweek view | NOT STARTED | M2 done and picks and live fields verified; rules/2026-27.json has autoSubs.rule and captain.multiplier with status verified | | |
 | M4 history chart | NOT STARTED | M3 done | | |
@@ -90,22 +90,37 @@ None recorded for technical work. Open owner decision:
 ## Last agent report
 
 ```
-Phase: R — Official 2026/27 Rules (commit b9c03b6; this hygiene fix E-11..E-14 docs-only)
-Gate check: PASS (no gate for R; deliverables complete: rules/2026-27.json, rules/snapshots/ + index.json with sha256/url/retrievedAt, rules/README.md, scripts/verify-rules.ts offline; no src/ change)
-Commands (re-run for THIS docs-only hygiene fix on 2026-12-12; same results as the Phase R round, no code or rules changed since b9c03b6):
-  verify-rules: PASS (node scripts/verify-rules.ts, offline/no network: 9 snapshots hash-verified, 17 rule fields structurally valid, 15 required fields present; every verified/conflict quote present verbatim in its snapshot)
+Phase: M1 — FPL Teams and Data Path (builder round; mocks/provisional only, all shapes UNVERIFIED)
+Gate check: PASS (M0 DONE in STATUS; P0 owner-run 8/8 200 application/json but bodies not captured, so the Unverified-data regime applied in full: provisional zod schemas, mocks only, zero live FPL calls, no UI beyond team ID + nickname; fixtures route allowed per D-40 with no fixtures UI; leagues-classic/dream-team remain blocked)
+Commands (2026-12-12):
+  verify-rules: PASS (node scripts/verify-rules.ts, offline: 9 snapshots hash-verified, 17 rule fields structurally valid, 15 required fields present)
   typecheck: PASS (tsc --noEmit, 0 errors)
   lint:      PASS (eslint ., 0 problems)
-  test:      PASS (vitest run, 11 files, 45 passed / 0 failed — unchanged)
-  build:     PASS (vite build; PWA generateSW precache 15 entries, 876.78 KiB — unchanged)
+  test:      PASS (vitest run, 17 files, 170 passed / 0 failed)
+  build:     PASS (vite build; PWA generateSW precache 15 entries, 1108.25 KiB; chunk-size warning only)
 Requirements:
-  REQ-032: BLOCKED (M5 implementation pending; phase R delivered rules/2026-27.json — engine itself not built in R)
-  REQ-034: BLOCKED (transfers event field UNVERIFIED, M1/M5 API verification pending; Free Hit chip verified in phase R chips.list)
-  REQ-035: BLOCKED (M5 implementation pending; sellingPrice.rule verified in phase R)
-  Required fields (all verified unless noted): season verified ("2026/27"); squad.size verified (15); squad.maxPlayersPerClub verified (3); squad.positionQuotas verified; squad.startingXIFormationRules verified; budget.initial verified (£100 million); sellingPrice.rule verified; transfers.freePerGameweek verified (1); transfers.rollover verified (max stored 5); transfers.hitPoints verified (4); chips.list verified (Bench Boost, Free Hit, Triple Captain, Wildcard — 2 each); captain.multiplier verified (2); captain.viceCaptainRule verified; autoSubs.rule verified; deadlines.rule verified (90 minutes before first kick-off).
-  Added fields: transfers.maxPerGameweekWithoutChip verified (20); chips.firstHalfDeadline conflict (value null; FPL Rules GW19 Fri 1 Jan 20:30 vs premierleague.com Sat 2 Jan 13:30 GMT — warning-only for M5, no value chosen, chips.list unaffected).
+  REQ-001: DONE (parse → duplicate check → proxy validation → save; tests in src/teams/addTeam.test.ts + src/pages/TeamsPage.test.tsx)
+  REQ-002: DONE (duplicate error, exactly one record, no revalidation; addTeam + TeamsPage tests)
+  REQ-003: DONE (trim + Arabic-Indic/Extended normalisation table; src/teams/parseTeamId.test.ts)
+  REQ-004: DONE (40 code points accepted incl. Arabic 40 letters, 41 rejected; parseTeamId.test.ts nickname describe)
+  REQ-005: DONE (local-only remove after confirmation; fetch spy asserts zero requests; addTeam.test.ts + TeamsPage.test.tsx)
+  REQ-006: DONE (loading/empty/error/not_found/private_or_unavailable/rate_limited/unavailable_source bilingual; retry except not_found; TeamsPage.test.tsx)
+  REQ-007: DONE (allowlist + traversal variants 404 with zero upstream calls; src/data/proxy.test.ts)
+  REQ-008: DONE (id/gw validation, non-GET 405 method_not_allowed; proxy.test.ts)
+  REQ-009: DONE (Cache-Control s-maxage matches TTLs 3600/900/60, non-2xx never cached via Cache API/fake; proxy.test.ts)
+  REQ-010: DONE (60/min/IP fake-clock test incl. 61st=429 and 60s reset, concurrency cap 4 deferred test, D-31 retries 250ms/500ms; in-memory fallback limiter — see report extras)
+  REQ-011: DONE (upstream init headers exactly {User-Agent}, no cookie/auth/IP forwarding, no CORS headers set, error bodies exactly {error} with no upstream body/stack; success body pass-through per M1 item 6 — interpretation flagged in AGENT-HANDOFF.md)
+  REQ-012: NOT VERIFIED (M1 part done: saved teams render from Dexie with zero network calls, no live label in M1 UI; real-browser shell offline evidence deferred to M8)
+  REQ-013: NOT VERIFIED (Dexie v1 teams+preferences with createdAt/updatedAt done and tested; locale preference remains in localStorage — migration not done)
+  REQ-014: DONE (real/demo never mixed: demo IDs >=900001 never sent to real proxy, demo label exact "Demo data. Not from FPL.", badge on demo-range teams; badge interpretation flagged in AGENT-HANDOFF.md)
+  REQ-049: DONE (unchanged; new Teams strings scanned, no account/login/password wording)
 Files changed:
-  Phase R (b9c03b6): rules/2026-27.json, rules/snapshots/ (9 snapshots + index.json + .gitattributes eol=lf), rules/README.md, scripts/verify-rules.ts, docs/STATUS.md R row, docs/REQUIREMENTS.md REQ-032/034/035 status fields.
-  This hygiene fix: docs/STATUS.md only (byline, phases complete 3/11, next action, two UNVERIFIED ticks, this report; no code, no rules changes).
-Stopped at: none.
+  package.json + package-lock.json (approved deps only: dexie, @tanstack/react-query, zod)
+  functions/api/[...path].ts (new Pages Functions proxy + pure handler factory)
+  src/teams/parseTeamId.ts, nickname.ts, addTeam.ts (+ tests)
+  src/db/database.ts, teamsRepository.ts (+ database.test.ts; src/test/fake-indexeddb.ts test-only IndexedDB shim for jsdom, no new dependency)
+  src/data/schemas.ts, client.ts, provider.ts, queryClient.ts (+ client.test.ts, proxy.test.ts)
+  src/pages/TeamsPage.tsx (+ TeamsPage.test.tsx), src/i18n/translations.ts (teams keys both locales), src/App.tsx (QueryClientProvider), src/test/render-app.tsx, src/test/setup.ts, src/components/AppShell.test.tsx (teams no longer placeholder case)
+  docs/DATA_CONTRACT.md (new), docs/STATUS.md (M1 row/byline/next action/this report), docs/REQUIREMENTS.md (M1 status fields only)
+Stopped at: none (M1 tracker row left IN PROGRESS: contract bars DONE while REQ-012/REQ-013 are NOT VERIFIED; fixer to verify).
 ```

@@ -6,7 +6,6 @@ import { renderApp } from '../test/render-app';
 
 const placeholderCases = [
   { path: '/', title: 'لوحة التحكم', placeholder: 'هذه الميزة لم تُبنَ بعد.' },
-  { path: '/teams', title: 'الفرق', placeholder: 'هذه الميزة لم تُبنَ بعد.' },
   { path: '/planner', title: 'المخطط', placeholder: 'هذه الميزة لم تُبنَ بعد.' },
   { path: '/compare', title: 'المقارنة', placeholder: 'هذه الميزة لم تُبنَ بعد.' },
   { path: '/explore', title: 'استكشاف', placeholder: 'هذه الميزة لم تُبنَ بعد.' },
@@ -107,7 +106,7 @@ describe('AppShell navigation', () => {
 });
 
 describe('Placeholder pages', () => {
-  it('renders the title and not-built line on each of the five pages', () => {
+  it('renders the title and not-built line on each placeholder page (M1 builds /teams, the rest stay placeholders)', () => {
     for (const { path, title, placeholder } of placeholderCases) {
       window.localStorage.clear();
       const { unmount } = renderApp(path);
